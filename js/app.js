@@ -5,7 +5,7 @@ function getTjenEmblemSVG(theme = 'dark', size = 'header') {
   const stroke = theme === 'dark' ? '#FFFFFF' : '#18181B';
   const sizeClass = size === 'lock' ? 'h-20 w-auto' : 'h-10 sm:h-11 w-auto';
   return `
-    <svg viewBox="0 0 240 190" class="${sizeClass} select-none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="TJEN Emblem">
+    <svg viewBox="0 0 240 190" class="${sizeClass} select-none" fill="none" xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" aria-label="TJEN Emblem">
       <g stroke="${stroke}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
         <path d="M28 46 H22 C18 46 15 49 15 53 V145 C15 151 20 156 26 156 H98 C104 164 136 164 142 156 H214 C220 156 225 151 225 145 V53 C225 49 222 46 218 46 H212" />
         <path d="M110 150 C78 136 48 142 35 142 C30 142 28 139 28 134 V40 C28 34 32 31 38 31 C68 31 122 36 122 68 C122 86 105 94 90 94 V76 C90 67 74 67 74 76 V116 C74 125 90 125 90 116 V106 C112 106 128 94 148 94 V76 C148 67 164 67 164 76 V116 C164 125 148 125 148 116 V106 C128 106 114 118 114 134 C114 150 124 156 136 150 C162 138 188 142 205 142 C210 142 212 139 212 134 V40 C212 34 208 31 202 31 C174 31 144 36 128 46" />
@@ -32,7 +32,7 @@ function generateDynamicAppIcons() {
     ctx.fillRect(0, 0, size, size);
 
     const svgMarkup = `
-      <svg viewBox="0 0 240 190" width="380" height="300" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 240 190" width="380" height="300" fill="none" xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)">
         <g stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M28 46 H22 C18 46 15 49 15 53 V145 C15 151 20 156 26 156 H98 C104 164 136 164 142 156 H214 C220 156 225 151 225 145 V53 C225 49 222 46 218 46 H212" />
           <path d="M110 150 C78 136 48 142 35 142 C30 142 28 139 28 134 V40 C28 34 32 31 38 31 C68 31 122 36 122 68 C122 86 105 94 90 94 V76 C90 67 74 67 74 76 V116 C74 125 90 125 90 116 V106 C112 106 128 94 148 94 V76 C148 67 164 67 164 76 V116 C164 125 148 125 148 116 V106 C128 106 114 118 114 134 C114 150 124 156 136 150 C162 138 188 142 205 142 C210 142 212 139 212 134 V40 C212 34 208 31 202 31 C174 31 144 36 128 46" />
@@ -744,18 +744,18 @@ function renderLogExercises() {
         <div class="flex-1">
           <div class="flex items-center gap-2.5">
             <span class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-xs font-extrabold">#${exIdx + 1}</span>
-            <input type="text" list="fitbod-exercise-datalist" value="${ex.name}" placeholder="Ketik atau pilih gerakan latihan..."
+            <input type="text" list="exercise-guide-datalist" value="${ex.name}" placeholder="Ketik atau pilih gerakan latihan..."
               onchange="updateDraftExerciseName(${exIdx}, this.value)"
               class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-sm font-bold focus:outline-none focus:border-rose-500" />
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 mt-2 ml-1">
             <div class="flex items-center gap-1.5 text-[11px] text-sky-500 dark:text-sky-400">
               <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>${ex.targetText || 'Target Fitbod: 3 set × 10–15 repetisi (Istirahat 90 dtk)'}</span>
+              <span>${ex.targetText || 'Target: 3 set × 10–15 repetisi (Istirahat 90 dtk)'}</span>
             </div>
             <button type="button" onclick="previewExerciseTutorialByName('${safeName}')"
               class="inline-flex items-center gap-1 text-[11px] font-bold text-rose-500 hover:text-rose-400 transition">
-              <i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Tutorial &amp; Video Fitbod
+              <i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Tutorial &amp; Video
             </button>
           </div>
         </div>
@@ -791,9 +791,9 @@ function renderLogExercises() {
 function updateDraftExerciseName(exIdx, val) {
   const entity = getActiveEntity();
   entity.draft.exercises[exIdx].name = val;
-  const found = FITBOD_EXERCISES.find(e => e.name.toLowerCase() === val.toLowerCase());
+  const found = EXERCISE_GUIDES.find(e => e.name.toLowerCase() === val.toLowerCase());
   if (found) {
-    entity.draft.exercises[exIdx].targetText = `Target Fitbod: ${found.sets} set × ${found.reps} repetisi (Istirahat ${found.rest})`;
+    entity.draft.exercises[exIdx].targetText = `Target: ${found.sets} set × ${found.reps} repetisi (Istirahat ${found.rest})`;
   }
   saveAppState();
   renderLogExercises();
@@ -828,7 +828,7 @@ function removeDraftSet(exIdx, setIdx) {
 function addNewExerciseCard() {
   getActiveEntity().draft.exercises.push({
     name: '',
-    targetText: 'Target Fitbod: 3 set × 10–12 repetisi (Istirahat 90 dtk)',
+    targetText: 'Target: 3 set × 10–12 repetisi (Istirahat 90 dtk)',
     sets: [
       { weight: 0, reps: '10-12' },
       { weight: 0, reps: '10-12' },
@@ -902,22 +902,22 @@ function fillAutomaticFitbodTemplate() {
     return;
   }
 
-  const fitbodLevel = level === 'Lanjutan' ? 'Lanjutan' : 'Pemula';
-  let matches = FITBOD_EXERCISES.filter(e => e.focus === focus && e.level === fitbodLevel);
+  const guideLevel = level === 'Lanjutan' ? 'Lanjutan' : 'Pemula';
+  let matches = EXERCISE_GUIDES.filter(e => e.focus === focus && e.level === guideLevel);
   if (matches.length < 5) {
-    matches = FITBOD_EXERCISES.filter(e => e.focus === focus);
+    matches = EXERCISE_GUIDES.filter(e => e.focus === focus);
   }
 
   entity.draft.exercises = matches.slice(0, 5).map(e => ({
     name: e.name,
-    targetText: `Target Fitbod: ${e.sets} set × ${e.reps} repetisi (Istirahat ${e.rest})`,
+    targetText: `Target: ${e.sets} set × ${e.reps} repetisi (Istirahat ${e.rest})`,
     sets: Array.from({ length: e.sets }, () => ({ weight: 0, reps: e.reps }))
   }));
 
   renderLogExercises();
   saveAppState();
   updateUlfPresetButtons(focus, '');
-  showToast(`${entity.draft.exercises.length} gerakan otomatis (${focus} • ${fitbodLevel}) berhasil dimuat!`, 'success');
+  showToast(`${entity.draft.exercises.length} gerakan otomatis (${focus} • ${guideLevel}) berhasil dimuat!`, 'success');
 }
 
 function saveCurrentSession() {
@@ -976,7 +976,7 @@ function saveCurrentSession() {
 }
 
 // =========================================================================
-// 6. TAB 2: PANDUAN GERAKAN (FITBOD - 70 EXERCISES)
+// 6. TAB 2: PANDUAN GERAKAN (70 EXERCISES)
 // =========================================================================
 let guideLevelFilter = 'ALL';
 let guideFocusFilter = 'ALL';
@@ -1021,14 +1021,14 @@ function renderFitbodGuides() {
   const mastered = entity.masteredIds || [];
   const counterBadge = document.getElementById('guide-mastered-badge');
   if (counterBadge) {
-    counterBadge.textContent = `${mastered.length}/${FITBOD_EXERCISES.length} Dipahami`;
+    counterBadge.textContent = `${mastered.length}/${EXERCISE_GUIDES.length} Dipahami`;
   }
 
   const grid = document.getElementById('fitbod-guides-grid');
   if (!grid) return;
 
   const query = (document.getElementById('guide-search-input')?.value || '').toLowerCase().trim();
-  const filtered = FITBOD_EXERCISES.filter(ex => {
+  const filtered = EXERCISE_GUIDES.filter(ex => {
     const matchLvl = guideLevelFilter === 'ALL' || ex.level === guideLevelFilter;
     const matchFoc = guideFocusFilter === 'ALL' || ex.focus === guideFocusFilter;
     const matchQ = !query || ex.name.toLowerCase().includes(query) || ex.muscles.toLowerCase().includes(query);
@@ -1077,7 +1077,7 @@ function renderFitbodGuides() {
             <span class="w-5 h-5 rounded-full bg-rose-500 text-white inline-flex items-center justify-center">
               <i data-lucide="play" class="w-2.5 h-2.5 fill-white ml-0.5"></i>
             </span>
-            Lihat Video Gerakan Fitbod
+            Lihat Video Gerakan
           </button>
           <button type="button" onclick="addExerciseToSessionForm('${ex.id}')"
             class="text-[11px] font-bold text-slate-400 hover:text-emerald-400 transition">
@@ -1105,7 +1105,7 @@ function toggleExerciseMastered(exId) {
 }
 
 function openFitbodTutorialModal(exId) {
-  const ex = FITBOD_EXERCISES.find(i => i.id === exId);
+  const ex = EXERCISE_GUIDES.find(i => i.id === exId);
   if (!ex) return;
   activeFitbodModalId = ex.id;
 
@@ -1119,8 +1119,8 @@ function openFitbodTutorialModal(exId) {
   document.getElementById('modal-fitbod-mistakes').textContent = ex.mistakes;
   document.getElementById('modal-fitbod-steps').textContent = ex.steps;
 
-  const query = encodeURIComponent(`Fitbod ${ex.name} exercise`);
-  document.getElementById('modal-fitbod-video-url').href = `https://www.youtube.com/results?search_query=${query}`;
+  const query = encodeURIComponent(`${ex.name} exercise form`);
+  document.getElementById('modal-fitbod-video-url').href = `[https://www.youtube.com/results?search_query=$](https://www.youtube.com/results?search_query=$){query}`;
 
   const isMastered = (getActiveEntity().masteredIds || []).includes(ex.id);
   document.getElementById('modal-fitbod-mastered-btn').innerHTML = isMastered
@@ -1142,11 +1142,11 @@ function toggleMasteredFromModal() {
 }
 
 function addExerciseToSessionForm(exId) {
-  const ex = FITBOD_EXERCISES.find(i => i.id === exId);
+  const ex = EXERCISE_GUIDES.find(i => i.id === exId);
   if (!ex) return;
   getActiveEntity().draft.exercises.push({
     name: ex.name,
-    targetText: `Target Fitbod: ${ex.sets} set × ${ex.reps} repetisi (Istirahat ${ex.rest})`,
+    targetText: `Target: ${ex.sets} set × ${ex.reps} repetisi (Istirahat ${ex.rest})`,
     sets: Array.from({ length: ex.sets }, () => ({ weight: 0, reps: ex.reps }))
   });
   saveAppState();
@@ -1162,11 +1162,11 @@ function addModalExerciseToForm() {
 }
 
 function previewExerciseTutorialByName(name) {
-  const found = FITBOD_EXERCISES.find(e => e.name.toLowerCase() === (name || '').toLowerCase());
+  const found = EXERCISE_GUIDES.find(e => e.name.toLowerCase() === (name || '').toLowerCase());
   if (found) openFitbodTutorialModal(found.id);
   else {
-    const q = encodeURIComponent(`Fitbod ${name || 'gym'} exercise`);
-    window.open(`https://www.youtube.com/results?search_query=${q}`, '_blank', 'noopener');
+    const q = encodeURIComponent(`${name || 'gym'} exercise form`);
+    window.open(`[https://www.youtube.com/results?search_query=$](https://www.youtube.com/results?search_query=$){q}`, '_blank', 'noopener');
   }
 }
 
@@ -1733,9 +1733,9 @@ function savePersonalProfileSettings(evt) {
   p.gender = document.getElementById('ps-gender').value;
   p.age = parseInt(document.getElementById('ps-age').value, 10) || 41;
   p.height = parseInt(document.getElementById('ps-height').value, 10) || 162;
-  p.startWeight = parseFloat(document.getElementById('ps-start-weight').value) || p.startWeight;
-  p.currentWeight = parseFloat(document.getElementById('ps-current-weight').value) || p.currentWeight;
-  p.targetWeight = parseFloat(document.getElementById('ps-target-weight').value) || p.targetWeight;
+  p.startWeight = parseFloat(document.getElementById('ps-start-weight').value) || 59.3;
+  p.currentWeight = parseFloat(document.getElementById('ps-current-weight').value) || 59.3;
+  p.targetWeight = parseFloat(document.getElementById('ps-target-weight').value) || 54.0;
   p.goalKey = document.getElementById('ps-goal').value;
 
   saveAppState();
@@ -1745,18 +1745,22 @@ function savePersonalProfileSettings(evt) {
 }
 
 // =========================================================================
-// 10. BACKUP JSON & CSV EXPORT
+// 10. BACKUP JSON & EXPORT CSV
 // =========================================================================
 function exportFullBackupJSON() {
-  const dataStr = JSON.stringify(appState, null, 2);
-  const blob = new Blob([dataStr], { type: 'application/json' });
+  const payload = {
+    app: 'TJEN Coaching & Gym Journal',
+    exportedAt: new Date().toISOString(),
+    data: appState
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `tjen-coaching-journal-backup-${TODAY_ISO}.json`;
+  a.download = `TJEN-Backup-${TODAY_ISO}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  showToast('File Backup JSON (.json) berhasil diunduh!', 'success');
+  showToast('Backup JSON berhasil diunduh!', 'success');
 }
 
 function importFullBackupJSON(event) {
@@ -1765,18 +1769,20 @@ function importFullBackupJSON(event) {
   const reader = new FileReader();
   reader.onload = e => {
     try {
-      const imported = JSON.parse(e.target.result);
-      if (!imported.clients && !imported.personal) {
+      const parsed = JSON.parse(e.target.result);
+      const restored = parsed.data || parsed;
+      if (restored && restored.clients && restored.personal) {
+        appState = Object.assign({}, createDefaultState(), restored);
+        saveAppState();
+        closeCoachSettingsModal();
+        refreshActiveContextUI();
+        setTheme(appState.theme || 'dark');
+        showToast('Seluruh data berhasil dipulihkan dari file Backup!', 'success');
+      } else {
         showToast('Format file backup tidak dikenali.', 'error');
-        return;
       }
-      appState = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...imported };
-      saveAppState();
-      closeCoachSettingsModal();
-      refreshActiveContextUI();
-      showToast('Seluruh data berhasil dipulihkan dari Backup JSON!', 'success');
     } catch (err) {
-      showToast('File JSON rusak atau tidak valid.', 'error');
+      showToast('File JSON tidak valid.', 'error');
     }
   };
   reader.readAsText(file);
@@ -1784,24 +1790,23 @@ function importFullBackupJSON(event) {
 
 function exportActiveSessionsCSV() {
   const entity = getActiveEntity();
-  const ownerLabel = appState.appMode === 'pt' ? entity.name : 'Mode Pribadi';
-  const rows = [['Owner', 'Sesi #', 'Tanggal', 'BB (kg)', 'Level', 'Fokus', 'Gerakan', 'Set', 'Beban (kg)', 'Reps', 'Catatan']];
-
-  entity.sessions.forEach(ses => {
-    ses.exercises.forEach(ex => {
-      ex.sets.forEach((st, sIdx) => {
+  const rows = [['Mode', 'Nama', 'Sesi', 'Tanggal', 'BB (kg)', 'Level', 'Fokus', 'Gerakan', 'Set', 'Beban (kg)', 'Reps', 'Catatan']];
+  (entity.sessions || []).forEach(s => {
+    s.exercises.forEach(ex => {
+      ex.sets.forEach((st, idx) => {
         rows.push([
-          ownerLabel,
-          ses.sessionNumber,
-          ses.date,
-          ses.weight,
-          ses.level,
-          ses.focus,
-          `"${ex.name.replace(/"/g, '""')}"`,
-          sIdx + 1,
+          appState.appMode.toUpperCase(),
+          `"${entity.name}"`,
+          `#${s.sessionNumber}`,
+          s.date,
+          s.weight,
+          s.level,
+          `"${s.focus}"`,
+          `"${ex.name}"`,
+          `Set ${idx + 1}`,
           st.weight,
-          `"${String(st.reps).replace(/"/g, '""')}"`,
-          `"${(ses.notes || '').replace(/"/g, '""')}"`
+          `"${st.reps}"`,
+          `"${(s.notes || '').replace(/"/g, '""')}"`
         ]);
       });
     });
@@ -1812,43 +1817,49 @@ function exportActiveSessionsCSV() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `tjen-journal-${ownerLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${TODAY_ISO}.csv`;
+  a.download = `TJEN-${entity.name.replace(/\s+/g, '-')}-${TODAY_ISO}.csv`;
   a.click();
   URL.revokeObjectURL(url);
-  showToast('Laporan CSV (.csv) berhasil diekspor!', 'success');
+  showToast('Laporan CSV berhasil diekspor!', 'success');
 }
 
 // =========================================================================
-// 11. INITIALIZATION
+// 11. CONTEXT REFRESH & INITIALIZATION
 // =========================================================================
-function populateExerciseDatalist() {
-  const dl = document.getElementById('fitbod-exercise-datalist');
-  if (!dl) return;
-  const uniqueNames = [...new Set(FITBOD_EXERCISES.map(e => e.name))];
-  dl.innerHTML = uniqueNames.map(n => `<option value="${n}"></option>`).join('');
-}
-
 function refreshActiveContextUI() {
-  updatePTClientHeaderUI();
-  updatePersonalSummaryUI();
+  document.getElementById('header-coach-name').textContent = appState.coach.name || 'TJEN';
+
+  if (appState.appMode === 'pt') {
+    updatePTClientHeaderUI();
+  } else {
+    updatePersonalSummaryUI();
+  }
+
   syncLogFormFromActiveEntity();
+
   if (appState.activeTab === 'guides') renderFitbodGuides();
   if (appState.activeTab === 'gallery') renderGalleryFolders();
   if (appState.activeTab === 'compare') renderBeforeAfterView();
   if (appState.activeTab === 'history') renderHistoryFolders();
 }
 
+function populateExerciseDatalist() {
+  const dl = document.getElementById('exercise-guide-datalist');
+  if (!dl) return;
+  dl.innerHTML = EXERCISE_GUIDES.map(e => `<option value="${e.name}">${e.focus} • ${e.level}</option>`).join('');
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   populateExerciseDatalist();
   generateDynamicAppIcons();
-  document.getElementById('header-coach-name').textContent = appState.coach.name || 'TJEN';
-
   setTheme(appState.theme || 'dark');
   switchAppMode(appState.appMode || 'pt');
   switchTab(appState.activeTab || 'log');
 
-  if (appState.coach.lockOnStartup || appState.isLocked) {
+  if (appState.coach.lockOnStartup && appState.isLocked) {
     lockApplication();
+  } else {
+    document.getElementById('lock-screen').classList.add('hidden');
   }
 
   lucide.createIcons();
