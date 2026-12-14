@@ -240,5 +240,3 @@ const EXERCISE_GUIDES = [
   { id: 'core-9', focus: 'ARM SHOULDER ABS/CORE', level: 'Lanjutan', name: 'Hanging Leg Raise', sets: 3, reps: '10-15', rest: '60 dtk', muscles: 'Lower Rectus Abdominis, Hip Flexors, Grip', mistakes: 'Mengayunkan badan ke depan-belakang.', steps: 'Bergantung stabil pada palang, angkat kedua kaki lurus hingga sejajar lantai dengan sedikit posterior pelvic tilt.' },
   { id: 'core-10', focus: 'ARM SHOULDER ABS/CORE', level: 'Lanjutan', name: 'Cable Pallof Press (Anti-Rotation)', sets: 3, reps: '12 / sisi', rest: '45 dtk', muscles: 'Obliques, Transverse Abdominis', mistakes: 'Torso ikut tertarik berputar ke arah mesin kabel.', steps: 'Berdiri menyamping dari mesin kabel, dorong pegangan lurus ke depan dada dan tahan dari gaya putar samping.' }
 ];
-
-const FITBOD_EXERCISES = EXERCISE_GUIDES;
