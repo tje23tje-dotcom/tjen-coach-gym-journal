@@ -155,7 +155,7 @@ const ULF_SCHEDULES = {
   }
 };
 
-const FITBOD_EXERCISES = [
+const EXERCISE_GUIDES = [
   // 1. PUSH (10)
   { id: 'push-1', focus: 'PUSH', level: 'Pemula', name: 'Machine Chest Press', sets: 3, reps: '10-15', rest: '90 dtk', muscles: 'Pectoralis Major, Anterior Deltoid, Triceps', mistakes: 'Mengangkat bahu ke atas (shrugging) dan mengunci siku secara kasar di puncak dorongan.', steps: 'Jaga tulang belakang netral, kontrol fase eksentrik 2–3 detik, dan kunci stabilitas inti (core brace) di setiap repetisi.' },
   { id: 'push-2', focus: 'PUSH', level: 'Pemula', name: 'Incline Dumbbell Press (Sudut 15–30°)', sets: 3, reps: '10-12', rest: '90 dtk', muscles: 'Upper Chest (Clavicular), Front Deltoid, Triceps', mistakes: 'Sudut bangku terlalu tegak (>45°) sehingga beban berpindah ke bahu depan.', steps: 'Jaga tulang belakang netral, kontrol fase eksentrik 2–3 detik, dan dorong dumbbell membentuk busur halus ke atas dada.' },
@@ -240,3 +240,5 @@ const FITBOD_EXERCISES = [
   { id: 'core-9', focus: 'ARM SHOULDER ABS/CORE', level: 'Lanjutan', name: 'Hanging Leg Raise', sets: 3, reps: '10-15', rest: '60 dtk', muscles: 'Lower Rectus Abdominis, Hip Flexors, Grip', mistakes: 'Mengayunkan badan ke depan-belakang.', steps: 'Bergantung stabil pada palang, angkat kedua kaki lurus hingga sejajar lantai dengan sedikit posterior pelvic tilt.' },
   { id: 'core-10', focus: 'ARM SHOULDER ABS/CORE', level: 'Lanjutan', name: 'Cable Pallof Press (Anti-Rotation)', sets: 3, reps: '12 / sisi', rest: '45 dtk', muscles: 'Obliques, Transverse Abdominis', mistakes: 'Torso ikut tertarik berputar ke arah mesin kabel.', steps: 'Berdiri menyamping dari mesin kabel, dorong pegangan lurus ke depan dada dan tahan dari gaya putar samping.' }
 ];
+
+const FITBOD_EXERCISES = EXERCISE_GUIDES;
