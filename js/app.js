@@ -539,4 +539,1335 @@ function renderPersonalWeightChart() {
   const textColor = isDark ? '#94A3B8' : '#64748B';
   const lineColor = '#F43F5E';
 
-  const width = 800, height = 175, padL = 48, padR = 24, padT
+  const width = 800, height = 175, padL = 48, padR = 24, padT = 18, padB = 26;
+  const plotW = width - padL - padR, plotH = height - padT - padB;
+
+  const weights = recent.map(s => parseFloat(s.weight));
+  let minW = Math.min(...weights), maxW = Math.max(...weights);
+  if (minW === maxW) { minW = Math.max(20, minW - 2); maxW += 2; }
+  else { const m = (maxW - minW) * 0.2; minW = Math.max(20, minW - m); maxW += m; }
+
+  const pts = recent.map((s, idx) => {
+    const w = parseFloat(s.weight);
+    const x = recent.length === 1 ? padL + plotW / 2 : padL + (idx / (recent.length - 1)) * plotW;
+    const y = padT + plotH - ((w - minW) / (maxW - minW)) * plotH;
+    return { x, y, w, s };
+  });
+
+  const poly = pts.map(p => `${p.x},${p.y}`).join(' ');
+  const area = `${pts[0].x},${padT + plotH} ${poly} ${pts[pts.length - 1].x},${padT + plotH}`;
+
+  let grid = '';
+  for (let i = 0; i <= 3; i++) {
+    const y = padT + (i / 3) * plotH;
+    const val = (maxW - (i / 3) * (maxW - minW)).toFixed(1);
+    grid += `<line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="${gridColor}" stroke-dasharray="4 4" />
+             <text x="${padL - 8}" y="${y + 4}" fill="${textColor}" font-size="10" text-anchor="end">${val}</text>`;
+  }
+  const nodes = pts.map(p => `
+    <text x="${p.x}" y="${height - 5}" fill="${textColor}" font-size="10" text-anchor="middle">${p.s.date.slice(5)}</text>
+    <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${lineColor}" stroke="${isDark ? '#0b0f19' : '#FFFFFF'}" stroke-width="2" />
+  `).join('');
+
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.innerHTML = `<polygon points="${area}" fill="rgba(244,63,94,0.18)" /><polyline points="${poly}" fill="none" stroke="${lineColor}" stroke-width="3" stroke-linecap="round" />${grid}${nodes}`;
+}
+
+// =========================================================================
+// 5. WORKOUT LOGGER + PPLUL (2 SET FAILURE), PPL & ULF PRESETS
+// =========================================================================
+function updateUlfPresetButtons(activeFocus, activeMode) {
+  const entity = getActiveEntity();
+  const focusVal = activeFocus || document.getElementById('log-focus')?.value || '';
+  const modeVal = activeMode || entity.draft?.presetMode || '';
+
+  const allIds = [
+    'pplul-preset-push', 'pplul-preset-pull', 'pplul-preset-leg',
+    'pplul-preset-upper', 'pplul-preset-lower',
+    'ppl-preset-push', 'ppl-preset-pull', 'ppl-preset-leg',
+    'ulf-preset-upper', 'ulf-preset-lower', 'ulf-preset-full'
+  ];
+
+  allIds.forEach(id => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-rose-500/50 transition';
+  });
+
+  const pplulMap = {
+    'PUSH': 'pplul-preset-push',
+    'PULL': 'pplul-preset-pull',
+    'LEG': 'pplul-preset-leg',
+    'UPPER BODY': 'pplul-preset-upper',
+    'LOWER BODY': 'pplul-preset-lower'
+  };
+
+  if (modeVal === 'pplul' && pplulMap[focusVal]) {
+    const activeBtn = document.getElementById(pplulMap[focusVal]);
+    if (activeBtn) {
+      activeBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500 text-white shadow-md shadow-rose-500/25 transition';
+    }
+    return;
+  }
+
+  const stdMap = {
+    'PUSH': 'ppl-preset-push',
+    'PULL': 'ppl-preset-pull',
+    'LEG': 'ppl-preset-leg',
+    'UPPER BODY': 'ulf-preset-upper',
+    'LOWER BODY': 'ulf-preset-lower',
+    'FULL BODY': 'ulf-preset-full'
+  };
+
+  if (stdMap[focusVal]) {
+    const activeBtn = document.getElementById(stdMap[focusVal]);
+    if (activeBtn) {
+      activeBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500 text-white shadow-md shadow-rose-500/25 transition';
+    }
+  }
+}
+
+function applyQuickPplulPreset(focusCategory) {
+  const focusSelect = document.getElementById('log-focus');
+  if (focusSelect) focusSelect.value = focusCategory;
+
+  const entity = getActiveEntity();
+  entity.draft.presetMode = 'pplul';
+  entity.draft.focus = focusCategory;
+
+  const pplulItems = PPLUL_FAILURE_SCHEDULES[focusCategory];
+  if (pplulItems) {
+    entity.draft.exercises = pplulItems.map(item => ({
+      name: item.name,
+      targetText: `Target PPLUL (2 Set Failure): ${item.note}`,
+      sets: Array.from({ length: item.sets }, () => ({ weight: 0, reps: item.reps }))
+    }));
+
+    const notesEl = document.getElementById('log-notes');
+    if (notesEl) {
+      notesEl.value = 'PPLUL 5x/minggu • 2 set ke failure • Pemanasan 1–2 set ringan sebelum set kerja; istirahat 2–3 mnt di compound/alat besar & 1–2 mnt di isolasi.';
+      entity.draft.notes = notesEl.value;
+    }
+
+    renderLogExercises();
+    saveAppState();
+    updateUlfPresetButtons(focusCategory, 'pplul');
+    showToast(`Menu PPLUL (${focusCategory} • 2 set ke failure) dimuat!`, 'success');
+  }
+}
+
+function applyQuickPplPreset(focusCategory) {
+  const focusSelect = document.getElementById('log-focus');
+  if (focusSelect) focusSelect.value = focusCategory;
+  getActiveEntity().draft.presetMode = 'ppl';
+  fillAutomaticGuideTemplate();
+  updateUlfPresetButtons(focusCategory, 'ppl');
+}
+
+function applyQuickUlfPreset(focusCategory) {
+  const focusSelect = document.getElementById('log-focus');
+  if (focusSelect) focusSelect.value = focusCategory;
+  getActiveEntity().draft.presetMode = 'ulf';
+  fillAutomaticGuideTemplate();
+  updateUlfPresetButtons(focusCategory, 'ulf');
+}
+
+function syncLogFormFromActiveEntity() {
+  const entity = getActiveEntity();
+  if (!entity.draft) entity.draft = createDefaultDraft(entity.currentWeight);
+
+  const nextSessionNum = entity.sessions.length + 1;
+  document.getElementById('log-session-badge').textContent = `Sesi #${nextSessionNum}`;
+  document.getElementById('log-date').value = entity.draft.date || TODAY_ISO;
+  document.getElementById('log-weight').value = entity.currentWeight;
+  document.getElementById('log-level').value = entity.draft.level || 'Pemula';
+  document.getElementById('log-focus').value = entity.draft.focus || 'PUSH';
+  document.getElementById('log-notes').value = entity.draft.notes || '';
+
+  updateUlfPresetButtons(entity.draft.focus, entity.draft.presetMode);
+  renderLogExercises();
+}
+
+function calculateDraftVolume() {
+  const entity = getActiveEntity();
+  let vol = 0;
+  (entity.draft.exercises || []).forEach(ex => {
+    ex.sets.forEach(st => {
+      const w = parseFloat(st.weight) || 0;
+      const m = String(st.reps).match(/\d+/);
+      const r = m ? parseInt(m[0], 10) : 0;
+      vol += w * r;
+    });
+  });
+  const badge = document.getElementById('log-live-volume');
+  if (badge) badge.textContent = `Volume: ${vol.toLocaleString('id-ID')} kg`;
+  return vol;
+}
+
+function renderLogExercises() {
+  const container = document.getElementById('log-exercises-container');
+  if (!container) return;
+  const entity = getActiveEntity();
+  const exercises = entity.draft.exercises || [];
+  container.innerHTML = '';
+
+  exercises.forEach((ex, exIdx) => {
+    const card = document.createElement('div');
+    card.className = 'rounded-2xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4';
+
+    const setsRows = ex.sets.map((st, setIdx) => `
+      <div class="grid grid-cols-12 gap-2 sm:gap-3 items-center">
+        <div class="col-span-3">
+          <div class="w-full py-2 px-2 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-center text-xs font-bold text-slate-600 dark:text-slate-300">
+            Set ${setIdx + 1}
+          </div>
+        </div>
+        <div class="col-span-4 relative">
+          <input type="number" step="0.5" value="${st.weight}" placeholder="0 kg"
+            onchange="updateDraftSet(${exIdx}, ${setIdx}, 'weight', this.value)"
+            class="w-full py-2 px-3 pr-8 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-center text-xs font-bold focus:outline-none focus:border-rose-500" />
+          <span class="absolute right-2.5 top-2 text-[11px] text-slate-400 pointer-events-none">kg</span>
+        </div>
+        <div class="col-span-4">
+          <input type="text" value="${st.reps}" placeholder="10-15"
+            onchange="updateDraftSet(${exIdx}, ${setIdx}, 'reps', this.value)"
+            class="w-full py-2 px-2 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-center text-xs font-bold focus:outline-none focus:border-rose-500" />
+        </div>
+        <div class="col-span-1 flex justify-end">
+          <button type="button" onclick="removeDraftSet(${exIdx}, ${setIdx})" title="Hapus Set"
+            class="p-2 rounded-xl text-slate-400 hover:text-rose-500 transition">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    `).join('');
+
+    const safeName = (ex.name || '').replace(/'/g, "\\'");
+    card.innerHTML = `
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex-1">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-xs font-extrabold">#${exIdx + 1}</span>
+            <input type="text" list="exercise-guide-datalist" value="${ex.name}" placeholder="Ketik atau pilih gerakan latihan..."
+              onchange="updateDraftExerciseName(${exIdx}, this.value)"
+              class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-sm font-bold focus:outline-none focus:border-rose-500" />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2 ml-1">
+            <div class="flex items-center gap-1.5 text-[11px] text-sky-500 dark:text-sky-400">
+              <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>${ex.targetText || 'Target: 3 set × 10–15 repetisi (Istirahat 90 dtk)'}</span>
+            </div>
+            <button type="button" onclick="previewExerciseTutorialByName('${safeName}')"
+              class="inline-flex items-center gap-1 text-[11px] font-bold text-rose-500 hover:text-rose-400 transition">
+              <i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Tutorial &amp; Video
+            </button>
+          </div>
+        </div>
+        <button type="button" onclick="removeDraftExercise(${exIdx})" title="Hapus Gerakan"
+          class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-12 gap-2 sm:gap-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">
+        <div class="col-span-3">SET</div>
+        <div class="col-span-4 text-center">BEBAN (KG)</div>
+        <div class="col-span-4 text-center">REPS</div>
+        <div class="col-span-1"></div>
+      </div>
+
+      <div class="space-y-2">${setsRows}</div>
+
+      <div>
+        <button type="button" onclick="addDraftSet(${exIdx})"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-500 dark:text-rose-400 text-xs font-bold transition">
+          + Tambah Set
+        </button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  calculateDraftVolume();
+  if (window.lucide) lucide.createIcons();
+}
+
+function updateDraftExerciseName(exIdx, val) {
+  const entity = getActiveEntity();
+  entity.draft.exercises[exIdx].name = val;
+  const found = EXERCISE_GUIDES.find(e => e.name.toLowerCase() === val.toLowerCase());
+  if (found) {
+    entity.draft.exercises[exIdx].targetText = `Target: ${found.sets} set × ${found.reps} repetisi (Istirahat ${found.rest})`;
+  }
+  saveAppState();
+  renderLogExercises();
+}
+
+function updateDraftSet(exIdx, setIdx, field, val) {
+  const entity = getActiveEntity();
+  entity.draft.exercises[exIdx].sets[setIdx][field] = field === 'weight' ? (parseFloat(val) || 0) : val;
+  calculateDraftVolume();
+  saveAppState();
+}
+
+function addDraftSet(exIdx) {
+  const sets = getActiveEntity().draft.exercises[exIdx].sets;
+  const last = sets[sets.length - 1] || { weight: 0, reps: '10-12' };
+  sets.push({ weight: last.weight, reps: last.reps });
+  renderLogExercises();
+  saveAppState();
+}
+
+function removeDraftSet(exIdx, setIdx) {
+  const sets = getActiveEntity().draft.exercises[exIdx].sets;
+  if (sets.length <= 1) {
+    showToast('Minimal 1 set per gerakan.', 'error');
+    return;
+  }
+  sets.splice(setIdx, 1);
+  renderLogExercises();
+  saveAppState();
+}
+
+function addNewExerciseCard() {
+  getActiveEntity().draft.exercises.push({
+    name: '',
+    targetText: 'Target: 3 set × 10–12 repetisi (Istirahat 90 dtk)',
+    sets: [
+      { weight: 0, reps: '10-12' },
+      { weight: 0, reps: '10-12' },
+      { weight: 0, reps: '10-12' }
+    ]
+  });
+  renderLogExercises();
+  saveAppState();
+}
+
+function removeDraftExercise(exIdx) {
+  const list = getActiveEntity().draft.exercises;
+  if (list.length <= 1) {
+    showToast('Minimal harus ada 1 gerakan latihan.', 'error');
+    return;
+  }
+  list.splice(exIdx, 1);
+  renderLogExercises();
+  saveAppState();
+}
+
+function fillAutomaticGuideTemplate() {
+  const focus = document.getElementById('log-focus').value;
+  const level = document.getElementById('log-level').value;
+  const mappedLevel = level === 'Lanjutan' ? 'advance' : 'beginner';
+  const entity = getActiveEntity();
+  entity.draft.focus = focus;
+  entity.draft.level = level;
+
+  const mode = entity.draft.presetMode || '';
+
+  if (mode === 'pplul' && PPLUL_FAILURE_SCHEDULES[focus]) {
+    applyQuickPplulPreset(focus);
+    return;
+  }
+
+  if (mode === 'ppl' && PPL_SCHEDULES[mappedLevel] && PPL_SCHEDULES[mappedLevel][focus]) {
+    entity.draft.exercises = PPL_SCHEDULES[mappedLevel][focus].map(item => ({
+      name: item.name,
+      targetText: `Target PPL (${mappedLevel === 'advance' ? 'Advance' : 'Beginner'}): ${item.note}`,
+      sets: Array.from({ length: item.sets }, () => ({ weight: 0, reps: item.reps }))
+    }));
+    renderLogExercises();
+    saveAppState();
+    updateUlfPresetButtons(focus, 'ppl');
+    showToast(`Template PPL (${focus}) dimuat!`, 'success');
+    return;
+  }
+
+  if (ULF_SCHEDULES[mappedLevel] && ULF_SCHEDULES[mappedLevel][focus]) {
+    entity.draft.exercises = ULF_SCHEDULES[mappedLevel][focus].map(item => ({
+      name: item.name,
+      targetText: `Target ULF (${mappedLevel === 'advance' ? 'Advance' : 'Beginner'}): ${item.note}`,
+      sets: Array.from({ length: item.sets }, () => ({ weight: 0, reps: item.reps }))
+    }));
+
+    const notesEl = document.getElementById('log-notes');
+    if (notesEl) {
+      if (mappedLevel === 'beginner' && !notesEl.value.trim()) {
+        notesEl.value = 'Target ULF Beginner: RIR 2–3 (sisakan 2–3 repetisi sebelum gagal, fokus kontrol gerakan).';
+      } else if (mappedLevel === 'advance' && notesEl.value.includes('Target ULF Beginner')) {
+        notesEl.value = '';
+      }
+      entity.draft.notes = notesEl.value;
+    }
+
+    renderLogExercises();
+    saveAppState();
+    updateUlfPresetButtons(focus, 'ulf');
+    showToast(`Template ULF (${focus} • ${mappedLevel === 'advance' ? 'Advance' : 'Beginner'}) berhasil dimuat!`, 'success');
+    return;
+  }
+
+  const guideLevel = level === 'Lanjutan' ? 'Lanjutan' : 'Pemula';
+  let matches = EXERCISE_GUIDES.filter(e => e.focus === focus && e.level === guideLevel);
+  if (matches.length < 5) {
+    matches = EXERCISE_GUIDES.filter(e => e.focus === focus);
+  }
+
+  entity.draft.exercises = matches.slice(0, 5).map(e => ({
+    name: e.name,
+    targetText: `Target: ${e.sets} set × ${e.reps} repetisi (Istirahat ${e.rest})`,
+    sets: Array.from({ length: e.sets }, () => ({ weight: 0, reps: e.reps }))
+  }));
+
+  renderLogExercises();
+  saveAppState();
+  updateUlfPresetButtons(focus, '');
+  showToast(`${entity.draft.exercises.length} gerakan otomatis (${focus} • ${guideLevel}) berhasil dimuat!`, 'success');
+}
+
+function saveCurrentSession() {
+  const entity = getActiveEntity();
+  const date = document.getElementById('log-date').value || TODAY_ISO;
+  const weight = parseFloat(document.getElementById('log-weight').value) || entity.currentWeight;
+  const level = document.getElementById('log-level').value;
+  const focus = document.getElementById('log-focus').value;
+  const notes = document.getElementById('log-notes').value.trim();
+
+  const validExercises = entity.draft.exercises.filter(ex => ex.name && ex.name.trim() !== '');
+  if (validExercises.length === 0) {
+    showToast('Isi minimal satu nama gerakan latihan terlebih dahulu.', 'error');
+    return;
+  }
+
+  const sessionNumber = entity.sessions.length + 1;
+  const totalVolume = calculateDraftVolume();
+  const totalSets = validExercises.reduce((sum, ex) => sum + ex.sets.length, 0);
+
+  const newSession = {
+    id: 'ses-' + Date.now(),
+    sessionNumber,
+    date,
+    weight,
+    level,
+    focus,
+    notes,
+    totalVolume,
+    totalSets,
+    exercises: JSON.parse(JSON.stringify(validExercises))
+  };
+
+  entity.sessions.unshift(newSession);
+  entity.currentWeight = weight;
+  if (appState.appMode === 'personal' && entity.sessions.length === 1) {
+    entity.startWeight = weight;
+  }
+
+  if (entity.photoFolders.length > 0 && entity.sessions.length === 1) {
+    entity.photoFolders[0].weight = weight;
+  }
+
+  entity.draft.notes = '';
+  document.getElementById('log-notes').value = '';
+
+  saveAppState();
+  refreshActiveContextUI();
+
+  if (appState.appMode === 'pt') {
+    const rem = Math.max(0, (parseInt(entity.totalQuota, 10) || 10) - entity.sessions.length);
+    showToast(`Sesi #${sessionNumber} (${entity.name}) tersimpan! Sisa kuota: ${rem}x.`, 'success');
+  } else {
+    showToast(`Sesi Pribadi #${sessionNumber} berhasil disimpan!`, 'success');
+  }
+}
+
+// =========================================================================
+// 6. TAB 2: PANDUAN GERAKAN (70 EXERCISES)
+// =========================================================================
+let guideLevelFilter = 'ALL';
+let guideFocusFilter = 'ALL';
+let activeGuideModalId = null;
+
+function setGuideLevelFilter(lvl) {
+  guideLevelFilter = lvl;
+  ['ALL', 'Pemula', 'Lanjutan'].forEach(l => {
+    const btn = document.getElementById(`guide-lvl-${l}`);
+    if (!btn) return;
+    btn.className = l === lvl
+      ? 'px-3 py-1.5 rounded-lg bg-obsidian-800 text-white shadow-sm transition'
+      : 'px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+  });
+  renderExerciseGuides();
+}
+
+function setGuideFocusFilter(foc) {
+  guideFocusFilter = foc;
+  renderExerciseGuides();
+}
+
+function renderExerciseGuides() {
+  const pillsBox = document.getElementById('guide-focus-pills');
+  if (pillsBox) {
+    pillsBox.innerHTML = FOCUS_CATEGORIES.map(cat => {
+      const active = guideFocusFilter === cat.id;
+      return `
+        <button type="button" onclick="setGuideFocusFilter('${cat.id}')"
+          class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+            active
+              ? 'bg-rose-500 text-white shadow-md shadow-rose-500/25'
+              : 'bg-slate-100 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-400'
+          }">
+          ${cat.label}
+        </button>
+      `;
+    }).join('');
+  }
+
+  const entity = getActiveEntity();
+  const mastered = entity.masteredIds || [];
+  const counterBadge = document.getElementById('guide-mastered-badge');
+  if (counterBadge) {
+    counterBadge.textContent = `${mastered.length}/${EXERCISE_GUIDES.length} Dipahami`;
+  }
+
+  const grid = document.getElementById('exercise-guides-grid');
+  if (!grid) return;
+
+  const query = (document.getElementById('guide-search-input')?.value || '').toLowerCase().trim();
+  const filtered = EXERCISE_GUIDES.filter(ex => {
+    const matchLvl = guideLevelFilter === 'ALL' || ex.level === guideLevelFilter;
+    const matchFoc = guideFocusFilter === 'ALL' || ex.focus === guideFocusFilter;
+    const matchQ = !query || ex.name.toLowerCase().includes(query) || ex.muscles.toLowerCase().includes(query);
+    return matchLvl && matchFoc && matchQ;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="col-span-full py-10 text-center text-xs text-slate-400">Tidak ada gerakan yang sesuai dengan pencarian Anda.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(ex => {
+    const isMastered = mastered.includes(ex.id);
+    const lvlBadge = ex.level === 'Pemula'
+      ? 'bg-sky-500/15 text-sky-400 border-sky-500/30'
+      : 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+
+    return `
+      <div class="rounded-2xl bg-slate-50 dark:bg-obsidian-900 border ${isMastered ? 'border-emerald-500/40' : 'border-slate-200 dark:border-slate-800'} p-5 flex flex-col justify-between transition hover:border-slate-400 dark:hover:border-slate-700">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[10px] font-bold uppercase">${ex.focus}</span>
+              <span class="px-2.5 py-0.5 rounded-md border text-[10px] font-bold ${lvlBadge}">${ex.level}</span>
+            </div>
+            <button type="button" onclick="toggleExerciseMastered('${ex.id}')"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold transition ${isMastered ? 'text-emerald-400' : 'text-slate-400 hover:text-slate-200'}">
+              <span class="w-2.5 h-2.5 rounded-full ${isMastered ? 'bg-emerald-400' : 'bg-slate-500'}"></span>
+              ${isMastered ? 'Sudah Paham' : 'Tandai Paham'}
+            </button>
+          </div>
+
+          <h3 class="text-base font-bold mb-1">${ex.name}</h3>
+          <div class="text-xs font-mono font-semibold text-sky-400 mb-3">
+            ${ex.sets} set × ${ex.reps} repetisi (Istirahat ${ex.rest})
+          </div>
+
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+            ${ex.steps}
+          </p>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <button type="button" onclick="openGuideTutorialModal('${ex.id}')"
+            class="inline-flex items-center gap-2 text-xs font-bold text-rose-500 hover:text-rose-400 transition">
+            <span class="w-5 h-5 rounded-full bg-rose-500 text-white inline-flex items-center justify-center">
+              <i data-lucide="play" class="w-2.5 h-2.5 fill-white ml-0.5"></i>
+            </span>
+            Lihat Video Gerakan
+          </button>
+          <button type="button" onclick="addExerciseToSessionForm('${ex.id}')"
+            class="text-[11px] font-bold text-slate-400 hover:text-emerald-400 transition">
+            + Tambahkan ke Form
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  if (window.lucide) lucide.createIcons();
+}
+
+function toggleExerciseMastered(exId) {
+  const entity = getActiveEntity();
+  if (!entity.masteredIds) entity.masteredIds = [];
+  const idx = entity.masteredIds.indexOf(exId);
+  if (idx > -1) entity.masteredIds.splice(idx, 1);
+  else {
+    entity.masteredIds.push(exId);
+    showToast('Gerakan ditandai sudah dipahami!', 'success');
+  }
+  saveAppState();
+  renderExerciseGuides();
+}
+
+function openGuideTutorialModal(exId) {
+  const ex = EXERCISE_GUIDES.find(i => i.id === exId);
+  if (!ex) return;
+  activeGuideModalId = ex.id;
+
+  document.getElementById('modal-guide-badges').innerHTML = `
+    <span class="px-2.5 py-0.5 rounded-md bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[10px] font-bold uppercase">${ex.focus}</span>
+    <span class="px-2.5 py-0.5 rounded-md bg-sky-500/15 text-sky-400 border border-sky-500/30 text-[10px] font-bold">${ex.level}</span>
+  `;
+  document.getElementById('modal-guide-title').textContent = ex.name;
+  document.getElementById('modal-guide-prescription').textContent = `${ex.sets} set × ${ex.reps} repetisi (Istirahat ${ex.rest})`;
+  document.getElementById('modal-guide-muscles').textContent = ex.muscles;
+  document.getElementById('modal-guide-mistakes').textContent = ex.mistakes;
+  document.getElementById('modal-guide-steps').textContent = ex.steps;
+
+  const query = encodeURIComponent(`${ex.name} exercise form`);
+  const videoLinkEl = document.getElementById('modal-guide-video-url');
+  if (videoLinkEl) {
+    videoLinkEl.setAttribute('href', `https://www.youtube.com/results?search_query=${query}`);
+  }
+
+  const isMastered = (getActiveEntity().masteredIds || []).includes(ex.id);
+  document.getElementById('modal-guide-mastered-btn').innerHTML = isMastered
+    ? '<i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i> Sudah Paham'
+    : '<i data-lucide="check-circle" class="w-4 h-4"></i> Tandai Paham';
+
+  document.getElementById('guide-tutorial-modal').classList.remove('hidden');
+  if (window.lucide) lucide.createIcons();
+}
+
+function closeGuideModal() {
+  document.getElementById('guide-tutorial-modal').classList.add('hidden');
+}
+
+function toggleMasteredFromModal() {
+  if (!activeGuideModalId) return;
+  toggleExerciseMastered(activeGuideModalId);
+  openGuideTutorialModal(activeGuideModalId);
+}
+
+function addExerciseToSessionForm(exId) {
+  const ex = EXERCISE_GUIDES.find(i => i.id === exId);
+  if (!ex) return;
+  getActiveEntity().draft.exercises.push({
+    name: ex.name,
+    targetText: `Target: ${ex.sets} set × ${ex.reps} repetisi (Istirahat ${ex.rest})`,
+    sets: Array.from({ length: ex.sets }, () => ({ weight: 0, reps: ex.reps }))
+  });
+  saveAppState();
+  renderLogExercises();
+  switchTab('log');
+  showToast(`${ex.name} ditambahkan ke Form Sesi!`, 'success');
+}
+
+function addModalExerciseToForm() {
+  if (!activeGuideModalId) return;
+  closeGuideModal();
+  addExerciseToSessionForm(activeGuideModalId);
+}
+
+function previewExerciseTutorialByName(name) {
+  const found = EXERCISE_GUIDES.find(e => e.name.toLowerCase() === (name || '').toLowerCase());
+  if (found) openGuideTutorialModal(found.id);
+  else {
+    const q = encodeURIComponent(`${name || 'gym'} exercise form`);
+    window.open(`https://www.youtube.com/results?search_query=${q}`, '_blank', 'noopener,noreferrer');
+  }
+}
+
+// =========================================================================
+// 7. TAB 3 & 4: FOLDER GALLERY & BEFORE VS AFTER
+// =========================================================================
+function getSilhouetteSVG(angle) {
+  if (angle === 'side') {
+    return `
+      <svg viewBox="0 0 64 110" class="w-14 h-24 text-slate-300 dark:text-slate-200 mx-auto" fill="currentColor">
+        <circle cx="33" cy="14" r="7.5" />
+        <path d="M27 25 C27 23 38 23 39 27 L41 56 L38 56 L38 104 H32 L31 64 L29 104 H24 L25 56 Z" />
+      </svg>
+    `;
+  }
+  return `
+    <svg viewBox="0 0 80 110" class="w-16 h-24 text-slate-300 dark:text-slate-200 mx-auto" fill="currentColor">
+      <circle cx="40" cy="14" r="7.5" />
+      <path d="M24 27 C24 24 56 24 56 27 L60 58 H54 L52 34 L50 62 L52 104 H45 L40 68 L35 104 H28 L30 62 L28 34 L26 58 H20 Z" />
+    </svg>
+  `;
+}
+
+function renderGalleryFolders() {
+  const container = document.getElementById('gallery-folders-container');
+  if (!container) return;
+  const entity = getActiveEntity();
+  container.innerHTML = '';
+
+  entity.photoFolders.forEach((folder, idx) => {
+    const angles = [
+      { key: 'front', label: '1. Sisi Depan (Front)', badge: 'bg-rose-500/15 text-rose-400 border-rose-500/30', btn: '+ Unggah Front' },
+      { key: 'side', label: '2. Sisi Samping (Side)', badge: 'bg-sky-500/15 text-sky-400 border-sky-500/30', btn: '+ Unggah Side' },
+      { key: 'back', label: '3. Sisi Belakang (Back)', badge: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', btn: '+ Unggah Back' }
+    ];
+
+    const slotsHTML = angles.map(a => {
+      const img = folder[a.key];
+      if (img) {
+        return `
+          <div class="relative group rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-obsidian-900 overflow-hidden aspect-[3/4]">
+            <div class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-[11px] font-bold border backdrop-blur-md ${a.badge}">
+              ${a.label}
+            </div>
+            <img src="${img}" alt="${a.label}" onclick="openPhotoPreviewModal('${folder.id}', '${a.key}')"
+              class="w-full h-full object-cover cursor-zoom-in transition duration-300 group-hover:scale-105" />
+            <div class="absolute bottom-3 inset-x-3 flex items-center justify-center gap-2">
+              <label class="px-3 py-1.5 rounded-xl bg-obsidian-950/85 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer backdrop-blur-md transition">
+                Ganti Foto
+                <input type="file" accept="image/*" onchange="uploadPosturePhoto(event, '${folder.id}', '${a.key}')" class="hidden" />
+              </label>
+              <button type="button" onclick="deletePosturePhoto('${folder.id}', '${a.key}')"
+                class="p-1.5 rounded-xl bg-obsidian-950/85 hover:bg-rose-600 text-white backdrop-blur-md transition" title="Hapus Foto">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-obsidian-900/90 aspect-[3/4] p-4 flex flex-col items-center justify-center text-center hover:border-rose-500/50 transition">
+          <span class="px-3 py-1 rounded-full text-[11px] font-bold border mb-5 ${a.badge}">
+            ${a.label}
+          </span>
+          ${getSilhouetteSVG(a.key)}
+          <p class="text-xs text-slate-400 mt-4 mb-3">Belum ada foto</p>
+          <label class="px-4 py-2 rounded-xl bg-white dark:bg-obsidian-800 hover:bg-rose-500 hover:text-white border border-slate-200 dark:border-slate-700 text-xs font-bold cursor-pointer shadow-sm transition">
+            ${a.btn}
+            <input type="file" accept="image/*" onchange="uploadPosturePhoto(event, '${folder.id}', '${a.key}')" class="hidden" />
+          </label>
+        </div>
+      `;
+    }).join('');
+
+    const folderBox = document.createElement('div');
+    folderBox.className = 'rounded-2xl bg-slate-50/50 dark:bg-obsidian-900/60 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4';
+    folderBox.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="px-3 py-1 rounded-full bg-rose-500 text-white text-xs font-extrabold">Sesi #${idx + 1}</span>
+          <span class="text-sm sm:text-base font-bold">${folder.title}</span>
+          <span class="text-xs text-slate-400">• ${parseFloat(folder.weight).toFixed(1)} kg</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-500 dark:text-rose-400 text-xs font-semibold cursor-pointer transition">
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i> Unggah / Perbarui Foto Sesi #${idx + 1}
+            <input type="file" accept="image/*" onchange="uploadPosturePhoto(event, '${folder.id}', 'front')" class="hidden" />
+          </label>
+          ${idx > 0 ? `
+            <button type="button" onclick="deletePhotoFolder('${folder.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-500 transition" title="Hapus Folder">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          ` : ''}
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">${slotsHTML}</div>
+    `;
+    container.appendChild(folderBox);
+  });
+
+  if (window.lucide) lucide.createIcons();
+}
+
+function compressPhoto(file, maxWidth = 720, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadPosturePhoto(event, folderId, angleKey) {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    showToast('Mengompresi & menyimpan foto postur...', 'info');
+    const dataUrl = await compressPhoto(file);
+    const folder = getActiveEntity().photoFolders.find(f => f.id === folderId);
+    if (folder) {
+      folder[angleKey] = dataUrl;
+      saveAppState();
+      renderGalleryFolders();
+      renderBeforeAfterView();
+      showToast('Foto postur berhasil diunggah!', 'success');
+    }
+  } catch (e) {
+    showToast('Gagal memproses gambar.', 'error');
+  }
+}
+
+function deletePosturePhoto(folderId, angleKey) {
+  const folder = getActiveEntity().photoFolders.find(f => f.id === folderId);
+  if (folder) {
+    folder[angleKey] = null;
+    saveAppState();
+    renderGalleryFolders();
+    renderBeforeAfterView();
+    showToast('Foto dihapus.', 'info');
+  }
+}
+
+function createNewPhotoFolder() {
+  const entity = getActiveEntity();
+  const num = entity.photoFolders.length + 1;
+  entity.photoFolders.push({
+    id: 'pf-' + Date.now(),
+    sessionNumber: num,
+    title: `Evaluasi Sesi #${num}`,
+    date: TODAY_ISO,
+    weight: entity.currentWeight,
+    front: null,
+    side: null,
+    back: null
+  });
+  saveAppState();
+  renderGalleryFolders();
+  renderBeforeAfterView();
+  showToast(`Folder Foto Sesi #${num} ditambahkan!`, 'success');
+}
+
+function deletePhotoFolder(folderId) {
+  const entity = getActiveEntity();
+  entity.photoFolders = entity.photoFolders.filter(f => f.id !== folderId);
+  saveAppState();
+  renderGalleryFolders();
+  renderBeforeAfterView();
+  showToast('Folder foto dihapus.', 'info');
+}
+
+function openPhotoPreviewModal(folderId, angleKey) {
+  const folder = getActiveEntity().photoFolders.find(f => f.id === folderId);
+  if (!folder || !folder[angleKey]) return;
+  document.getElementById('photo-preview-img').src = folder[angleKey];
+  document.getElementById('photo-preview-caption').textContent = `${folder.title} (${parseFloat(folder.weight).toFixed(1)} kg) — ${angleKey.toUpperCase()}`;
+  document.getElementById('photo-preview-modal').classList.remove('hidden');
+}
+
+function closePhotoPreviewModal() {
+  document.getElementById('photo-preview-modal').classList.add('hidden');
+}
+
+let compareAngle = 'front';
+
+function setCompareAngle(angle) {
+  compareAngle = angle;
+  ['front', 'side', 'back'].forEach(a => {
+    const btn = document.getElementById(`cmp-angle-${a}`);
+    if (!btn) return;
+    btn.className = a === angle
+      ? 'px-3 py-1.5 rounded-lg bg-obsidian-800 text-rose-400 shadow-sm transition'
+      : 'px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+  });
+  renderBeforeAfterView();
+}
+
+function renderBeforeAfterView() {
+  const entity = getActiveEntity();
+  const totalQuota = appState.appMode === 'pt' ? (parseInt(entity.totalQuota, 10) || 10) : Math.max(1, entity.sessions.length);
+
+  document.getElementById('compare-heading').textContent =
+    appState.appMode === 'pt'
+      ? `Evaluasi Transformasi: Before vs After (${totalQuota} Sesi)`
+      : 'Evaluasi Transformasi Pribadi: Before vs After';
+
+  const startW = parseFloat(entity.startWeight) || 48.0;
+  const curW = parseFloat(entity.currentWeight) || startW;
+  const diffW = curW - startW;
+  const signW = diffW > 0 ? '+' : '';
+
+  const startBmi = calculateBMI(startW, entity.height).score;
+  const curBmi = calculateBMI(curW, entity.height).score;
+
+  document.getElementById('cmp-start-weight').textContent = `${startW.toFixed(1)} kg`;
+  document.getElementById('cmp-current-weight').textContent = `${curW.toFixed(1)} kg`;
+  document.getElementById('cmp-current-sub').textContent = entity.sessions.length > 0 ? entity.sessions[0].date : 'Belum ada sesi';
+  document.getElementById('cmp-weight-diff').textContent = `${signW}${diffW.toFixed(1)} kg`;
+  document.getElementById('cmp-bmi-progress').textContent = `${startBmi} → ${curBmi}`;
+  document.getElementById('cmp-session-progress').textContent =
+    appState.appMode === 'pt' ? `${entity.sessions.length} / ${totalQuota} Sesi Selesai` : `${entity.sessions.length} Sesi Selesai`;
+
+  const leftSel = document.getElementById('compare-left-select');
+  const rightSel = document.getElementById('compare-right-select');
+  const folders = entity.photoFolders || [];
+
+  const prevLeft = leftSel.value;
+  const prevRight = rightSel.value;
+
+  leftSel.innerHTML = folders.map((f, idx) =>
+    `<option value="${f.id}">Sesi #${idx + 1} (${f.title})</option>`
+  ).join('');
+  rightSel.innerHTML = folders.map((f, idx) =>
+    `<option value="${f.id}">Sesi #${idx + 1} (${f.title})</option>`
+  ).join('');
+
+  if (folders.some(f => f.id === prevLeft)) leftSel.value = prevLeft;
+  else if (folders[0]) leftSel.value = folders[0].id;
+
+  if (folders.some(f => f.id === prevRight)) rightSel.value = prevRight;
+  else if (folders[folders.length - 1]) rightSel.value = folders[folders.length - 1].id;
+
+  const leftIdx = folders.findIndex(f => f.id === leftSel.value);
+  const rightIdx = folders.findIndex(f => f.id === rightSel.value);
+  document.getElementById('compare-badge-label').textContent =
+    `Baseline Awal vs Sesi #${rightIdx >= 0 ? rightIdx + 1 : 1}`;
+
+  const leftF = folders[leftIdx] || folders[0];
+  const rightF = folders[rightIdx] || folders[folders.length - 1];
+  const angleTitle = compareAngle === 'front' ? 'Front' : compareAngle === 'side' ? 'Side' : 'Back';
+
+  const buildPortraitCard = (folder, isBefore) => {
+    const photo = folder ? folder[compareAngle] : null;
+    const badgeClass = isBefore
+      ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+      : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+    const badgeText = isBefore ? 'BEFORE (Baseline)' : 'AFTER (Terkini)';
+    const helperSub = isBefore
+      ? 'Unggah foto Sesi #1 di tab Folder Gallery'
+      : 'Unggah foto sesi lanjutan di tab Folder Gallery';
+
+    return `
+      <div class="rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-obsidian-900/90 aspect-[3/4] p-5 flex flex-col items-center justify-center text-center overflow-hidden relative">
+        ${photo
+          ? `<span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-[11px] font-bold border backdrop-blur-md ${badgeClass}">${badgeText}</span>
+             <img src="${photo}" class="w-full h-full object-cover rounded-xl" />`
+          : `<span class="px-3.5 py-1 rounded-full text-[11px] font-bold border mb-5 ${badgeClass}">${badgeText}</span>
+             ${getSilhouetteSVG(compareAngle)}
+             <div class="text-xs font-bold text-slate-300 mt-4">Foto ${angleTitle} belum tersedia</div>
+             <p class="text-[11px] text-slate-400 mt-1 max-w-[220px]">${helperSub}</p>`
+        }
+      </div>
+    `;
+  };
+
+  document.getElementById('compare-cards-grid').innerHTML =
+    buildPortraitCard(leftF, true) + buildPortraitCard(rightF, false);
+}
+
+// =========================================================================
+// 8. TAB 5: FOLDER RIWAYAT SESI
+// =========================================================================
+const expandedHistoryIds = new Set();
+
+function openSpecificHistorySession(sessionId) {
+  expandedHistoryIds.add(sessionId);
+  switchTab('history');
+}
+
+function renderHistoryFolders() {
+  const container = document.getElementById('history-folders-container');
+  const countBadge = document.getElementById('history-folder-count');
+  if (!container || !countBadge) return;
+
+  const entity = getActiveEntity();
+  const sessions = entity.sessions || [];
+  countBadge.textContent = `${sessions.length} Folder`;
+
+  if (sessions.length === 0) {
+    container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">${
+      appState.appMode === 'pt'
+        ? 'Belum ada folder riwayat sesi pertemuan PT untuk klien ini.'
+        : 'Belum ada folder riwayat sesi latihan pribadi.'
+    }</div>`;
+    return;
+  }
+
+  container.innerHTML = '';
+  sessions.forEach(ses => {
+    const isOpen = expandedHistoryIds.has(ses.id);
+    const card = document.createElement('div');
+    card.className = 'rounded-2xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 overflow-hidden transition';
+
+    let bodyHTML = '';
+    if (isOpen) {
+      const rowsHTML = ses.exercises.map((ex, idx) => {
+        const setPills = ex.sets.map((s, sIdx) =>
+          `<span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-[11px] mr-1.5 mb-1">Set ${sIdx + 1}: <strong>${s.weight} kg</strong> × ${s.reps}</span>`
+        ).join('');
+        return `
+          <div class="p-3 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-xs sm:text-sm font-bold"><span class="text-rose-500 mr-1.5">#${idx + 1}</span>${ex.name}</div>
+            <div class="flex flex-wrap">${setPills}</div>
+          </div>
+        `;
+      }).join('');
+
+      bodyHTML = `
+        <div class="p-4 pt-0 border-t border-slate-200 dark:border-slate-800 space-y-3 mt-2">
+          ${ses.notes ? `<div class="text-xs text-sky-400 bg-sky-500/10 border border-sky-500/25 px-3.5 py-2.5 rounded-xl"><strong>Evaluasi Coach:</strong> "${ses.notes}"</div>` : ''}
+          <div class="space-y-2 pt-2">${rowsHTML}</div>
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+            <button type="button" onclick="repeatSessionIntoForm('${ses.id}')"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 text-xs font-bold transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Program ke Form
+            </button>
+            <button type="button" onclick="deleteSessionRecord('${ses.id}')"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-bold transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Sesi
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    card.innerHTML = `
+      <div onclick="toggleHistoryFolder('${ses.id}')" class="p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-100/70 dark:hover:bg-obsidian-800/60 transition">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 rounded-xl bg-rose-500/15 text-rose-500">
+            <i data-lucide="${isOpen ? 'folder-open' : 'folder'}" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md bg-rose-500 text-white text-[10px] font-extrabold">Sesi #${ses.sessionNumber}</span>
+              <span class="font-bold text-sm">${ses.focus}</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-obsidian-800 text-[10px] font-semibold">${ses.level}</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-0.5">${ses.date} • BB: <strong>${parseFloat(ses.weight).toFixed(1)} kg</strong> • ${ses.totalSets} Set • Volume: ${Number(ses.totalVolume || 0).toLocaleString('id-ID')} kg</div>
+          </div>
+        </div>
+        <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-400"></i>
+      </div>
+      ${bodyHTML}
+    `;
+    container.appendChild(card);
+  });
+
+  if (window.lucide) lucide.createIcons();
+}
+
+function toggleHistoryFolder(id) {
+  if (expandedHistoryIds.has(id)) expandedHistoryIds.delete(id);
+  else expandedHistoryIds.add(id);
+  renderHistoryFolders();
+}
+
+function toggleAllHistoryFolders(openAll) {
+  const entity = getActiveEntity();
+  if (openAll) entity.sessions.forEach(s => expandedHistoryIds.add(s.id));
+  else expandedHistoryIds.clear();
+  renderHistoryFolders();
+}
+
+function repeatSessionIntoForm(id) {
+  const entity = getActiveEntity();
+  const ses = entity.sessions.find(s => s.id === id);
+  if (!ses) return;
+  entity.draft.focus = ses.focus;
+  entity.draft.level = ses.level;
+  entity.draft.exercises = JSON.parse(JSON.stringify(ses.exercises));
+  saveAppState();
+  switchTab('log');
+  showToast(`Program Sesi #${ses.sessionNumber} disalin ke form!`, 'success');
+}
+
+function deleteSessionRecord(id) {
+  const entity = getActiveEntity();
+  entity.sessions = entity.sessions.filter(s => s.id !== id);
+  entity.sessions.reverse().forEach((s, i) => { s.sessionNumber = i + 1; });
+  entity.sessions.reverse();
+  expandedHistoryIds.delete(id);
+  saveAppState();
+  refreshActiveContextUI();
+  showToast('Sesi dihapus dan nomor urut disesuaikan.', 'info');
+}
+
+// =========================================================================
+// 9. COACH ACCOUNT SETTINGS, LOCK SCREEN & RECOVERY
+// =========================================================================
+function toggleInputVisibility(inputId) {
+  const el = document.getElementById(inputId);
+  if (el) el.type = el.type === 'password' ? 'text' : 'password';
+}
+
+function lockApplication() {
+  appState.isLocked = true;
+  saveAppState();
+  document.getElementById('lock-coach-greeting').textContent = `Halo, ${appState.coach.name}`;
+  document.getElementById('lock-security-question-label').textContent = `Pertanyaan: ${appState.coach.securityQuestion}`;
+  document.getElementById('unlock-credential-input').value = '';
+  toggleLockRecoveryMode(false);
+  document.getElementById('lock-screen').classList.remove('hidden');
+  if (window.lucide) lucide.createIcons();
+}
+
+function handleUnlockSubmit(evt) {
+  evt.preventDefault();
+  const val = document.getElementById('unlock-credential-input').value.trim();
+  if (val === appState.coach.password || val === appState.coach.pin) {
+    appState.isLocked = false;
+    saveAppState();
+    document.getElementById('lock-screen').classList.add('hidden');
+    showToast(`Selamat datang kembali, ${appState.coach.name}!`, 'success');
+  } else {
+    showToast('Password atau PIN salah. Gunakan fitur pemulihan jika lupa.', 'error');
+  }
+}
+
+function toggleLockRecoveryMode(showRecovery) {
+  document.getElementById('unlock-form').classList.toggle('hidden', showRecovery);
+  document.getElementById('lock-recovery-form').classList.toggle('hidden', !showRecovery);
+}
+
+function switchLockRecoveryMethod() {
+  const method = document.getElementById('recovery-method-select').value;
+  document.getElementById('recovery-question-box').classList.toggle('hidden', method !== 'question');
+  document.getElementById('recovery-email-box').classList.toggle('hidden', method !== 'email');
+}
+
+function handleLockRecoverySubmit(evt) {
+  evt.preventDefault();
+  const method = document.getElementById('recovery-method-select').value;
+  const newPass = document.getElementById('lock-new-pass-input').value.trim();
+  const newPin = document.getElementById('lock-new-pin-input').value.trim();
+
+  if (method === 'question') {
+    const ans = document.getElementById('lock-security-answer-input').value.trim().toLowerCase();
+    if (!ans || ans !== (appState.coach.securityAnswer || '').toLowerCase()) {
+      showToast('Jawaban pertanyaan keamanan tidak cocok!', 'error');
+      return;
+    }
+  } else {
+    const em = document.getElementById('lock-recovery-email-input').value.trim().toLowerCase();
+    const cd = document.getElementById('lock-recovery-code-input').value.trim().toUpperCase();
+    if (em !== (appState.coach.recoveryEmail || '').toLowerCase() || cd !== (appState.coach.recoveryCode || '').toUpperCase()) {
+      showToast('Email pemulihan atau Kode Darurat tidak cocok!', 'error');
+      return;
+    }
+  }
+
+  appState.coach.password = newPass;
+  appState.coach.pin = newPin;
+  appState.isLocked = false;
+  saveAppState();
+
+  document.getElementById('lock-screen').classList.add('hidden');
+  document.getElementById('header-coach-name').textContent = appState.coach.name;
+  showToast('Password & PIN berhasil direset! Jurnal terbuka.', 'success');
+}
+
+function openCoachSettingsModal(tab = 'account') {
+  const c = appState.coach;
+  document.getElementById('cs-lock-startup').checked = Boolean(c.lockOnStartup);
+  document.getElementById('cs-coach-name').value = c.name;
+  document.getElementById('cs-recovery-email').value = c.recoveryEmail;
+  document.getElementById('cs-new-password').value = '';
+  document.getElementById('cs-new-pin').value = c.pin;
+  document.getElementById('cs-sec-question').value = c.securityQuestion;
+  document.getElementById('cs-sec-answer').value = c.securityAnswer;
+  document.getElementById('cs-recovery-code').textContent = c.recoveryCode;
+
+  const p = appState.personal;
+  document.getElementById('ps-gender').value = p.gender;
+  document.getElementById('ps-age').value = p.age;
+  document.getElementById('ps-height').value = p.height;
+  document.getElementById('ps-start-weight').value = p.startWeight;
+  document.getElementById('ps-current-weight').value = p.currentWeight;
+  document.getElementById('ps-target-weight').value = p.targetWeight;
+
+  const goalSelect = document.getElementById('ps-goal');
+  goalSelect.innerHTML = Object.values(PERSONAL_GOALS).map(g =>
+    `<option value="${g.id}" ${p.goalKey === g.id ? 'selected' : ''}>${g.label} (${g.repRange})</option>`
+  ).join('');
+
+  switchCoachSettingsTab(tab);
+  document.getElementById('coach-settings-modal').classList.remove('hidden');
+  if (window.lucide) lucide.createIcons();
+}
+
+function closeCoachSettingsModal() {
+  document.getElementById('coach-settings-modal').classList.add('hidden');
+}
+
+function switchCoachSettingsTab(tab) {
+  ['account', 'personal', 'backup'].forEach(t => {
+    const btn = document.getElementById(`cs-tab-${t}`);
+    const sec = document.getElementById(`cs-sec-${t}`);
+    if (t === tab) {
+      btn.className = 'py-3 text-rose-500 border-b-2 border-rose-500 bg-rose-500/5';
+      sec.classList.remove('hidden');
+    } else {
+      btn.className = 'py-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+      sec.classList.add('hidden');
+    }
+  });
+}
+
+function saveCoachAccountSettings(evt) {
+  evt.preventDefault();
+  const c = appState.coach;
+  c.lockOnStartup = document.getElementById('cs-lock-startup').checked;
+  c.name = document.getElementById('cs-coach-name').value.trim() || 'TJEN';
+  c.recoveryEmail = document.getElementById('cs-recovery-email').value.trim();
+
+  const newPass = document.getElementById('cs-new-password').value.trim();
+  const newPin = document.getElementById('cs-new-pin').value.trim();
+  if (newPass) c.password = newPass;
+  if (newPin) c.pin = newPin;
+
+  c.securityQuestion = document.getElementById('cs-sec-question').value.trim();
+  c.securityAnswer = document.getElementById('cs-sec-answer').value.trim();
+
+  document.getElementById('header-coach-name').textContent = c.name;
+  saveAppState();
+  closeCoachSettingsModal();
+  showToast('Pengaturan Akun Coach & Keamanan disimpan!', 'success');
+}
+
+function savePersonalProfileSettings(evt) {
+  evt.preventDefault();
+  const p = appState.personal;
+  p.gender = document.getElementById('ps-gender').value;
+  p.age = parseInt(document.getElementById('ps-age').value, 10) || 41;
+  p.height = parseInt(document.getElementById('ps-height').value, 10) || 162;
+  p.startWeight = parseFloat(document.getElementById('ps-start-weight').value) || 59.3;
+  p.currentWeight = parseFloat(document.getElementById('ps-current-weight').value) || 59.3;
+  p.targetWeight = parseFloat(document.getElementById('ps-target-weight').value) || 54.0;
+  p.goalKey = document.getElementById('ps-goal').value;
+
+  saveAppState();
+  closeCoachSettingsModal();
+  refreshActiveContextUI();
+  showToast('Profil & Target Mode Pribadi diperbarui!', 'success');
+}
+
+// =========================================================================
+// 10. BACKUP JSON & EXPORT CSV
+// =========================================================================
+function exportFullBackupJSON() {
+  const payload = {
+    app: 'TJEN Coaching & Gym Journal',
+    exportedAt: new Date().toISOString(),
+    data: appState
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `TJEN-Backup-${TODAY_ISO}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Backup JSON berhasil diunduh!', 'success');
+}
+
+function importFullBackupJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      const restored = parsed.data || parsed;
+      if (restored && restored.clients && restored.personal) {
+        appState = Object.assign({}, createDefaultState(), restored);
+        saveAppState();
+        closeCoachSettingsModal();
+        refreshActiveContextUI();
+        setTheme(appState.theme || 'dark');
+        showToast('Seluruh data berhasil dipulihkan dari file Backup!', 'success');
+      } else {
+        showToast('Format file backup tidak dikenali.', 'error');
+      }
+    } catch (err) {
+      showToast('File JSON tidak valid.', 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function exportActiveSessionsCSV() {
+  const entity = getActiveEntity();
+  const rows = [['Mode', 'Nama', 'Sesi', 'Tanggal', 'BB (kg)', 'Level', 'Fokus', 'Gerakan', 'Set', 'Beban (kg)', 'Reps', 'Catatan']];
+  (entity.sessions || []).forEach(s => {
+    s.exercises.forEach(ex => {
+      ex.sets.forEach((st, idx) => {
+        rows.push([
+          appState.appMode.toUpperCase(),
+          `"${entity.name}"`,
+          `#${s.sessionNumber}`,
+          s.date,
+          s.weight,
+          s.level,
+          `"${s.focus}"`,
+          `"${ex.name}"`,
+          `Set ${idx + 1}`,
+          st.weight,
+          `"${st.reps}"`,
+          `"${(s.notes || '').replace(/"/g, '""')}"`
+        ]);
+      });
+    });
+  });
+
+  const csvContent = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `TJEN-${entity.name.replace(/\s+/g, '-')}-${TODAY_ISO}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Laporan CSV berhasil diekspor!', 'success');
+}
+
+// =========================================================================
+// 11. CONTEXT REFRESH & INITIALIZATION
+// =========================================================================
+function refreshActiveContextUI() {
+  document.getElementById('header-coach-name').textContent = appState.coach.name || 'TJEN';
+
+  if (appState.appMode === 'pt') {
+    updatePTClientHeaderUI();
+  } else {
+    updatePersonalSummaryUI();
+  }
+
+  syncLogFormFromActiveEntity();
+
+  if (appState.activeTab === 'guides') renderExerciseGuides();
+  if (appState.activeTab === 'gallery') renderGalleryFolders();
+  if (appState.activeTab === 'compare') renderBeforeAfterView();
+  if (appState.activeTab === 'history') renderHistoryFolders();
+}
+
+function populateExerciseDatalist() {
+  const dl = document.getElementById('exercise-guide-datalist');
+  if (!dl) return;
+  dl.innerHTML = EXERCISE_GUIDES.map(e => `<option value="${e.name}">${e.focus} • ${e.level}</option>`).join('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  populateExerciseDatalist();
+  generateDynamicAppIcons();
+  setTheme(appState.theme || 'dark');
+  switchAppMode(appState.appMode || 'pt');
+  switchTab(appState.activeTab || 'log');
+
+  if (appState.coach.lockOnStartup && appState.isLocked) {
+    lockApplication();
+  } else {
+    document.getElementById('lock-screen').classList.add('hidden');
+  }
+
+  if (window.lucide) lucide.createIcons();
+});
