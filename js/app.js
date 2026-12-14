@@ -1120,7 +1120,7 @@ function openFitbodTutorialModal(exId) {
   document.getElementById('modal-fitbod-steps').textContent = ex.steps;
 
   const query = encodeURIComponent(`${ex.name} exercise form`);
-  document.getElementById('modal-fitbod-video-url').href = `[https://www.youtube.com/results?search_query=$](https://www.youtube.com/results?search_query=$){query}`;
+  document.getElementById('modal-fitbod-video-url').href = `https://www.youtube.com/results?search_query=${query}`;`;
 
   const isMastered = (getActiveEntity().masteredIds || []).includes(ex.id);
   document.getElementById('modal-fitbod-mastered-btn').innerHTML = isMastered
