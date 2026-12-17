@@ -1871,3 +1871,165 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (window.lucide) lucide.createIcons();
 });
+
+// =========================================================================
+// 12. PRINT-FRIENDLY CLIENT PROGRESS REPORT (PDF / PRINT)
+// =========================================================================
+function printClientReport() {
+  const root = document.getElementById('print-report-root');
+  if (!root) {
+    showToast('Wadah cetak (#print-report-root) belum ditemukan di index.html.', 'error');
+    return;
+  }
+
+  const entity = getActiveEntity();
+  const isPT = appState.appMode === 'pt';
+  const totalQuota = isPT ? (parseInt(entity.totalQuota, 10) || 10) : Math.max(1, entity.sessions.length);
+  const usedSessions = entity.sessions.length;
+
+  const startW = parseFloat(entity.startWeight) || 0;
+  const curW = parseFloat(entity.currentWeight) || startW;
+  const diffW = curW - startW;
+  const signW = diffW > 0 ? '+' : '';
+
+  const startBmi = calculateBMI(startW, entity.height).score;
+  const curBmi = calculateBMI(curW, entity.height).score;
+
+  const ordered = [...(entity.sessions || [])].sort((a, b) => a.sessionNumber - b.sessionNumber);
+  const dateRange = ordered.length > 0
+    ? `${ordered[0].date} s.d. ${ordered[ordered.length - 1].date}`
+    : TODAY_ISO;
+
+  // Foto 3 sisi (Before = folder pertama, After = folder terakhir)
+  const folders = entity.photoFolders || [];
+  const beforeFolder = folders[0] || null;
+  const afterFolder = folders.length > 1 ? folders[folders.length - 1] : beforeFolder;
+
+  const renderPhotoSlot = (folder, angleKey, label) => {
+    const src = folder ? folder[angleKey] : null;
+    if (src) {
+      return `<div class="pr-slot"><img src="${src}" alt="${label}" /></div>`;
+    }
+    return `<div class="pr-slot"><strong>${label}</strong><br/>Belum ada foto</div>`;
+  };
+
+  const photoSectionHTML = `
+    <div class="pr-photo-grid">
+      <div class="pr-photo-card">
+        <div class="pr-photo-angle">Sisi Depan (Front)</div>
+        <div class="pr-slots-2">
+          ${renderPhotoSlot(beforeFolder, 'front', 'Before')}
+          ${renderPhotoSlot(afterFolder, 'front', 'After')}
+        </div>
+      </div>
+      <div class="pr-photo-card">
+        <div class="pr-photo-angle">Sisi Samping (Side)</div>
+        <div class="pr-slots-2">
+          ${renderPhotoSlot(beforeFolder, 'side', 'Before')}
+          ${renderPhotoSlot(afterFolder, 'side', 'After')}
+        </div>
+      </div>
+      <div class="pr-photo-card">
+        <div class="pr-photo-angle">Sisi Belakang (Back)</div>
+        <div class="pr-slots-2">
+          ${renderPhotoSlot(beforeFolder, 'back', 'Before')}
+          ${renderPhotoSlot(afterFolder, 'back', 'After')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  const rowsHTML = ordered.length > 0
+    ? ordered.map(s => `
+        <tr>
+          <td style="width:48px;"><strong>#${s.sessionNumber}</strong></td>
+          <td style="width:82px;">${s.date}</td>
+          <td style="width:95px;">${s.focus}</td>
+          <td style="width:58px;">${parseFloat(s.weight).toFixed(1)} kg</td>
+          <td style="width:76px;">${s.totalSets || 0} set / ${Number(s.totalVolume || 0).toLocaleString('id-ID')} kg</td>
+          <td>${s.notes ? s.notes : '-'}</td>
+        </tr>
+      `).join('')
+    : `<tr><td colspan="6" style="text-align:center;color:#6b7280;">Belum ada sesi yang tercatat.</td></tr>`;
+
+  root.innerHTML = `
+    <div class="pr-header">
+      <div>
+        <div class="pr-brand">TJEN</div>
+        <div class="pr-brand-sub">Coaching &amp; Gym Journal</div>
+      </div>
+      <div class="pr-title">
+        <h1>Laporan Perkembangan ${isPT ? 'Klien Personal Training' : 'Latihan Pribadi'}</h1>
+        <p>Periode: ${dateRange} • Dicetak ${TODAY_ISO}</p>
+      </div>
+    </div>
+
+    <div class="pr-meta-grid">
+      <div class="pr-box">
+        <div class="pr-box-label">Nama</div>
+        <div class="pr-box-val">${entity.name}</div>
+      </div>
+      <div class="pr-box">
+        <div class="pr-box-label">Usia &amp; Tinggi</div>
+        <div class="pr-box-val">${entity.age} thn • ${entity.height} cm</div>
+      </div>
+      <div class="pr-box">
+        <div class="pr-box-label">Target Utama</div>
+        <div class="pr-box-val">${entity.goalText || 'Kebugaran & Penguatan'}</div>
+      </div>
+      <div class="pr-box">
+        <div class="pr-box-label">Coach</div>
+        <div class="pr-box-val">${appState.coach.name || 'TJEN'}</div>
+      </div>
+    </div>
+
+    <div class="pr-sec-title">1. Ringkasan Transformasi (Awal vs Akhir)</div>
+    <div class="pr-kpi-row">
+      <div class="pr-box">
+        <div class="pr-box-label">Berat Awal</div>
+        <div class="pr-kpi-num">${startW.toFixed(1)} kg</div>
+        <div class="pr-box-label">Baseline</div>
+      </div>
+      <div class="pr-box">
+        <div class="pr-box-label">Berat Terkini</div>
+        <div class="pr-kpi-num">${curW.toFixed(1)} kg</div>
+        <div class="pr-box-label">Sesi terakhir</div>
+      </div>
+      <div class="pr-box">
+        <div class="pr-box-label">Perubahan BB</div>
+        <div class="pr-kpi-num">${signW}${diffW.toFixed(1)} kg</div>
+        <div class="pr-box-label">Kumulatif</div>
+      </div>
+      <div class="pr-box">
+        <div class="pr-box-label">BMI &amp; Progres</div>
+        <div class="pr-kpi-num">${startBmi} → ${curBmi}</div>
+        <div class="pr-box-label">${isPT ? `${usedSessions} / ${totalQuota} Sesi` : `${usedSessions} Sesi`}</div>
+      </div>
+    </div>
+
+    <div class="pr-sec-title">2. Dokumentasi Visual Postur (Before vs After — 3 Sisi)</div>
+    ${photoSectionHTML}
+
+    <div class="pr-sec-title">3. Rekap Perjalanan Sesi</div>
+    <table class="pr-table">
+      <thead>
+        <tr>
+          <th>Sesi</th>
+          <th>Tanggal</th>
+          <th>Fokus</th>
+          <th>BB</th>
+          <th>Volume</th>
+          <th>Catatan &amp; Evaluasi</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHTML}</tbody>
+    </table>
+
+    <div class="pr-sec-title">4. Penutup &amp; Rekomendasi Lanjutan</div>
+    <div class="pr-closing">
+      <strong>Rekomendasi:</strong> Pertahankan konsistensi latihan sesuai jadwal, tingkatkan beban secara bertahap dengan teknik aman, dan penuhi target asupan protein harian untuk mendukung pemulihan serta hasil jangka panjang.
+    </div>
+  `;
+
+  window.print();
+}
