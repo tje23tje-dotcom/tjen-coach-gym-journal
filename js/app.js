@@ -103,6 +103,7 @@ function switchAppMode(mode) {
   const btnPt = document.getElementById('mode-btn-pt');
   const ptCard = document.getElementById('pt-client-header-card');
   const persCards = document.getElementById('personal-summary-cards');
+  const persPrintBar = document.getElementById('personal-print-bar');
   const ptBlueprint = document.getElementById('pt-blueprint-section');
   const persChart = document.getElementById('personal-chart-section');
 
@@ -111,6 +112,10 @@ function switchAppMode(mode) {
     if (btnPers) btnPers.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
     if (ptCard) ptCard.classList.remove('hidden');
     if (persCards) persCards.classList.add('hidden');
+    if (persPrintBar) {
+      persPrintBar.classList.add('hidden');
+      persPrintBar.classList.remove('flex');
+    }
     if (ptBlueprint) ptBlueprint.classList.remove('hidden');
     if (persChart) persChart.classList.add('hidden');
 
@@ -126,6 +131,10 @@ function switchAppMode(mode) {
     if (btnPt) btnPt.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
     if (ptCard) ptCard.classList.add('hidden');
     if (persCards) persCards.classList.remove('hidden');
+    if (persPrintBar) {
+      persPrintBar.classList.remove('hidden');
+      persPrintBar.classList.add('flex');
+    }
     if (ptBlueprint) ptBlueprint.classList.add('hidden');
     if (persChart) persChart.classList.remove('hidden');
 
