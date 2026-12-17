@@ -360,6 +360,14 @@
       </div>
     </section>
 
+    <!-- Tombol Cetak / Simpan PDF Khusus Mode Pribadi -->
+    <div id="personal-print-bar" class="hidden justify-end">
+      <button type="button" onclick="printClientReport()"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-obsidian-850 hover:bg-rose-500 hover:text-white border border-slate-200 dark:border-slate-800 text-xs font-bold shadow-sm transition">
+        <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Laporan Pribadi (PDF)
+      </button>
+    </div>
+
     <!-- =================================================================== -->
     <!-- NAVIGATION TABS                                                     -->
     <!-- =================================================================== -->
@@ -508,15 +516,15 @@
 
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Preset PPL:</span>
-            <button id="ppl-preset-push" type="button" onclick="applyQuickPplPreset('PUSH')"
+            <button id="ppl-preset-push" type="button" onclick="applyQuickPplulPreset('PUSH')"
               class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-rose-500/50 transition">
               PUSH
             </button>
-            <button id="ppl-preset-pull" type="button" onclick="applyQuickPplPreset('PULL')"
+            <button id="ppl-preset-pull" type="button" onclick="applyQuickPplulPreset('PULL')"
               class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-rose-500/50 transition">
               PULL
             </button>
-            <button id="ppl-preset-leg" type="button" onclick="applyQuickPplPreset('LEG')"
+            <button id="ppl-preset-leg" type="button" onclick="applyQuickPplulPreset('LEG')"
               class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-rose-500/50 transition">
               LEG
             </button>
