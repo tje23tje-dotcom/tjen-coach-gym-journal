@@ -98,6 +98,7 @@ function setTheme(mode) {
 }
 
 function switchAppMode(mode) {
+  editingSessionId = null;
   appState.appMode = mode;
   const btnPers = document.getElementById('mode-btn-personal');
   const btnPt = document.getElementById('mode-btn-pt');
@@ -171,6 +172,7 @@ function switchTab(tabName) {
   if (tabName === 'log') {
     if (appState.appMode === 'pt') renderPTBlueprintGrid();
     else renderPersonalWeightChart();
+    renderGymPlanPlannerPanel();
     updateUlfPresetButtons();
   }
   if (tabName === 'guides') renderExerciseGuides();
@@ -271,6 +273,7 @@ function renderPTBlueprintGrid() {
 }
 
 function selectPTClient(clientId) {
+  editingSessionId = null;
   appState.activeClientId = clientId;
   saveAppState();
   refreshActiveContextUI();
@@ -383,7 +386,7 @@ function saveClientFormSubmit(evt) {
   if (clientModalMode === 'create') {
     const newId = 'client-' + Date.now();
     const pin = String(Math.floor(1000 + Math.random() * 9000));
-    const newClient = {
+    const newClient = normalizeEntityData({
       id: newId,
       name,
       gender,
@@ -398,11 +401,13 @@ function saveClientFormSubmit(evt) {
       totalQuota: quota,
       sessions: [],
       masteredIds: [],
+      savedPlans: [],
       photoFolders: createInitialPhotoFolders(weight),
       draft: createDefaultDraft(weight)
-    };
+    }, weight, name);
     appState.clients.push(newClient);
     appState.activeClientId = newId;
+    editingSessionId = null;
     showToast(`Klien baru "${name}" (${quota} sesi) berhasil ditambahkan!`, 'success');
   } else {
     const c = getActiveClient();
@@ -431,6 +436,7 @@ function deleteActivePTClient() {
   const c = getActiveClient();
   appState.clients = appState.clients.filter(item => item.id !== c.id);
   appState.activeClientId = appState.clients[0].id;
+  editingSessionId = null;
   saveAppState();
   closeClientFormModal();
   refreshActiveContextUI();
@@ -583,8 +589,270 @@ function renderPersonalWeightChart() {
 }
 
 // =========================================================================
-// 5. WORKOUT LOGGER + PPLUL (2 SET FAILURE), PPL & ULF PRESETS
+// 4B. DAILY & WEEKLY GYM PLANNER (COACH DIARY & CLIENT/PERSONAL DIARY)
 // =========================================================================
+let activePlanScopeFilter = 'ALL'; // 'ALL' | 'daily' | 'weekly'
+
+function setPlanScopeFilter(scope) {
+  activePlanScopeFilter = scope;
+  renderGymPlanPlannerPanel();
+}
+
+function handleCreateGymPlanFromForm() {
+  const entity = getActiveEntity();
+  syncDraftFieldsFromFormInputs(entity);
+
+  const titleInput = document.getElementById('gym-plan-title-input');
+  const scopeSelect = document.getElementById('gym-plan-scope-select');
+  const daySelect = document.getElementById('gym-plan-day-select');
+  const dateInput = document.getElementById('gym-plan-date-input');
+
+  const created = saveGymPlanFromDraft({
+    title: titleInput ? titleInput.value : '',
+    scope: scopeSelect ? scopeSelect.value : 'daily',
+    dayLabel: daySelect ? daySelect.value : '',
+    scheduledDate: dateInput ? dateInput.value : ''
+  });
+
+  if (created) {
+    if (titleInput) titleInput.value = '';
+    renderGymPlanPlannerPanel();
+  }
+}
+
+function handleLoadGymPlanToForm(planId) {
+  const targetDateEl = document.getElementById('gym-plan-date-input');
+  const targetDate = targetDateEl ? targetDateEl.value : '';
+  const ok = loadGymPlanToDraft(planId, targetDate);
+  if (ok) {
+    editingSessionId = null;
+    syncLogFormFromActiveEntity();
+    renderGymPlanPlannerPanel();
+  }
+}
+
+function handleDeleteGymPlan(planId) {
+  if (deleteSavedGymPlan(planId)) {
+    renderGymPlanPlannerPanel();
+  }
+}
+
+function renderGymPlanPlannerPanel() {
+  const formEl = document.getElementById('session-log-form');
+  if (!formEl) return;
+
+  const entity = getActiveEntity();
+  const plans = Array.isArray(entity.savedPlans) ? entity.savedPlans : [];
+  const isPT = appState.appMode === 'pt';
+  const diaryLabel = isPT ? `Coach Diary • ${entity.name}` : `Klien Diary • ${entity.name}`;
+
+  let panel = document.getElementById('gym-plan-planner-panel');
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.id = 'gym-plan-planner-panel';
+    panel.className = 'mb-6 rounded-2xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4';
+    formEl.parentNode.insertBefore(panel, formEl);
+  }
+
+  const filteredPlans = plans.filter(p => {
+    if (activePlanScopeFilter === 'ALL') return true;
+    return p.scope === activePlanScopeFilter;
+  });
+
+  const scopeBtnClass = (s) => activePlanScopeFilter === s
+    ? 'px-2.5 py-1 rounded-lg bg-rose-500 text-white text-[11px] font-bold transition'
+    : 'px-2.5 py-1 rounded-lg bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold hover:border-rose-500/40 transition';
+
+  const planCardsHTML = filteredPlans.length === 0
+    ? `<div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-800 p-4 text-center text-xs text-slate-400">
+        Belum ada Gym Plan tersimpan untuk <strong>${entity.name}</strong>. Susun gerakan di form lalu klik <strong>Simpan Plan</strong> untuk disiapkan pagi hari atau jadwal 1 minggu ke depan.
+      </div>`
+    : `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        ${filteredPlans.map(plan => {
+          const scopeBadge = plan.scope === 'weekly'
+            ? '<span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-400 border border-sky-500/30 text-[10px] font-bold">Mingguan</span>'
+            : '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">Harian</span>';
+          const metaParts = [plan.focus, plan.level];
+          if (plan.dayLabel) metaParts.push(plan.dayLabel);
+          if (plan.scheduledDate) metaParts.push(plan.scheduledDate);
+          metaParts.push(`${plan.exercises.length} gerakan`);
+
+          const exPreview = plan.exercises.map(e => e.name).join(' • ');
+
+          return `
+            <div class="rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 p-3.5 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <div class="font-bold text-xs sm:text-sm truncate">${plan.title}</div>
+                  ${scopeBadge}
+                </div>
+                <div class="text-[11px] text-slate-400">${metaParts.join(' • ')}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">${exPreview}</div>
+              </div>
+              <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                <button type="button" onclick="handleLoadGymPlanToForm('${plan.id}')"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-bold transition">
+                  <i data-lucide="play" class="w-3 h-3"></i> Eksekusi ke Form
+                </button>
+                <button type="button" onclick="handleDeleteGymPlan('${plan.id}')"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition" title="Hapus Plan">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>`;
+
+  panel.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs sm:text-sm font-extrabold">Susun &amp; Eksekusi Gym Plan</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[10px] font-bold">${diaryLabel}</span>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-0.5">Buat daftar gerakan pagi hari atau plan seminggu ke depan, lalu muat ke form saat hari H.</p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="setPlanScopeFilter('ALL')" class="${scopeBtnClass('ALL')}">Semua (${plans.length})</button>
+        <button type="button" onclick="setPlanScopeFilter('daily')" class="${scopeBtnClass('daily')}">Harian</button>
+        <button type="button" onclick="setPlanScopeFilter('weekly')" class="${scopeBtnClass('weekly')}">Mingguan</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+      <div class="sm:col-span-4">
+        <input id="gym-plan-title-input" type="text" placeholder="Judul plan (misal: Pagi Push / Plan Rabu)"
+          class="w-full px-3 py-2 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-xs font-semibold focus:outline-none focus:border-rose-500" />
+      </div>
+      <div class="sm:col-span-2">
+        <select id="gym-plan-scope-select"
+          class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-xs font-semibold focus:outline-none focus:border-rose-500">
+          <option value="daily">Harian</option>
+          <option value="weekly">Mingguan</option>
+        </select>
+      </div>
+      <div class="sm:col-span-2">
+        <select id="gym-plan-day-select"
+          class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-xs font-semibold focus:outline-none focus:border-rose-500">
+          <option value="">Hari (Opsional)</option>
+          <option value="Senin">Senin</option>
+          <option value="Selasa">Selasa</option>
+          <option value="Rabu">Rabu</option>
+          <option value="Kamis">Kamis</option>
+          <option value="Jumat">Jumat</option>
+          <option value="Sabtu">Sabtu</option>
+          <option value="Minggu">Minggu</option>
+        </select>
+      </div>
+      <div class="sm:col-span-2">
+        <input id="gym-plan-date-input" type="date" value="${entity.draft?.date || TODAY_ISO}"
+          class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-xs font-semibold focus:outline-none focus:border-rose-500" />
+      </div>
+      <div class="sm:col-span-2">
+        <button type="button" onclick="handleCreateGymPlanFromForm()"
+          class="w-full h-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i> Simpan Plan
+        </button>
+      </div>
+    </div>
+
+    ${planCardsHTML}
+  `;
+
+  if (window.lucide) lucide.createIcons();
+}
+
+// =========================================================================
+// 5. WORKOUT LOGGER + PPLUL (2 SET FAILURE), PPL & ULF PRESETS + EDIT MODE
+// =========================================================================
+let editingSessionId = null;
+
+function syncDraftFieldsFromFormInputs(entity) {
+  if (!entity.draft) entity.draft = createDefaultDraft(entity.currentWeight);
+  const dateEl = document.getElementById('log-date');
+  const weightEl = document.getElementById('log-weight');
+  const levelEl = document.getElementById('log-level');
+  const focusEl = document.getElementById('log-focus');
+  const notesEl = document.getElementById('log-notes');
+
+  if (dateEl && dateEl.value) entity.draft.date = dateEl.value;
+  if (weightEl && weightEl.value !== '') {
+    entity.draft.weight = parseFloat(weightEl.value) || entity.currentWeight;
+  }
+  if (levelEl && levelEl.value) entity.draft.level = levelEl.value;
+  if (focusEl && focusEl.value) entity.draft.focus = focusEl.value;
+  if (notesEl) entity.draft.notes = notesEl.value;
+}
+
+function renderEditSessionBanner() {
+  const formEl = document.getElementById('session-log-form');
+  if (!formEl) return;
+
+  const entity = getActiveEntity();
+  const targetSession = editingSessionId
+    ? (entity.sessions || []).find(s => s.id === editingSessionId)
+    : null;
+
+  let banner = document.getElementById('editing-session-banner');
+  if (!targetSession) {
+    if (banner) banner.remove();
+    return;
+  }
+
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'editing-session-banner';
+    formEl.parentNode.insertBefore(banner, formEl);
+  }
+
+  banner.className = 'mb-4 rounded-xl bg-amber-500/15 border border-amber-500/40 px-4 py-3 flex flex-wrap items-center justify-between gap-3';
+  banner.innerHTML = `
+    <div class="text-xs text-amber-200">
+      <strong class="font-extrabold">Mode Edit Riwayat Aktif:</strong> Sedang mengedit <strong>Sesi #${targetSession.sessionNumber}</strong> (${targetSession.date} • ${targetSession.focus}). Perubahan akan memperbarui sesi ini langsung.
+    </div>
+    <button type="button" onclick="cancelEditingHistorySession()"
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-obsidian-900/80 hover:bg-obsidian-950 text-amber-200 border border-amber-500/30 text-xs font-bold transition">
+      <i data-lucide="x" class="w-3.5 h-3.5"></i> Batal Edit
+    </button>
+  `;
+  if (window.lucide) lucide.createIcons();
+}
+
+function cancelEditingHistorySession() {
+  editingSessionId = null;
+  const entity = getActiveEntity();
+  entity.draft = createDefaultDraft(entity.currentWeight);
+  saveAppState();
+  syncLogFormFromActiveEntity();
+  showToast('Mode edit sesi dibatalkan.', 'info');
+}
+
+function startEditingHistorySession(sessionId) {
+  const entity = getActiveEntity();
+  const ses = (entity.sessions || []).find(s => s.id === sessionId);
+  if (!ses) {
+    showToast('Sesi tidak ditemukan untuk diedit.', 'error');
+    return;
+  }
+
+  editingSessionId = ses.id;
+  entity.draft = {
+    date: ses.date || TODAY_ISO,
+    weight: ses.weight ?? entity.currentWeight,
+    level: ses.level || 'Pemula',
+    focus: ses.focus || 'PUSH',
+    presetMode: '',
+    notes: ses.notes || '',
+    exercises: JSON.parse(JSON.stringify(ses.exercises || []))
+  };
+
+  saveAppState();
+  switchTab('log');
+  syncLogFormFromActiveEntity();
+  showToast(`Memuat Sesi #${ses.sessionNumber} ke form untuk diedit.`, 'info');
+}
+
 function updateUlfPresetButtons(activeFocus, activeMode) {
   const entity = getActiveEntity();
   const focusVal = activeFocus || document.getElementById('log-focus')?.value || '';
@@ -685,14 +953,42 @@ function syncLogFormFromActiveEntity() {
   const entity = getActiveEntity();
   if (!entity.draft) entity.draft = createDefaultDraft(entity.currentWeight);
 
-  const nextSessionNum = entity.sessions.length + 1;
-  document.getElementById('log-session-badge').textContent = `Sesi #${nextSessionNum}`;
-  document.getElementById('log-date').value = entity.draft.date || TODAY_ISO;
-  document.getElementById('log-weight').value = entity.currentWeight;
+  const editingSes = editingSessionId
+    ? (entity.sessions || []).find(s => s.id === editingSessionId)
+    : null;
+
+  if (editingSessionId && !editingSes) {
+    editingSessionId = null;
+  }
+
+  const badgeEl = document.getElementById('log-session-badge');
+  const saveBtnTextEl = document.getElementById('log-save-btn-text');
+
+  if (editingSes) {
+    if (badgeEl) badgeEl.textContent = `Edit Sesi #${editingSes.sessionNumber}`;
+    if (saveBtnTextEl) saveBtnTextEl.textContent = `Simpan Perubahan Sesi #${editingSes.sessionNumber}`;
+  } else {
+    const nextSessionNum = entity.sessions.length + 1;
+    if (badgeEl) badgeEl.textContent = `Sesi #${nextSessionNum}`;
+    if (saveBtnTextEl) {
+      saveBtnTextEl.textContent = appState.appMode === 'pt'
+        ? 'Simpan Sesi Pertemuan PT'
+        : 'Simpan Sesi Latihan';
+    }
+  }
+
+  document.getElementById('log-date').value = editingSes
+    ? (entity.draft.date || editingSes.date || TODAY_ISO)
+    : (entity.draft.date || TODAY_ISO);
+  document.getElementById('log-weight').value = editingSes
+    ? (entity.draft.weight ?? editingSes.weight ?? entity.currentWeight)
+    : entity.currentWeight;
   document.getElementById('log-level').value = entity.draft.level || 'Pemula';
   document.getElementById('log-focus').value = entity.draft.focus || 'PUSH';
   document.getElementById('log-notes').value = entity.draft.notes || '';
 
+  renderEditSessionBanner();
+  renderGymPlanPlannerPanel();
   updateUlfPresetButtons(entity.draft.focus, entity.draft.presetMode);
   renderLogExercises();
 }
@@ -947,10 +1243,40 @@ function saveCurrentSession() {
     return;
   }
 
-  const sessionNumber = entity.sessions.length + 1;
   const totalVolume = calculateDraftVolume();
   const totalSets = validExercises.reduce((sum, ex) => sum + ex.sets.length, 0);
+  const clonedExercises = JSON.parse(JSON.stringify(validExercises));
 
+  if (editingSessionId) {
+    const idx = entity.sessions.findIndex(s => s.id === editingSessionId);
+    if (idx !== -1) {
+      const existing = entity.sessions[idx];
+      entity.sessions[idx] = Object.assign({}, existing, {
+        date,
+        weight,
+        level,
+        focus,
+        notes,
+        totalVolume,
+        totalSets,
+        exercises: clonedExercises
+      });
+
+      const updatedNum = entity.sessions[idx].sessionNumber;
+      editingSessionId = null;
+      entity.currentWeight = weight;
+      entity.draft.notes = '';
+      document.getElementById('log-notes').value = '';
+
+      saveAppState();
+      refreshActiveContextUI();
+      showToast(`Perubahan Sesi #${updatedNum} (${entity.name}) berhasil disimpan!`, 'success');
+      return;
+    }
+    editingSessionId = null;
+  }
+
+  const sessionNumber = entity.sessions.length + 1;
   const newSession = {
     id: 'ses-' + Date.now(),
     sessionNumber,
@@ -961,7 +1287,7 @@ function saveCurrentSession() {
     notes,
     totalVolume,
     totalSets,
-    exercises: JSON.parse(JSON.stringify(validExercises))
+    exercises: clonedExercises
   };
 
   entity.sessions.unshift(newSession);
@@ -1527,6 +1853,10 @@ function renderHistoryFolders() {
           ${ses.notes ? `<div class="text-xs text-sky-400 bg-sky-500/10 border border-sky-500/25 px-3.5 py-2.5 rounded-xl"><strong>Evaluasi Coach:</strong> "${ses.notes}"</div>` : ''}
           <div class="space-y-2 pt-2">${rowsHTML}</div>
           <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+            <button type="button" onclick="startEditingHistorySession('${ses.id}')"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Sesi
+            </button>
             <button type="button" onclick="repeatSessionIntoForm('${ses.id}')"
               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 text-xs font-bold transition">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Program ke Form
@@ -1579,6 +1909,7 @@ function toggleAllHistoryFolders(openAll) {
 }
 
 function repeatSessionIntoForm(id) {
+  editingSessionId = null;
   const entity = getActiveEntity();
   const ses = entity.sessions.find(s => s.id === id);
   if (!ses) return;
@@ -1591,6 +1922,7 @@ function repeatSessionIntoForm(id) {
 }
 
 function deleteSessionRecord(id) {
+  if (editingSessionId === id) editingSessionId = null;
   const entity = getActiveEntity();
   entity.sessions = entity.sessions.filter(s => s.id !== id);
   entity.sessions.reverse().forEach((s, i) => { s.sessionNumber = i + 1; });
@@ -1788,7 +2120,12 @@ function importFullBackupJSON(event) {
       const parsed = JSON.parse(e.target.result);
       const restored = parsed.data || parsed;
       if (restored && restored.clients && restored.personal) {
-        appState = Object.assign({}, createDefaultState(), restored);
+        const merged = Object.assign({}, createDefaultState(), restored);
+        merged.personal = normalizeEntityData(merged.personal, 59.3, 'TJEN (Pribadi)');
+        merged.clients = (Array.isArray(merged.clients) && merged.clients.length > 0 ? merged.clients : createDefaultState().clients)
+          .map((c, i) => normalizeEntityData(c, c?.startWeight ?? 48.0, c?.name || `Klien ${i + 1}`));
+        appState = merged;
+        editingSessionId = null;
         saveAppState();
         closeCoachSettingsModal();
         refreshActiveContextUI();
