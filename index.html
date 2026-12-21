@@ -486,98 +486,31 @@
             </div>
           </div>
 
-          <!-- BARIS PRESET TERPADU (TANPA LABEL HARI) -->
-          <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900/70 border border-slate-200 dark:border-slate-800/90 p-3 space-y-2.5">
-            <div class="flex flex-wrap items-center gap-1.5">
+          <!-- BARIS PRESET TERPADU (RAPI & RINGKAS) -->
+          <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">PPLUL (2 SET FAILURE):</span>
               <button id="pplul-preset-push" type="button" onclick="applyQuickPplulPreset('PUSH')"
-                class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
+                class="min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
                 PUSH
               </button>
               <button id="pplul-preset-pull" type="button" onclick="applyQuickPplulPreset('PULL')"
-                class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
+                class="min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
                 PULL
               </button>
               <button id="pplul-preset-leg" type="button" onclick="applyQuickPplulPreset('LEG')"
-                class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
+                class="min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
                 LEG
               </button>
               <button id="pplul-preset-upper" type="button" onclick="applyQuickPplulPreset('UPPER BODY')"
-                class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
+                class="min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
                 UPPER
               </button>
               <button id="pplul-preset-lower" type="button" onclick="applyQuickPplulPreset('LOWER BODY')"
-                class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
+                class="min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
                 LOWER
               </button>
             </div>
-
-            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-200/70 dark:border-slate-800/80">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">PPL:</span>
-              <button id="ppl-preset-push" type="button" onclick="applyQuickPplPreset('PUSH')"
-                class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
-                PUSH
-              </button>
-              <button id="ppl-preset-pull" type="button" onclick="applyQuickPplPreset('PULL')"
-                class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
-                PULL
-              </button>
-              <button id="ppl-preset-leg" type="button" onclick="applyQuickPplPreset('LEG')"
-                class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
-                LEG
-              </button>
-
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 ml-1 sm:ml-2 mr-1">ULF:</span>
-              <button id="ulf-preset-upper" type="button" onclick="applyQuickUlfPreset('UPPER BODY')"
-                class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
-                UPPER
-              </button>
-              <button id="ulf-preset-lower" type="button" onclick="applyQuickUlfPreset('LOWER BODY')"
-                class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
-                LOWER
-              </button>
-              <button id="ulf-preset-full" type="button" onclick="applyQuickUlfPreset('FULL BODY')"
-                class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
-                FULL
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label id="log-notes-label" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Evaluasi Postur &amp; Catatan Coach</label>
-            <textarea id="log-notes" rows="2" placeholder="Tulis catatan teknik, evaluasi postur, atau progres beban..."
-              class="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:border-rose-500"></textarea>
-          </div>
-
-          <div class="space-y-3.5 sm:space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm sm:text-base font-bold">Daftar Gerakan, Set, Beban &amp; Repetisi</h3>
-              <button type="button" onclick="fillAutomaticGuideTemplate()"
-                class="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-500 dark:text-sky-400 border border-sky-500/30 text-xs font-bold transition">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span>Isi Otomatis dari Panduan</span>
-              </button>
-            </div>
-
-            <div id="log-exercises-container" class="space-y-3.5 sm:space-y-4"></div>
-            <datalist id="exercise-guide-datalist"></datalist>
-          </div>
-
-          <div class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800">
-            <button type="button" onclick="addNewExerciseCard()"
-              class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold transition">
-              <i data-lucide="plus" class="w-4 h-4"></i> <span>+ Tambah Gerakan</span>
-            </button>
-
-            <button type="submit"
-              class="min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white text-sm font-extrabold shadow-lg shadow-rose-500/25 transition">
-              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-              <span id="log-save-btn-text">Simpan Sesi Pertemuan PT</span>
-            </button>
-          </div>
-        </form>
-      </section>
-    </div>
-
+          
     <!-- =================================================================== -->
     <!-- TAB 2: PANDUAN GERAKAN                                              -->
     <!-- =================================================================== -->
