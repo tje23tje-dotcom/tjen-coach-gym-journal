@@ -486,9 +486,33 @@
             </div>
           </div>
 
-          <!-- BARIS PRESET TERPADU (PPL & ULF) -->
-          <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900/70 border border-slate-200 dark:border-slate-800/90 p-3">
+          <!-- BARIS PRESET TERPADU (TANPA LABEL HARI) -->
+          <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900/70 border border-slate-200 dark:border-slate-800/90 p-3 space-y-2.5">
             <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">PPLUL (2 SET FAILURE):</span>
+              <button id="pplul-preset-push" type="button" onclick="applyQuickPplulPreset('PUSH')"
+                class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
+                PUSH
+              </button>
+              <button id="pplul-preset-pull" type="button" onclick="applyQuickPplulPreset('PULL')"
+                class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
+                PULL
+              </button>
+              <button id="pplul-preset-leg" type="button" onclick="applyQuickPplulPreset('LEG')"
+                class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
+                LEG
+              </button>
+              <button id="pplul-preset-upper" type="button" onclick="applyQuickPplulPreset('UPPER BODY')"
+                class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
+                UPPER
+              </button>
+              <button id="pplul-preset-lower" type="button" onclick="applyQuickPplulPreset('LOWER BODY')"
+                class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
+                LOWER
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-200/70 dark:border-slate-800/80">
               <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">PPL:</span>
               <button id="ppl-preset-push" type="button" onclick="applyQuickPplPreset('PUSH')"
                 class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
@@ -1123,18 +1147,6 @@
 
   <script src="js/exercises.js"></script>
   <script src="js/storage.js"></script>
-  <script>
-    if (typeof TJEN_BRAND_ICON_DATA_URL === 'undefined') {
-      window.TJEN_BRAND_ICON_DATA_URL =
-        "data:image/svg+xml;utf8," +
-        encodeURIComponent(
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">' +
-            '<rect width="64" height="64" rx="14" fill="#111622"/>' +
-            '<text x="32" y="40" text-anchor="middle" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="22" font-weight="800">TJEN</text>' +
-          "</svg>"
-        );
-    }
-  </script>
   <script src="js/app.js"></script>
 </body>
 </html>
