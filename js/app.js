@@ -660,8 +660,8 @@ function renderGymPlanPlannerPanel() {
   });
 
   const scopeBtnClass = (s) => activePlanScopeFilter === s
-    ? 'px-2.5 py-1 rounded-lg bg-rose-500 text-white text-[11px] font-bold transition'
-    : 'px-2.5 py-1 rounded-lg bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold hover:border-rose-500/40 transition';
+  ? 'px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border border-slate-800 dark:border-slate-200 text-[11px] font-bold transition'
+  : 'px-2.5 py-1 rounded-lg bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold transition';
 
   const planCardsHTML = filteredPlans.length === 0
     ? `<div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-800 p-4 text-center text-xs text-slate-400">
@@ -670,8 +670,8 @@ function renderGymPlanPlannerPanel() {
     : `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         ${filteredPlans.map(plan => {
           const scopeBadge = plan.scope === 'weekly'
-            ? '<span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-400 border border-sky-500/30 text-[10px] font-bold">Mingguan</span>'
-            : '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">Harian</span>';
+  ? '<span class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-[10px] font-bold">Mingguan</span>'
+  : '<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 text-[10px] font-bold">Harian</span>';
           const metaParts = [plan.focus, plan.level];
           if (plan.dayLabel) metaParts.push(plan.dayLabel);
           if (plan.scheduledDate) metaParts.push(plan.scheduledDate);
