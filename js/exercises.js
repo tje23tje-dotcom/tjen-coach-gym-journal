@@ -1,3 +1,6 @@
+// =========================================================================
+// js/exercises.js — GOAL CONFIGS, SPLIT SCHEDULES & EXERCISE GUIDES
+// =========================================================================
 const PERSONAL_GOALS = {
   recomp: { id: 'recomp', label: 'Rekomposisi Tubuh', repRange: '3-4 set × 8-12 reps', calMult: 1.0, protPerKg: 2.0 },
   fatloss: { id: 'fatloss', label: 'Fat Loss / Cutting', repRange: '3-4 set × 12-15 reps', calMult: 0.82, protPerKg: 2.2 },
@@ -16,6 +19,9 @@ const FOCUS_CATEGORIES = [
   { id: 'ARM SHOULDER ABS/CORE', label: 'ARM SHOULDER ABS/CORE' }
 ];
 
+// =========================================================================
+// PPLUL FAILURE SCHEDULES (2 SET KE FAILURE)
+// =========================================================================
 const PPLUL_FAILURE_SCHEDULES = {
   'PUSH': [
     { name: 'Incline Dumbbell Press atau Incline Chest Press Machine', sets: 2, reps: '8-12', note: 'Senin • 2 set × 8–12 reps (ke failure) • Istirahat 2–3 mnt' },
@@ -54,6 +60,9 @@ const PPLUL_FAILURE_SCHEDULES = {
   ]
 };
 
+// =========================================================================
+// PPL SCHEDULES (PUSH / PULL / LEG)
+// =========================================================================
 const PPL_SCHEDULES = {
   advance: {
     'PUSH': [
@@ -103,6 +112,9 @@ const PPL_SCHEDULES = {
   }
 };
 
+// =========================================================================
+// ULF SCHEDULES (UPPER / LOWER / FULL BODY)
+// =========================================================================
 const ULF_SCHEDULES = {
   advance: {
     'UPPER BODY': [
@@ -155,6 +167,9 @@ const ULF_SCHEDULES = {
   }
 };
 
+// =========================================================================
+// EXERCISE GUIDES LIBRARY
+// =========================================================================
 const EXERCISE_GUIDES = [
   // 1. PUSH
   { id: 'push-1', focus: 'PUSH', level: 'Pemula', name: 'Machine Chest Press', sets: 3, reps: '10-15', rest: '90 dtk', muscles: 'Pectoralis Major, Anterior Deltoid, Triceps', mistakes: 'Mengangkat bahu ke atas (shrugging) dan mengunci siku secara kasar di puncak dorongan.', steps: 'Jaga tulang belakang netral, kontrol fase eksentrik 2–3 detik, dan kunci stabilitas inti (core brace) di setiap repetisi.' },
