@@ -2,7 +2,7 @@
 // 1. TJEN SINGLE-LINE EMBLEM & DYNAMIC HOME SCREEN ICON
 // =========================================================================
 function getTjenEmblemSVG(theme = 'dark', size = 'header') {
-  const stroke = theme === 'dark' ? '#FFFFFF' : '#18181B';
+  const stroke = theme === 'dark' ? '#F4EFEA' : '#1C261F';
   const sizeClass = size === 'lock' ? 'h-20 w-auto' : 'h-10 sm:h-11 w-auto';
   return `
     <svg viewBox="0 0 240 190" class="${sizeClass} select-none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="TJEN Emblem">
@@ -28,12 +28,12 @@ function generateDynamicAppIcons() {
     canvas.height = size;
     const ctx = canvas.getContext('2d');
 
-    ctx.fillStyle = '#0c0f16';
+    ctx.fillStyle = '#121413';
     ctx.fillRect(0, 0, size, size);
 
     const svgMarkup = `
       <svg viewBox="0 0 240 190" width="380" height="300" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <g stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+        <g stroke="#7AA387" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M28 46 H22 C18 46 15 49 15 53 V145 C15 151 20 156 26 156 H98 C104 164 136 164 142 156 H214 C220 156 225 151 225 145 V53 C225 49 222 46 218 46 H212" />
           <path d="M110 150 C78 136 48 142 35 142 C30 142 28 139 28 134 V40 C28 34 32 31 38 31 C68 31 122 36 122 68 C122 86 105 94 90 94 V76 C90 67 74 67 74 76 V116 C74 125 90 125 90 116 V106 C112 106 128 94 148 94 V76 C148 67 164 67 164 76 V116 C164 125 148 125 148 116 V106 C128 106 114 118 114 134 C114 150 124 156 136 150 C162 138 188 142 205 142 C210 142 212 139 212 134 V40 C212 34 208 31 202 31 C174 31 144 36 128 46" />
           <path d="M74 75 C64 72 58 80 58 96 C58 112 64 120 74 117" />
@@ -78,14 +78,14 @@ function setTheme(mode) {
     htmlEl.classList.add('dark');
     bodyEl.classList.remove('bg-arch-light', 'text-slate-900');
     bodyEl.classList.add('bg-arch-dark', 'text-slate-100');
-    if (btnDark) btnDark.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg bg-obsidian-800 text-white shadow-sm transition';
-    if (btnLight) btnLight.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-200 transition';
+    if (btnDark) btnDark.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#242A26] text-[#EDF2EE] border border-[#3B4D41] shadow-sm transition';
+    if (btnLight) btnLight.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-200 transition';
   } else {
     htmlEl.classList.remove('dark');
     bodyEl.classList.remove('bg-arch-dark', 'text-slate-100');
     bodyEl.classList.add('bg-arch-light', 'text-slate-900');
-    if (btnLight) btnLight.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-sm transition';
-    if (btnDark) btnDark.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-900 transition';
+    if (btnLight) btnLight.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EAE4DC] text-[#222924] border border-[#D5C9BA] shadow-sm transition';
+    if (btnDark) btnDark.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg text-slate-500 hover:text-[#222924] transition';
   }
 
   const headerLogo = document.getElementById('header-logo-container');
@@ -108,8 +108,8 @@ function switchAppMode(mode) {
   const ptBlueprint = document.getElementById('pt-blueprint-section');
   const persChart = document.getElementById('personal-chart-section');
 
-  const activeModeClass = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border border-slate-800 dark:border-slate-200 shadow-sm transition';
-  const inactiveModeClass = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+  const activeModeClass = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] border border-[#2E4536] dark:border-[#96B8A0] shadow-sm transition font-bold';
+  const inactiveModeClass = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#EAE4DC]/50 dark:bg-[#1C1E1D] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-[#D5C9BA]/60 dark:border-[#2D3330] transition font-semibold';
 
   if (mode === 'pt') {
     if (btnPt) btnPt.className = activeModeClass;
@@ -165,10 +165,10 @@ function switchTab(tabName) {
     if (!viewEl || !btnEl) return;
     if (t === tabName) {
       viewEl.classList.remove('hidden');
-      btnEl.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border border-slate-800 dark:border-slate-200 shadow-sm transition';
+      btnEl.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] border border-[#2E4536] dark:border-[#96B8A0] shadow-md transition';
     } else {
       viewEl.classList.add('hidden');
-      btnEl.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition';
+      btnEl.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-[#1C1E1D] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] hover:border-[#3B5945] dark:hover:border-[#7AA387] transition';
     }
   });
 
@@ -259,15 +259,15 @@ function renderPTBlueprintGrid() {
     if (ses) {
       cardsHTML += `
         <button type="button" onclick="openSpecificHistorySession('${ses.id}')"
-          class="rounded-xl bg-slate-200/80 dark:bg-obsidian-800 hover:bg-slate-300/80 dark:hover:bg-slate-700 border border-slate-400 dark:border-slate-600 p-2.5 text-center transition flex flex-col items-center justify-center min-h-[68px] group">
-          <div class="text-xs font-extrabold text-slate-900 dark:text-white">#${i}</div>
+          class="rounded-xl bg-[#EAE4DC] hover:bg-[#DED5C9] dark:bg-[#1C1E1D] dark:hover:bg-[#252826] border border-[#C58F3B]/50 dark:border-[#E0B062]/40 p-2.5 text-center transition flex flex-col items-center justify-center min-h-[68px] group">
+          <div class="text-xs font-extrabold text-[#B55B42] dark:text-[#D87A60]">#${i}</div>
           <div class="text-[10px] font-bold text-slate-700 dark:text-slate-200 truncate w-full mt-0.5">${ses.focus}</div>
           <div class="text-[9px] text-slate-500 dark:text-slate-400">${ses.date.slice(5)} • ${ses.weight}kg</div>
         </button>
       `;
     } else {
       cardsHTML += `
-        <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700/80 bg-slate-50/40 dark:bg-obsidian-900/50 p-2.5 text-center flex flex-col items-center justify-center min-h-[68px]">
+        <div class="rounded-xl border border-dashed border-[#D5C9BA] dark:border-[#2D3330] bg-[#F4F0EA]/40 dark:bg-[#151716] p-2.5 text-center flex flex-col items-center justify-center min-h-[68px]">
           <div class="text-xs font-bold text-slate-400">#${i}</div>
           <div class="text-[11px] text-slate-500 mt-0.5">Kosong</div>
         </div>
@@ -553,10 +553,10 @@ function renderPersonalWeightChart() {
   svg.classList.remove('hidden');
 
   const isDark = appState.theme === 'dark';
-  const gridColor = isDark ? 'rgba(148,163,184,0.14)' : 'rgba(15,23,42,0.09)';
+  const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
   const textColor = isDark ? '#94A3B8' : '#64748B';
-  const lineColor = isDark ? '#E2E8F0' : '#1E293B';
-  const areaFill = isDark ? 'rgba(226,232,240,0.14)' : 'rgba(30,41,59,0.12)';
+  const lineColor = isDark ? '#7AA387' : '#3B5945';
+  const areaFill = isDark ? 'rgba(122,163,135,0.15)' : 'rgba(59,89,69,0.12)';
 
   const width = 800, height = 175, padL = 48, padR = 24, padT = 18, padB = 26;
   const plotW = width - padL - padR, plotH = height - padT - padB;
@@ -585,7 +585,7 @@ function renderPersonalWeightChart() {
   }
   const nodes = pts.map(p => `
     <text x="${p.x}" y="${height - 5}" fill="${textColor}" font-size="10" text-anchor="middle">${p.s.date.slice(5)}</text>
-    <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${lineColor}" stroke="${isDark ? '#0c0f16' : '#FFFFFF'}" stroke-width="2" />
+    <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${lineColor}" stroke="${isDark ? '#121413' : '#FFFFFF'}" stroke-width="2" />
   `).join('');
 
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
@@ -654,7 +654,7 @@ function renderGymPlanPlannerPanel() {
   if (!panel) {
     panel = document.createElement('div');
     panel.id = 'gym-plan-planner-panel';
-    panel.className = 'mb-6 rounded-2xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4';
+    panel.className = 'mb-6 rounded-2xl bg-[#F6F2EC] dark:bg-[#161817] border border-[#D5C9BA] dark:border-[#2D3330] p-4 sm:p-5 space-y-4';
     formEl.parentNode.insertBefore(panel, formEl);
   }
 
@@ -664,18 +664,18 @@ function renderGymPlanPlannerPanel() {
   });
 
   const scopeBtnClass = (s) => activePlanScopeFilter === s
-    ? 'px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border border-slate-800 dark:border-slate-200 text-[11px] font-bold transition'
-    : 'px-2.5 py-1 rounded-lg bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold transition';
+    ? 'px-2.5 py-1 rounded-lg bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] border border-[#2E4536] dark:border-[#96B8A0] text-[11px] font-bold transition'
+    : 'px-2.5 py-1 rounded-lg bg-white dark:bg-[#1C1E1D] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] text-[11px] font-semibold transition';
 
   const planCardsHTML = filteredPlans.length === 0
-    ? `<div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-800 p-4 text-center text-xs text-slate-400">
+    ? `<div class="rounded-xl border border-dashed border-[#D5C9BA] dark:border-[#2D3330] p-4 text-center text-xs text-slate-400">
         Belum ada Gym Plan tersimpan untuk <strong>${entity.name}</strong>. Susun gerakan di form lalu klik <strong>Simpan Plan</strong> untuk disiapkan pagi hari atau jadwal 1 minggu ke depan.
       </div>`
     : `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         ${filteredPlans.map(plan => {
           const scopeBadge = plan.scope === 'weekly'
-            ? '<span class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-[10px] font-bold">Mingguan</span>'
-            : '<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 text-[10px] font-bold">Harian</span>';
+            ? '<span class="px-2 py-0.5 rounded-md bg-[#C58F3B]/15 text-[#9E6F28] dark:text-[#E0B062] border border-[#C58F3B]/30 text-[10px] font-bold">Mingguan</span>'
+            : '<span class="px-2 py-0.5 rounded-md bg-[#3B5945]/15 text-[#2E4536] dark:text-[#7AA387] border border-[#3B5945]/30 text-[10px] font-bold">Harian</span>';
           const metaParts = [plan.focus, plan.level];
           if (plan.dayLabel) metaParts.push(plan.dayLabel);
           if (plan.scheduledDate) metaParts.push(plan.scheduledDate);
@@ -684,7 +684,7 @@ function renderGymPlanPlannerPanel() {
           const exPreview = plan.exercises.map(e => e.name).join(' • ');
 
           return `
-            <div class="rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 p-3.5 flex flex-col justify-between gap-3">
+            <div class="rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-3.5 flex flex-col justify-between gap-3">
               <div>
                 <div class="flex items-center justify-between gap-2 mb-1">
                   <div class="font-bold text-xs sm:text-sm truncate">${plan.title}</div>
@@ -693,13 +693,13 @@ function renderGymPlanPlannerPanel() {
                 <div class="text-[11px] text-slate-400">${metaParts.join(' • ')}</div>
                 <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">${exPreview}</div>
               </div>
-              <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+              <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#F2ECE4] dark:border-[#252826]">
                 <button type="button" onclick="handleLoadGymPlanToForm('${plan.id}')"
-                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-950 border border-slate-800 dark:border-slate-200 text-[11px] font-bold transition">
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#3B5945] hover:bg-[#2E4536] dark:bg-[#7AA387] dark:hover:bg-[#8DB59A] text-white dark:text-[#121413] text-[11px] font-bold transition">
                   <i data-lucide="play" class="w-3 h-3"></i> Eksekusi ke Form
                 </button>
                 <button type="button" onclick="handleDeleteGymPlan('${plan.id}')"
-                  class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-obsidian-800 transition" title="Hapus Plan">
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-[#B55B42] hover:bg-[#B55B42]/10 transition" title="Hapus Plan">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -713,7 +713,7 @@ function renderGymPlanPlannerPanel() {
       <div>
         <div class="flex items-center gap-2 flex-wrap">
           <span class="text-xs sm:text-sm font-extrabold">Susun &amp; Eksekusi Gym Plan</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-[10px] font-bold">${diaryLabel}</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#3B5945]/10 dark:bg-[#7AA387]/15 text-[#3B5945] dark:text-[#7AA387] border border-[#3B5945]/30 text-[10px] font-bold">${diaryLabel}</span>
         </div>
         <p class="text-[11px] text-slate-400 mt-0.5">Buat daftar gerakan pagi hari atau plan seminggu ke depan, lalu muat ke form saat hari H.</p>
       </div>
@@ -727,18 +727,18 @@ function renderGymPlanPlannerPanel() {
     <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
       <div class="sm:col-span-4">
         <input id="gym-plan-title-input" type="text" placeholder="Judul plan (misal: Pagi Push / Plan Rabu)"
-          class="w-full px-3 py-2 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-xs font-semibold focus:outline-none focus:border-slate-400" />
+          class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-semibold focus:outline-none focus:border-[#3B5945]" />
       </div>
       <div class="sm:col-span-2">
         <select id="gym-plan-scope-select"
-          class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-xs font-semibold focus:outline-none focus:border-slate-400">
+          class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-semibold focus:outline-none focus:border-[#3B5945]">
           <option value="daily">Harian</option>
           <option value="weekly">Mingguan</option>
         </select>
       </div>
       <div class="sm:col-span-2">
         <select id="gym-plan-day-select"
-          class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-xs font-semibold focus:outline-none focus:border-slate-400">
+          class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-semibold focus:outline-none focus:border-[#3B5945]">
           <option value="">Hari (Opsional)</option>
           <option value="Senin">Senin</option>
           <option value="Selasa">Selasa</option>
@@ -751,11 +751,11 @@ function renderGymPlanPlannerPanel() {
       </div>
       <div class="sm:col-span-2">
         <input id="gym-plan-date-input" type="date" value="${entity.draft?.date || TODAY_ISO}"
-          class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-xs font-semibold focus:outline-none focus:border-slate-400" />
+          class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-semibold focus:outline-none focus:border-[#3B5945]" />
       </div>
       <div class="sm:col-span-2">
         <button type="button" onclick="handleCreateGymPlanFromForm()"
-          class="w-full h-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-950 border border-slate-800 dark:border-slate-200 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition">
+          class="w-full h-full py-2 px-3 rounded-xl bg-[#3B5945] hover:bg-[#2E4536] dark:bg-[#7AA387] dark:hover:bg-[#8DB59A] text-white dark:text-[#121413] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition">
           <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i> Simpan Plan
         </button>
       </div>
@@ -810,13 +810,13 @@ function renderEditSessionBanner() {
     formEl.parentNode.insertBefore(banner, formEl);
   }
 
-  banner.className = 'mb-4 rounded-xl bg-slate-200/80 dark:bg-obsidian-800 border border-slate-400 dark:border-slate-600 px-4 py-3 flex flex-wrap items-center justify-between gap-3';
+  banner.className = 'mb-4 rounded-xl bg-[#C58F3B]/15 border border-[#C58F3B]/40 px-4 py-3 flex flex-wrap items-center justify-between gap-3';
   banner.innerHTML = `
-    <div class="text-xs text-slate-800 dark:text-slate-100">
+    <div class="text-xs text-[#8C601E] dark:text-[#F3D5A5]">
       <strong class="font-extrabold">Mode Edit Riwayat Aktif:</strong> Sedang mengedit <strong>Sesi #${targetSession.sessionNumber}</strong> (${targetSession.date} • ${targetSession.focus}). Perubahan akan memperbarui sesi ini langsung.
     </div>
     <button type="button" onclick="cancelEditingHistorySession()"
-      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 hover:opacity-90 text-white dark:text-slate-950 text-xs font-bold transition">
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#3B5945] hover:bg-[#2E4536] dark:bg-[#7AA387] dark:hover:bg-[#8DB59A] text-white dark:text-[#121413] text-xs font-bold transition">
       <i data-lucide="x" class="w-3.5 h-3.5"></i> Batal Edit
     </button>
   `;
@@ -869,8 +869,8 @@ function updateUlfPresetButtons(activeFocus, activeMode) {
     'ulf-preset-upper', 'ulf-preset-lower', 'ulf-preset-full'
   ];
 
-  const inactiveBtnClass = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition';
-  const activeBtnClass = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border border-slate-800 dark:border-slate-200 shadow-sm transition';
+  const inactiveBtnClass = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F4F0EA] dark:bg-[#151716] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] hover:border-[#3B5945] dark:hover:border-[#7AA387] transition';
+  const activeBtnClass = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] border border-[#2E4536] dark:border-[#96B8A0] shadow-md transition';
 
   allIds.forEach(id => {
     const btn = document.getElementById(id);
@@ -888,9 +888,7 @@ function updateUlfPresetButtons(activeFocus, activeMode) {
 
   if (modeVal === 'pplul' && pplulMap[focusVal]) {
     const activeBtn = document.getElementById(pplulMap[focusVal]);
-    if (activeBtn) {
-      activeBtn.className = activeBtnClass;
-    }
+    if (activeBtn) activeBtn.className = activeBtnClass;
     return;
   }
 
@@ -905,9 +903,7 @@ function updateUlfPresetButtons(activeFocus, activeMode) {
 
   if (stdMap[focusVal]) {
     const activeBtn = document.getElementById(stdMap[focusVal]);
-    if (activeBtn) {
-      activeBtn.className = activeBtnClass;
-    }
+    if (activeBtn) activeBtn.className = activeBtnClass;
   }
 }
 
@@ -1025,29 +1021,29 @@ function renderLogExercises() {
 
   exercises.forEach((ex, exIdx) => {
     const card = document.createElement('div');
-    card.className = 'rounded-2xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4';
+    card.className = 'rounded-2xl bg-[#F6F2EC] dark:bg-[#161817] border border-[#D5C9BA] dark:border-[#2D3330] p-4 sm:p-5 space-y-4';
 
     const setsRows = ex.sets.map((st, setIdx) => `
       <div class="grid grid-cols-12 gap-2 sm:gap-3 items-center">
         <div class="col-span-3">
-          <div class="w-full py-2 px-2 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-center text-xs font-bold text-slate-600 dark:text-slate-300">
+          <div class="w-full py-2 px-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-center text-xs font-bold text-slate-600 dark:text-slate-300">
             Set ${setIdx + 1}
           </div>
         </div>
         <div class="col-span-4 relative">
           <input type="number" step="0.5" value="${st.weight}" placeholder="0 kg"
             onchange="updateDraftSet(${exIdx}, ${setIdx}, 'weight', this.value)"
-            class="w-full py-2 px-3 pr-8 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-center text-xs font-bold focus:outline-none focus:border-slate-400" />
+            class="w-full py-2 px-3 pr-8 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-center text-xs font-bold focus:outline-none focus:border-[#3B5945]" />
           <span class="absolute right-2.5 top-2 text-[11px] text-slate-400 pointer-events-none">kg</span>
         </div>
         <div class="col-span-4">
           <input type="text" value="${st.reps}" placeholder="10-15"
             onchange="updateDraftSet(${exIdx}, ${setIdx}, 'reps', this.value)"
-            class="w-full py-2 px-2 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-center text-xs font-bold focus:outline-none focus:border-slate-400" />
+            class="w-full py-2 px-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-center text-xs font-bold focus:outline-none focus:border-[#3B5945]" />
         </div>
         <div class="col-span-1 flex justify-end">
           <button type="button" onclick="removeDraftSet(${exIdx}, ${setIdx})" title="Hapus Set"
-            class="p-2 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+            class="p-2 rounded-xl text-slate-400 hover:text-[#B55B42] dark:hover:text-[#D87A60] transition">
             <i data-lucide="x" class="w-3.5 h-3.5"></i>
           </button>
         </div>
@@ -1059,24 +1055,24 @@ function renderLogExercises() {
       <div class="flex items-start justify-between gap-3">
         <div class="flex-1">
           <div class="flex items-center gap-2.5">
-            <span class="px-2.5 py-0.5 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-xs font-extrabold">#${exIdx + 1}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] text-xs font-extrabold">#${exIdx + 1}</span>
             <input type="text" list="exercise-guide-datalist" value="${ex.name}" placeholder="Ketik atau pilih gerakan latihan..."
               onchange="updateDraftExerciseName(${exIdx}, this.value)"
-              class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 text-sm font-bold focus:outline-none focus:border-slate-400" />
+              class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-sm font-bold focus:outline-none focus:border-[#3B5945]" />
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 mt-2 ml-1">
-            <div class="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-1.5 text-[11px] text-[#3B5945] dark:text-[#7AA387]">
               <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>
               <span>${ex.targetText || 'Target: 3 set × 10–15 repetisi (Istirahat 90 dtk)'}</span>
             </div>
             <button type="button" onclick="previewExerciseTutorialByName('${safeName}')"
-              class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:underline transition">
+              class="inline-flex items-center gap-1 text-[11px] font-bold text-[#3B5945] hover:text-[#2E4536] dark:text-[#7AA387] dark:hover:text-[#96B8A0] transition">
               <i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Tutorial &amp; Video
             </button>
           </div>
         </div>
         <button type="button" onclick="removeDraftExercise(${exIdx})" title="Hapus Gerakan"
-          class="p-2 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-obsidian-800 transition">
+          class="p-2 rounded-xl text-slate-400 hover:text-[#B55B42] dark:hover:text-[#D87A60] hover:bg-[#B55B42]/10 transition">
           <i data-lucide="trash-2" class="w-4 h-4"></i>
         </button>
       </div>
@@ -1092,7 +1088,7 @@ function renderLogExercises() {
 
       <div>
         <button type="button" onclick="addDraftSet(${exIdx})"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold transition">
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#3B5945]/10 hover:bg-[#3B5945]/20 border border-[#3B5945]/30 text-[#3B5945] dark:text-[#7AA387] text-xs font-bold transition">
           + Tambah Set
         </button>
       </div>
@@ -1334,7 +1330,7 @@ function setGuideLevelFilter(lvl) {
     const btn = document.getElementById(`guide-lvl-${l}`);
     if (!btn) return;
     btn.className = l === lvl
-      ? 'px-3 py-1.5 rounded-lg bg-obsidian-800 text-white shadow-sm transition'
+      ? 'px-3 py-1.5 rounded-lg bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] shadow-sm font-bold transition'
       : 'px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
   });
   renderExerciseGuides();
@@ -1354,8 +1350,8 @@ function renderExerciseGuides() {
         <button type="button" onclick="setGuideFocusFilter('${cat.id}')"
           class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
             active
-              ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border border-slate-800 dark:border-slate-200 shadow-sm'
-              : 'bg-slate-100 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-400'
+              ? 'bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] border border-[#2E4536] dark:border-[#96B8A0] shadow-md'
+              : 'bg-[#F4F0EA] dark:bg-[#151716] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] hover:border-[#3B5945]'
           }">
           ${cat.label}
         </button>
@@ -1389,26 +1385,26 @@ function renderExerciseGuides() {
   grid.innerHTML = filtered.map(ex => {
     const isMastered = mastered.includes(ex.id);
     const lvlBadge = ex.level === 'Pemula'
-      ? 'bg-slate-100 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700'
-      : 'bg-slate-200/80 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-slate-400 dark:border-slate-600';
+      ? 'bg-[#C58F3B]/15 text-[#9E6F28] dark:text-[#E0B062] border border-[#C58F3B]/30'
+      : 'bg-[#B55B42]/15 text-[#8C3E2B] dark:text-[#D87A60] border border-[#B55B42]/30';
 
     return `
-      <div class="rounded-2xl bg-slate-50 dark:bg-obsidian-900 border ${isMastered ? 'border-slate-500 dark:border-slate-400' : 'border-slate-200 dark:border-slate-800'} p-5 flex flex-col justify-between transition hover:border-slate-400 dark:hover:border-slate-700">
+      <div class="rounded-2xl bg-[#F6F2EC] dark:bg-[#161817] border ${isMastered ? 'border-[#3B5945] dark:border-[#7AA387]' : 'border-[#D5C9BA] dark:border-[#2D3330]'} p-5 flex flex-col justify-between transition hover:border-[#3B5945] dark:hover:border-[#7AA387]">
         <div>
           <div class="flex items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-obsidian-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-[10px] font-bold uppercase">${ex.focus}</span>
+              <span class="px-2.5 py-0.5 rounded-md bg-[#3B5945]/15 text-[#2E4536] dark:text-[#7AA387] border border-[#3B5945]/30 text-[10px] font-bold uppercase">${ex.focus}</span>
               <span class="px-2.5 py-0.5 rounded-md border text-[10px] font-bold ${lvlBadge}">${ex.level}</span>
             </div>
             <button type="button" onclick="toggleExerciseMastered('${ex.id}')"
-              class="inline-flex items-center gap-1.5 text-xs font-semibold transition ${isMastered ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}">
-              <span class="w-2.5 h-2.5 rounded-full ${isMastered ? 'bg-slate-900 dark:bg-white' : 'bg-slate-400 dark:bg-slate-600'}"></span>
+              class="inline-flex items-center gap-1.5 text-xs font-semibold transition ${isMastered ? 'text-[#3B5945] dark:text-[#7AA387] font-bold' : 'text-slate-400 hover:text-[#3B5945] dark:hover:text-slate-200'}">
+              <span class="w-2.5 h-2.5 rounded-full ${isMastered ? 'bg-[#3B5945] dark:bg-[#7AA387]' : 'bg-slate-400'}"></span>
               ${isMastered ? 'Sudah Paham' : 'Tandai Paham'}
             </button>
           </div>
 
           <h3 class="text-base font-bold mb-1">${ex.name}</h3>
-          <div class="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 mb-3">
+          <div class="text-xs font-mono font-semibold text-[#C58F3B] dark:text-[#E0B062] mb-3">
             ${ex.sets} set × ${ex.reps} repetisi (Istirahat ${ex.rest})
           </div>
 
@@ -1417,16 +1413,16 @@ function renderExerciseGuides() {
           </p>
         </div>
 
-        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="pt-3 border-t border-[#D5C9BA] dark:border-[#2D3330] flex items-center justify-between">
           <button type="button" onclick="openGuideTutorialModal('${ex.id}')"
-            class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100 hover:underline transition">
-            <span class="w-5 h-5 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 inline-flex items-center justify-center">
+            class="inline-flex items-center gap-2 text-xs font-bold text-[#3B5945] dark:text-[#7AA387] hover:underline transition">
+            <span class="w-5 h-5 rounded-full bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] inline-flex items-center justify-center">
               <i data-lucide="play" class="w-2.5 h-2.5 fill-current ml-0.5"></i>
             </span>
             Lihat Video Gerakan
           </button>
           <button type="button" onclick="addExerciseToSessionForm('${ex.id}')"
-            class="text-[11px] font-bold text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+            class="text-[11px] font-bold text-slate-500 dark:text-slate-300 hover:text-[#3B5945] dark:hover:text-[#7AA387] transition">
             + Tambahkan ke Form
           </button>
         </div>
@@ -1456,8 +1452,8 @@ function openGuideTutorialModal(exId) {
   activeGuideModalId = ex.id;
 
   document.getElementById('modal-guide-badges').innerHTML = `
-    <span class="px-2.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-obsidian-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-[10px] font-bold uppercase">${ex.focus}</span>
-    <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-[10px] font-bold">${ex.level}</span>
+    <span class="px-2.5 py-0.5 rounded-md bg-[#3B5945]/15 text-[#2E4536] dark:text-[#7AA387] border border-[#3B5945]/30 text-[10px] font-bold uppercase">${ex.focus}</span>
+    <span class="px-2.5 py-0.5 rounded-md bg-[#C58F3B]/15 text-[#9E6F28] dark:text-[#E0B062] border border-[#C58F3B]/30 text-[10px] font-bold">${ex.level}</span>
   `;
   document.getElementById('modal-guide-title').textContent = ex.name;
   document.getElementById('modal-guide-prescription').textContent = `${ex.sets} set × ${ex.reps} repetisi (Istirahat ${ex.rest})`;
@@ -1473,7 +1469,7 @@ function openGuideTutorialModal(exId) {
 
   const isMastered = (getActiveEntity().masteredIds || []).includes(ex.id);
   document.getElementById('modal-guide-mastered-btn').innerHTML = isMastered
-    ? '<i data-lucide="check-circle" class="w-4 h-4 text-slate-900 dark:text-white"></i> Sudah Paham'
+    ? '<i data-lucide="check-circle" class="w-4 h-4 text-[#3B5945] dark:text-[#7AA387]"></i> Sudah Paham'
     : '<i data-lucide="check-circle" class="w-4 h-4"></i> Tandai Paham';
 
   document.getElementById('guide-tutorial-modal').classList.remove('hidden');
@@ -1545,7 +1541,7 @@ function renderGalleryFolders() {
   const entity = getActiveEntity();
   container.innerHTML = '';
 
-  const neutralAngleBadge = 'bg-slate-900/80 dark:bg-obsidian-950/85 text-slate-100 border-white/15';
+  const neutralAngleBadge = 'bg-[#3B5945]/80 dark:bg-[#1C1E1D]/85 text-[#EDF2EE] border-[#7AA387]/30';
 
   entity.photoFolders.forEach((folder, idx) => {
     const angles = [
@@ -1558,19 +1554,19 @@ function renderGalleryFolders() {
       const img = folder[a.key];
       if (img) {
         return `
-          <div class="relative group rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-obsidian-900 overflow-hidden aspect-[3/4]">
+          <div class="relative group rounded-2xl border border-[#D5C9BA] dark:border-[#2D3330] bg-[#F6F2EC] dark:bg-[#161817] overflow-hidden aspect-[3/4]">
             <div class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-[11px] font-bold border backdrop-blur-md ${a.badge}">
               ${a.label}
             </div>
             <img src="${img}" alt="${a.label}" onclick="openPhotoPreviewModal('${folder.id}', '${a.key}')"
               class="w-full h-full object-cover cursor-zoom-in transition duration-300 group-hover:scale-105" />
             <div class="absolute bottom-3 inset-x-3 flex items-center justify-center gap-2">
-              <label class="px-3 py-1.5 rounded-xl bg-obsidian-950/85 hover:bg-slate-800 text-white text-[11px] font-bold cursor-pointer backdrop-blur-md border border-white/15 transition">
+              <label class="px-3 py-1.5 rounded-xl bg-[#1C1E1D]/90 hover:bg-[#3B5945] text-white text-[11px] font-bold cursor-pointer backdrop-blur-md border border-[#7AA387]/20 transition">
                 Ganti Foto
                 <input type="file" accept="image/*" onchange="uploadPosturePhoto(event, '${folder.id}', '${a.key}')" class="hidden" />
               </label>
               <button type="button" onclick="deletePosturePhoto('${folder.id}', '${a.key}')"
-                class="p-1.5 rounded-xl bg-obsidian-950/85 hover:bg-slate-800 text-white backdrop-blur-md border border-white/15 transition" title="Hapus Foto">
+                class="p-1.5 rounded-xl bg-[#1C1E1D]/90 hover:bg-[#B55B42] text-white backdrop-blur-md border border-[#D5C9BA]/20 transition" title="Hapus Foto">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -1578,13 +1574,13 @@ function renderGalleryFolders() {
         `;
       }
       return `
-        <div class="rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-obsidian-900/90 aspect-[3/4] p-4 flex flex-col items-center justify-center text-center hover:border-slate-400 dark:hover:border-slate-500 transition">
-          <span class="px-3 py-1 rounded-full text-[11px] font-bold border mb-5 bg-slate-200/80 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700">
+        <div class="rounded-2xl border-2 border-dashed border-[#D5C9BA] dark:border-[#2D3330] bg-[#F6F2EC]/70 dark:bg-[#161817]/90 aspect-[3/4] p-4 flex flex-col items-center justify-center text-center hover:border-[#3B5945] dark:hover:border-[#7AA387] transition">
+          <span class="px-3 py-1 rounded-full text-[11px] font-bold border mb-5 bg-[#C58F3B]/10 dark:bg-[#E0B062]/10 text-[#8C601E] dark:text-[#E0B062] border-[#C58F3B]/30">
             ${a.label}
           </span>
           ${getSilhouetteSVG(a.key)}
           <p class="text-xs text-slate-400 mt-4 mb-3">Belum ada foto</p>
-          <label class="px-4 py-2 rounded-xl bg-white dark:bg-obsidian-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold cursor-pointer shadow-sm transition">
+          <label class="px-4 py-2 rounded-xl bg-white dark:bg-[#1C1E1D] hover:bg-[#3B5945] hover:text-white dark:hover:bg-[#7AA387] dark:hover:text-[#121413] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold cursor-pointer shadow-sm transition">
             ${a.btn}
             <input type="file" accept="image/*" onchange="uploadPosturePhoto(event, '${folder.id}', '${a.key}')" class="hidden" />
           </label>
@@ -1593,21 +1589,21 @@ function renderGalleryFolders() {
     }).join('');
 
     const folderBox = document.createElement('div');
-    folderBox.className = 'rounded-2xl bg-slate-50/50 dark:bg-obsidian-900/60 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4';
+    folderBox.className = 'rounded-2xl bg-[#F6F2EC]/50 dark:bg-[#161817]/60 border border-[#D5C9BA] dark:border-[#2D3330] p-4 sm:p-5 space-y-4';
     folderBox.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <span class="px-3 py-1 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-xs font-extrabold">Sesi #${idx + 1}</span>
+          <span class="px-3 py-1 rounded-full bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] text-xs font-extrabold">Sesi #${idx + 1}</span>
           <span class="text-sm sm:text-base font-bold">${folder.title}</span>
           <span class="text-xs text-slate-400">• ${parseFloat(folder.weight).toFixed(1)} kg</span>
         </div>
         <div class="flex items-center gap-2">
-          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold cursor-pointer transition">
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#3B5945]/10 hover:bg-[#3B5945]/20 border border-[#3B5945]/30 text-[#3B5945] dark:text-[#7AA387] text-xs font-semibold cursor-pointer transition">
             <i data-lucide="camera" class="w-3.5 h-3.5"></i> Unggah / Perbarui Foto Sesi #${idx + 1}
             <input type="file" accept="image/*" onchange="uploadPosturePhoto(event, '${folder.id}', 'front')" class="hidden" />
           </label>
           ${idx > 0 ? `
-            <button type="button" onclick="deletePhotoFolder('${folder.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white transition" title="Hapus Folder">
+            <button type="button" onclick="deletePhotoFolder('${folder.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-[#B55B42] dark:hover:text-[#D87A60] transition" title="Hapus Folder">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
           ` : ''}
@@ -1721,7 +1717,7 @@ function setCompareAngle(angle) {
     const btn = document.getElementById(`cmp-angle-${a}`);
     if (!btn) return;
     btn.className = a === angle
-      ? 'px-3 py-1.5 rounded-lg bg-obsidian-800 text-white shadow-sm transition'
+      ? 'px-3 py-1.5 rounded-lg bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] shadow-sm font-bold transition'
       : 'px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
   });
   renderBeforeAfterView();
@@ -1784,15 +1780,15 @@ function renderBeforeAfterView() {
   const buildPortraitCard = (folder, isBefore) => {
     const photo = folder ? folder[compareAngle] : null;
     const badgeClass = isBefore
-      ? 'bg-slate-200/90 dark:bg-obsidian-800 text-slate-800 dark:text-slate-100 border-slate-400 dark:border-slate-600'
-      : 'bg-slate-900/85 dark:bg-slate-100 text-white dark:text-slate-950 border-slate-700 dark:border-slate-300';
+      ? 'bg-[#B55B42]/15 text-[#8C3E2B] dark:text-[#D87A60] border-[#B55B42]/30'
+      : 'bg-[#3B5945]/15 text-[#2E4536] dark:text-[#7AA387] border-[#3B5945]/30';
     const badgeText = isBefore ? 'BEFORE (Baseline)' : 'AFTER (Terkini)';
     const helperSub = isBefore
       ? 'Unggah foto Sesi #1 di tab Folder Gallery'
       : 'Unggah foto sesi lanjutan di tab Folder Gallery';
 
     return `
-      <div class="rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-obsidian-900/90 aspect-[3/4] p-5 flex flex-col items-center justify-center text-center overflow-hidden relative">
+      <div class="rounded-2xl border-2 border-dashed border-[#D5C9BA] dark:border-[#2D3330] bg-[#F6F2EC]/70 dark:bg-[#161817]/90 aspect-[3/4] p-5 flex flex-col items-center justify-center text-center overflow-hidden relative">
         ${photo
           ? `<span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-[11px] font-bold border backdrop-blur-md ${badgeClass}">${badgeText}</span>
              <img src="${photo}" class="w-full h-full object-cover rounded-xl" />`
@@ -1841,37 +1837,37 @@ function renderHistoryFolders() {
   sessions.forEach(ses => {
     const isOpen = expandedHistoryIds.has(ses.id);
     const card = document.createElement('div');
-    card.className = 'rounded-2xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 overflow-hidden transition';
+    card.className = 'rounded-2xl bg-[#F6F2EC] dark:bg-[#161817] border border-[#D5C9BA] dark:border-[#2D3330] overflow-hidden transition';
 
     let bodyHTML = '';
     if (isOpen) {
       const rowsHTML = ses.exercises.map((ex, idx) => {
         const setPills = ex.sets.map((s, sIdx) =>
-          `<span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-[11px] mr-1.5 mb-1">Set ${sIdx + 1}: <strong>${s.weight} kg</strong> × ${s.reps}</span>`
+          `<span class="inline-block px-2 py-0.5 rounded-md bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-[11px] mr-1.5 mb-1">Set ${sIdx + 1}: <strong>${s.weight} kg</strong> × ${s.reps}</span>`
         ).join('');
         return `
-          <div class="p-3 rounded-xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="text-xs sm:text-sm font-bold"><span class="text-slate-500 dark:text-slate-400 mr-1.5">#${idx + 1}</span>${ex.name}</div>
+          <div class="p-3 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-xs sm:text-sm font-bold"><span class="text-[#3B5945] dark:text-[#7AA387] mr-1.5">#${idx + 1}</span>${ex.name}</div>
             <div class="flex flex-wrap">${setPills}</div>
           </div>
         `;
       }).join('');
 
       bodyHTML = `
-        <div class="p-4 pt-0 border-t border-slate-200 dark:border-slate-800 space-y-3 mt-2">
-          ${ses.notes ? `<div class="text-xs text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-obsidian-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 rounded-xl"><strong>Evaluasi Coach:</strong> "${ses.notes}"</div>` : ''}
+        <div class="p-4 pt-0 border-t border-[#D5C9BA] dark:border-[#2D3330] space-y-3 mt-2">
+          ${ses.notes ? `<div class="text-xs text-[#2E4536] dark:text-[#EDF2EE] bg-[#3B5945]/10 border border-[#3B5945]/25 px-3.5 py-2.5 rounded-xl"><strong>Evaluasi Coach:</strong> "${ses.notes}"</div>` : ''}
           <div class="space-y-2 pt-2">${rowsHTML}</div>
           <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
             <button type="button" onclick="startEditingHistorySession('${ses.id}')"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs font-bold transition">
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#C58F3B]/10 hover:bg-[#C58F3B]/20 text-[#8C601E] dark:text-[#E0B062] border border-[#C58F3B]/30 text-xs font-bold transition">
               <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Sesi
             </button>
             <button type="button" onclick="repeatSessionIntoForm('${ses.id}')"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs font-bold transition">
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#3B5945]/10 hover:bg-[#3B5945]/20 text-[#3B5945] dark:text-[#7AA387] border border-[#3B5945]/30 text-xs font-bold transition">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Program ke Form
             </button>
             <button type="button" onclick="deleteSessionRecord('${ses.id}')"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-200/80 dark:bg-obsidian-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-bold transition">
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#B55B42]/10 hover:bg-[#B55B42]/20 text-[#B55B42] dark:text-[#D87A60] border border-[#B55B42]/30 text-xs font-bold transition">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Sesi
             </button>
           </div>
@@ -1880,16 +1876,16 @@ function renderHistoryFolders() {
     }
 
     card.innerHTML = `
-      <div onclick="toggleHistoryFolder('${ses.id}')" class="p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-100/70 dark:hover:bg-obsidian-800/60 transition">
+      <div onclick="toggleHistoryFolder('${ses.id}')" class="p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#F2ECE4]/70 dark:hover:bg-[#1E2120]/60 transition">
         <div class="flex items-center gap-3">
-          <div class="p-2.5 rounded-xl bg-slate-200/80 dark:bg-obsidian-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700">
+          <div class="p-2.5 rounded-xl bg-[#3B5945]/10 text-[#3B5945] dark:text-[#7AA387]">
             <i data-lucide="${isOpen ? 'folder-open' : 'folder'}" class="w-5 h-5"></i>
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2 py-0.5 rounded-md bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-[10px] font-extrabold">Sesi #${ses.sessionNumber}</span>
+              <span class="px-2 py-0.5 rounded-md bg-[#3B5945] text-white text-[10px] font-extrabold">Sesi #${ses.sessionNumber}</span>
               <span class="font-bold text-sm">${ses.focus}</span>
-              <span class="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-obsidian-800 text-[10px] font-semibold">${ses.level}</span>
+              <span class="px-2 py-0.5 rounded-md bg-[#C58F3B]/10 text-[#8C601E] dark:text-[#E0B062] border border-[#C58F3B]/20 text-[10px] font-semibold">${ses.level}</span>
             </div>
             <div class="text-xs text-slate-400 mt-0.5">${ses.date} • BB: <strong>${parseFloat(ses.weight).toFixed(1)} kg</strong> • ${ses.totalSets} Set • Volume: ${Number(ses.totalVolume || 0).toLocaleString('id-ID')} kg</div>
           </div>
@@ -2054,10 +2050,10 @@ function switchCoachSettingsTab(tab) {
     const btn = document.getElementById(`cs-tab-${t}`);
     const sec = document.getElementById(`cs-sec-${t}`);
     if (t === tab) {
-      btn.className = 'py-3 text-slate-900 dark:text-white border-b-2 border-slate-900 dark:border-white bg-slate-100/70 dark:bg-obsidian-800/60';
+      btn.className = 'py-3 text-[#3B5945] dark:text-[#7AA387] border-b-2 border-[#3B5945] dark:border-[#7AA387] bg-[#3B5945]/5';
       sec.classList.remove('hidden');
     } else {
-      btn.className = 'py-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+      btn.className = 'py-3 text-slate-500 dark:text-slate-400 hover:text-[#3B5945] dark:hover:text-white';
       sec.classList.add('hidden');
     }
   });
