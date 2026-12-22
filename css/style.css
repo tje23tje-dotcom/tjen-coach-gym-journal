@@ -17,6 +17,16 @@
   background-size: 36px 36px;
 }
 
+::selection {
+  background: rgba(148, 163, 184, 0.28);
+  color: #ffffff;
+}
+
+.dark ::selection {
+  background: rgba(226, 232, 240, 0.22);
+  color: #ffffff;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
