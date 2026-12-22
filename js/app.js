@@ -259,10 +259,10 @@ function renderPTBlueprintGrid() {
     if (ses) {
       cardsHTML += `
         <button type="button" onclick="openSpecificHistorySession('${ses.id}')"
-          class="rounded-xl bg-[#EAE4DC] hover:bg-[#DED5C9] dark:bg-[#1C1E1D] dark:hover:bg-[#252826] border border-[#C58F3B]/50 dark:border-[#E0B062]/40 p-2.5 text-center transition flex flex-col items-center justify-center min-h-[68px] group">
-          <div class="text-xs font-extrabold text-[#B55B42] dark:text-[#D87A60]">#${i}</div>
+          class="rounded-xl bg-[#EAE4DC] hover:bg-[#DED5C9] dark:bg-[#1C1E1D] dark:hover:bg-[#252826] border border-[#F5B942]/50 dark:border-[#F5B942]/40 p-2.5 text-center transition flex flex-col items-center justify-center min-h-[68px] group">
+          <div class="text-xs font-extrabold text-[#DF6D53] dark:text-[#F28B72]">#${i}</div>
           <div class="text-[10px] font-bold text-slate-700 dark:text-slate-200 truncate w-full mt-0.5">${ses.focus}</div>
-          <div class="text-[9px] text-slate-500 dark:text-slate-400">${ses.date.slice(5)} • ${ses.weight}kg</div>
+          <div class="text-[9px] text-[#C88312] dark:text-[#F5B942]">${ses.date.slice(5)} • ${ses.weight}kg</div>
         </button>
       `;
     } else {
@@ -555,8 +555,8 @@ function renderPersonalWeightChart() {
   const isDark = appState.theme === 'dark';
   const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
   const textColor = isDark ? '#94A3B8' : '#64748B';
-  const lineColor = isDark ? '#7AA387' : '#3B5945';
-  const areaFill = isDark ? 'rgba(122,163,135,0.15)' : 'rgba(59,89,69,0.12)';
+  const lineColor = isDark ? '#F5B942' : '#C88312';
+  const areaFill = isDark ? 'rgba(245,185,66,0.16)' : 'rgba(200,131,18,0.13)';
 
   const width = 800, height = 175, padL = 48, padR = 24, padT = 18, padB = 26;
   const plotW = width - padL - padR, plotH = height - padT - padB;
@@ -674,7 +674,7 @@ function renderGymPlanPlannerPanel() {
     : `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         ${filteredPlans.map(plan => {
           const scopeBadge = plan.scope === 'weekly'
-            ? '<span class="px-2 py-0.5 rounded-md bg-[#C58F3B]/15 text-[#9E6F28] dark:text-[#E0B062] border border-[#C58F3B]/30 text-[10px] font-bold">Mingguan</span>'
+            ? '<span class="px-2 py-0.5 rounded-md bg-[#F5B942]/20 text-[#C88312] dark:text-[#F5B942] border border-[#F5B942]/40 text-[10px] font-bold">Mingguan</span>'
             : '<span class="px-2 py-0.5 rounded-md bg-[#3B5945]/15 text-[#2E4536] dark:text-[#7AA387] border border-[#3B5945]/30 text-[10px] font-bold">Harian</span>';
           const metaParts = [plan.focus, plan.level];
           if (plan.dayLabel) metaParts.push(plan.dayLabel);
@@ -699,7 +699,7 @@ function renderGymPlanPlannerPanel() {
                   <i data-lucide="play" class="w-3 h-3"></i> Eksekusi ke Form
                 </button>
                 <button type="button" onclick="handleDeleteGymPlan('${plan.id}')"
-                  class="p-1.5 rounded-lg text-slate-400 hover:text-[#B55B42] hover:bg-[#B55B42]/10 transition" title="Hapus Plan">
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-[#DF6D53] hover:bg-[#DF6D53]/10 transition" title="Hapus Plan">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -713,7 +713,7 @@ function renderGymPlanPlannerPanel() {
       <div>
         <div class="flex items-center gap-2 flex-wrap">
           <span class="text-xs sm:text-sm font-extrabold">Susun &amp; Eksekusi Gym Plan</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-[#3B5945]/10 dark:bg-[#7AA387]/15 text-[#3B5945] dark:text-[#7AA387] border border-[#3B5945]/30 text-[10px] font-bold">${diaryLabel}</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#F5B942]/15 text-[#C88312] dark:text-[#F5B942] border border-[#F5B942]/35 text-[10px] font-bold">${diaryLabel}</span>
         </div>
         <p class="text-[11px] text-slate-400 mt-0.5">Buat daftar gerakan pagi hari atau plan seminggu ke depan, lalu muat ke form saat hari H.</p>
       </div>
@@ -810,9 +810,9 @@ function renderEditSessionBanner() {
     formEl.parentNode.insertBefore(banner, formEl);
   }
 
-  banner.className = 'mb-4 rounded-xl bg-[#C58F3B]/15 border border-[#C58F3B]/40 px-4 py-3 flex flex-wrap items-center justify-between gap-3';
+  banner.className = 'mb-4 rounded-xl bg-[#F5B942]/15 border border-[#F5B942]/45 px-4 py-3 flex flex-wrap items-center justify-between gap-3';
   banner.innerHTML = `
-    <div class="text-xs text-[#8C601E] dark:text-[#F3D5A5]">
+    <div class="text-xs text-[#C88312] dark:text-[#F5B942]">
       <strong class="font-extrabold">Mode Edit Riwayat Aktif:</strong> Sedang mengedit <strong>Sesi #${targetSession.sessionNumber}</strong> (${targetSession.date} • ${targetSession.focus}). Perubahan akan memperbarui sesi ini langsung.
     </div>
     <button type="button" onclick="cancelEditingHistorySession()"
@@ -1033,17 +1033,17 @@ function renderLogExercises() {
         <div class="col-span-4 relative">
           <input type="number" step="0.5" value="${st.weight}" placeholder="0 kg"
             onchange="updateDraftSet(${exIdx}, ${setIdx}, 'weight', this.value)"
-            class="w-full py-2 px-3 pr-8 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-center text-xs font-bold focus:outline-none focus:border-[#3B5945]" />
+            class="w-full py-2 px-3 pr-8 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-center text-xs font-bold focus:outline-none focus:border-[#F5B942]" />
           <span class="absolute right-2.5 top-2 text-[11px] text-slate-400 pointer-events-none">kg</span>
         </div>
         <div class="col-span-4">
           <input type="text" value="${st.reps}" placeholder="10-15"
             onchange="updateDraftSet(${exIdx}, ${setIdx}, 'reps', this.value)"
-            class="w-full py-2 px-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-center text-xs font-bold focus:outline-none focus:border-[#3B5945]" />
+            class="w-full py-2 px-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-center text-xs font-bold focus:outline-none focus:border-[#F5B942]" />
         </div>
         <div class="col-span-1 flex justify-end">
           <button type="button" onclick="removeDraftSet(${exIdx}, ${setIdx})" title="Hapus Set"
-            class="p-2 rounded-xl text-slate-400 hover:text-[#B55B42] dark:hover:text-[#D87A60] transition">
+            class="p-2 rounded-xl text-slate-400 hover:text-[#DF6D53] dark:hover:text-[#F28B72] transition">
             <i data-lucide="x" class="w-3.5 h-3.5"></i>
           </button>
         </div>
@@ -1055,13 +1055,13 @@ function renderLogExercises() {
       <div class="flex items-start justify-between gap-3">
         <div class="flex-1">
           <div class="flex items-center gap-2.5">
-            <span class="px-2.5 py-0.5 rounded-full bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] text-xs font-extrabold">#${exIdx + 1}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#DF6D53] dark:bg-[#F28B72] text-white dark:text-[#121413] text-xs font-extrabold shadow-sm">#${exIdx + 1}</span>
             <input type="text" list="exercise-guide-datalist" value="${ex.name}" placeholder="Ketik atau pilih gerakan latihan..."
               onchange="updateDraftExerciseName(${exIdx}, this.value)"
               class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-sm font-bold focus:outline-none focus:border-[#3B5945]" />
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 mt-2 ml-1">
-            <div class="flex items-center gap-1.5 text-[11px] text-[#3B5945] dark:text-[#7AA387]">
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-[#C88312] dark:text-[#F5B942]">
               <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>
               <span>${ex.targetText || 'Target: 3 set × 10–15 repetisi (Istirahat 90 dtk)'}</span>
             </div>
@@ -1072,7 +1072,7 @@ function renderLogExercises() {
           </div>
         </div>
         <button type="button" onclick="removeDraftExercise(${exIdx})" title="Hapus Gerakan"
-          class="p-2 rounded-xl text-slate-400 hover:text-[#B55B42] dark:hover:text-[#D87A60] hover:bg-[#B55B42]/10 transition">
+          class="p-2 rounded-xl text-slate-400 hover:text-[#DF6D53] dark:hover:text-[#F28B72] hover:bg-[#DF6D53]/10 transition">
           <i data-lucide="trash-2" class="w-4 h-4"></i>
         </button>
       </div>
@@ -1088,7 +1088,7 @@ function renderLogExercises() {
 
       <div>
         <button type="button" onclick="addDraftSet(${exIdx})"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#3B5945]/10 hover:bg-[#3B5945]/20 border border-[#3B5945]/30 text-[#3B5945] dark:text-[#7AA387] text-xs font-bold transition">
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#F5B942]/15 hover:bg-[#F5B942]/25 border border-[#F5B942]/45 text-[#C88312] dark:text-[#F5B942] text-xs font-bold transition">
           + Tambah Set
         </button>
       </div>
@@ -1385,8 +1385,8 @@ function renderExerciseGuides() {
   grid.innerHTML = filtered.map(ex => {
     const isMastered = mastered.includes(ex.id);
     const lvlBadge = ex.level === 'Pemula'
-      ? 'bg-[#C58F3B]/15 text-[#9E6F28] dark:text-[#E0B062] border border-[#C58F3B]/30'
-      : 'bg-[#B55B42]/15 text-[#8C3E2B] dark:text-[#D87A60] border border-[#B55B42]/30';
+      ? 'bg-[#F5B942]/15 text-[#C88312] dark:text-[#F5B942] border border-[#F5B942]/40'
+      : 'bg-[#DF6D53]/15 text-[#C85339] dark:text-[#F28B72] border border-[#DF6D53]/40';
 
     return `
       <div class="rounded-2xl bg-[#F6F2EC] dark:bg-[#161817] border ${isMastered ? 'border-[#3B5945] dark:border-[#7AA387]' : 'border-[#D5C9BA] dark:border-[#2D3330]'} p-5 flex flex-col justify-between transition hover:border-[#3B5945] dark:hover:border-[#7AA387]">
@@ -1404,7 +1404,7 @@ function renderExerciseGuides() {
           </div>
 
           <h3 class="text-base font-bold mb-1">${ex.name}</h3>
-          <div class="text-xs font-mono font-semibold text-[#C58F3B] dark:text-[#E0B062] mb-3">
+          <div class="text-xs font-mono font-bold text-[#C88312] dark:text-[#F5B942] mb-3">
             ${ex.sets} set × ${ex.reps} repetisi (Istirahat ${ex.rest})
           </div>
 
@@ -1422,7 +1422,7 @@ function renderExerciseGuides() {
             Lihat Video Gerakan
           </button>
           <button type="button" onclick="addExerciseToSessionForm('${ex.id}')"
-            class="text-[11px] font-bold text-slate-500 dark:text-slate-300 hover:text-[#3B5945] dark:hover:text-[#7AA387] transition">
+            class="text-[11px] font-bold text-[#C88312] dark:text-[#F5B942] hover:underline transition">
             + Tambahkan ke Form
           </button>
         </div>
@@ -1453,7 +1453,7 @@ function openGuideTutorialModal(exId) {
 
   document.getElementById('modal-guide-badges').innerHTML = `
     <span class="px-2.5 py-0.5 rounded-md bg-[#3B5945]/15 text-[#2E4536] dark:text-[#7AA387] border border-[#3B5945]/30 text-[10px] font-bold uppercase">${ex.focus}</span>
-    <span class="px-2.5 py-0.5 rounded-md bg-[#C58F3B]/15 text-[#9E6F28] dark:text-[#E0B062] border border-[#C58F3B]/30 text-[10px] font-bold">${ex.level}</span>
+    <span class="px-2.5 py-0.5 rounded-md bg-[#F5B942]/15 text-[#C88312] dark:text-[#F5B942] border border-[#F5B942]/40 text-[10px] font-bold">${ex.level}</span>
   `;
   document.getElementById('modal-guide-title').textContent = ex.name;
   document.getElementById('modal-guide-prescription').textContent = `${ex.sets} set × ${ex.reps} repetisi (Istirahat ${ex.rest})`;
@@ -1541,7 +1541,7 @@ function renderGalleryFolders() {
   const entity = getActiveEntity();
   container.innerHTML = '';
 
-  const neutralAngleBadge = 'bg-[#3B5945]/80 dark:bg-[#1C1E1D]/85 text-[#EDF2EE] border-[#7AA387]/30';
+  const neutralAngleBadge = 'bg-[#3B5945]/85 dark:bg-[#1C1E1D]/90 text-[#EDF2EE] border-[#7AA387]/35';
 
   entity.photoFolders.forEach((folder, idx) => {
     const angles = [
@@ -1566,7 +1566,7 @@ function renderGalleryFolders() {
                 <input type="file" accept="image/*" onchange="uploadPosturePhoto(event, '${folder.id}', '${a.key}')" class="hidden" />
               </label>
               <button type="button" onclick="deletePosturePhoto('${folder.id}', '${a.key}')"
-                class="p-1.5 rounded-xl bg-[#1C1E1D]/90 hover:bg-[#B55B42] text-white backdrop-blur-md border border-[#D5C9BA]/20 transition" title="Hapus Foto">
+                class="p-1.5 rounded-xl bg-[#1C1E1D]/90 hover:bg-[#DF6D53] text-white backdrop-blur-md border border-[#D5C9BA]/20 transition" title="Hapus Foto">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -1574,8 +1574,8 @@ function renderGalleryFolders() {
         `;
       }
       return `
-        <div class="rounded-2xl border-2 border-dashed border-[#D5C9BA] dark:border-[#2D3330] bg-[#F6F2EC]/70 dark:bg-[#161817]/90 aspect-[3/4] p-4 flex flex-col items-center justify-center text-center hover:border-[#3B5945] dark:hover:border-[#7AA387] transition">
-          <span class="px-3 py-1 rounded-full text-[11px] font-bold border mb-5 bg-[#C58F3B]/10 dark:bg-[#E0B062]/10 text-[#8C601E] dark:text-[#E0B062] border-[#C58F3B]/30">
+        <div class="rounded-2xl border-2 border-dashed border-[#D5C9BA] dark:border-[#2D3330] bg-[#F6F2EC]/70 dark:bg-[#161817]/90 aspect-[3/4] p-4 flex flex-col items-center justify-center text-center hover:border-[#F5B942] transition">
+          <span class="px-3 py-1 rounded-full text-[11px] font-bold border mb-5 bg-[#F5B942]/15 dark:bg-[#F5B942]/10 text-[#C88312] dark:text-[#F5B942] border-[#F5B942]/40">
             ${a.label}
           </span>
           ${getSilhouetteSVG(a.key)}
@@ -1593,9 +1593,9 @@ function renderGalleryFolders() {
     folderBox.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <span class="px-3 py-1 rounded-full bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] text-xs font-extrabold">Sesi #${idx + 1}</span>
+          <span class="px-3 py-1 rounded-full bg-[#DF6D53] dark:bg-[#F28B72] text-white dark:text-[#121413] text-xs font-extrabold">Sesi #${idx + 1}</span>
           <span class="text-sm sm:text-base font-bold">${folder.title}</span>
-          <span class="text-xs text-slate-400">• ${parseFloat(folder.weight).toFixed(1)} kg</span>
+          <span class="text-xs font-semibold text-[#C88312] dark:text-[#F5B942]">• ${parseFloat(folder.weight).toFixed(1)} kg</span>
         </div>
         <div class="flex items-center gap-2">
           <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#3B5945]/10 hover:bg-[#3B5945]/20 border border-[#3B5945]/30 text-[#3B5945] dark:text-[#7AA387] text-xs font-semibold cursor-pointer transition">
@@ -1603,7 +1603,7 @@ function renderGalleryFolders() {
             <input type="file" accept="image/*" onchange="uploadPosturePhoto(event, '${folder.id}', 'front')" class="hidden" />
           </label>
           ${idx > 0 ? `
-            <button type="button" onclick="deletePhotoFolder('${folder.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-[#B55B42] dark:hover:text-[#D87A60] transition" title="Hapus Folder">
+            <button type="button" onclick="deletePhotoFolder('${folder.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-[#DF6D53] dark:hover:text-[#F28B72] transition" title="Hapus Folder">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
           ` : ''}
@@ -1780,8 +1780,8 @@ function renderBeforeAfterView() {
   const buildPortraitCard = (folder, isBefore) => {
     const photo = folder ? folder[compareAngle] : null;
     const badgeClass = isBefore
-      ? 'bg-[#B55B42]/15 text-[#8C3E2B] dark:text-[#D87A60] border-[#B55B42]/30'
-      : 'bg-[#3B5945]/15 text-[#2E4536] dark:text-[#7AA387] border-[#3B5945]/30';
+      ? 'bg-[#DF6D53]/15 text-[#C85339] dark:text-[#F28B72] border-[#DF6D53]/40'
+      : 'bg-[#3B5945]/15 text-[#2E4536] dark:text-[#7AA387] border-[#3B5945]/35';
     const badgeText = isBefore ? 'BEFORE (Baseline)' : 'AFTER (Terkini)';
     const helperSub = isBefore
       ? 'Unggah foto Sesi #1 di tab Folder Gallery'
@@ -1843,11 +1843,11 @@ function renderHistoryFolders() {
     if (isOpen) {
       const rowsHTML = ses.exercises.map((ex, idx) => {
         const setPills = ex.sets.map((s, sIdx) =>
-          `<span class="inline-block px-2 py-0.5 rounded-md bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-[11px] mr-1.5 mb-1">Set ${sIdx + 1}: <strong>${s.weight} kg</strong> × ${s.reps}</span>`
+          `<span class="inline-block px-2 py-0.5 rounded-md bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-[11px] mr-1.5 mb-1">Set ${sIdx + 1}: <strong class="text-[#C88312] dark:text-[#F5B942]">${s.weight} kg</strong> × ${s.reps}</span>`
         ).join('');
         return `
           <div class="p-3 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="text-xs sm:text-sm font-bold"><span class="text-[#3B5945] dark:text-[#7AA387] mr-1.5">#${idx + 1}</span>${ex.name}</div>
+            <div class="text-xs sm:text-sm font-bold"><span class="text-[#DF6D53] dark:text-[#F28B72] mr-1.5">#${idx + 1}</span>${ex.name}</div>
             <div class="flex flex-wrap">${setPills}</div>
           </div>
         `;
@@ -1859,7 +1859,7 @@ function renderHistoryFolders() {
           <div class="space-y-2 pt-2">${rowsHTML}</div>
           <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
             <button type="button" onclick="startEditingHistorySession('${ses.id}')"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#C58F3B]/10 hover:bg-[#C58F3B]/20 text-[#8C601E] dark:text-[#E0B062] border border-[#C58F3B]/30 text-xs font-bold transition">
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F5B942]/15 hover:bg-[#F5B942]/25 text-[#C88312] dark:text-[#F5B942] border border-[#F5B942]/40 text-xs font-bold transition">
               <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Sesi
             </button>
             <button type="button" onclick="repeatSessionIntoForm('${ses.id}')"
@@ -1867,7 +1867,7 @@ function renderHistoryFolders() {
               <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Program ke Form
             </button>
             <button type="button" onclick="deleteSessionRecord('${ses.id}')"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#B55B42]/10 hover:bg-[#B55B42]/20 text-[#B55B42] dark:text-[#D87A60] border border-[#B55B42]/30 text-xs font-bold transition">
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#DF6D53]/10 hover:bg-[#DF6D53]/20 text-[#C85339] dark:text-[#F28B72] border border-[#DF6D53]/35 text-xs font-bold transition">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Sesi
             </button>
           </div>
@@ -1878,14 +1878,14 @@ function renderHistoryFolders() {
     card.innerHTML = `
       <div onclick="toggleHistoryFolder('${ses.id}')" class="p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#F2ECE4]/70 dark:hover:bg-[#1E2120]/60 transition">
         <div class="flex items-center gap-3">
-          <div class="p-2.5 rounded-xl bg-[#3B5945]/10 text-[#3B5945] dark:text-[#7AA387]">
+          <div class="p-2.5 rounded-xl bg-[#F5B942]/15 text-[#C88312] dark:text-[#F5B942]">
             <i data-lucide="${isOpen ? 'folder-open' : 'folder'}" class="w-5 h-5"></i>
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2 py-0.5 rounded-md bg-[#3B5945] text-white text-[10px] font-extrabold">Sesi #${ses.sessionNumber}</span>
+              <span class="px-2 py-0.5 rounded-md bg-[#DF6D53] dark:bg-[#F28B72] text-white dark:text-[#121413] text-[10px] font-extrabold">Sesi #${ses.sessionNumber}</span>
               <span class="font-bold text-sm">${ses.focus}</span>
-              <span class="px-2 py-0.5 rounded-md bg-[#C58F3B]/10 text-[#8C601E] dark:text-[#E0B062] border border-[#C58F3B]/20 text-[10px] font-semibold">${ses.level}</span>
+              <span class="px-2 py-0.5 rounded-md bg-[#3B5945]/15 text-[#2E4536] dark:text-[#7AA387] border border-[#3B5945]/30 text-[10px] font-semibold">${ses.level}</span>
             </div>
             <div class="text-xs text-slate-400 mt-0.5">${ses.date} • BB: <strong>${parseFloat(ses.weight).toFixed(1)} kg</strong> • ${ses.totalSets} Set • Volume: ${Number(ses.totalVolume || 0).toLocaleString('id-ID')} kg</div>
           </div>
