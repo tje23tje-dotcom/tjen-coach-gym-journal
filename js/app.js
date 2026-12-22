@@ -1,66 +1,21 @@
 // =========================================================================
-// 1. TJEN SINGLE-LINE EMBLEM & DYNAMIC HOME SCREEN ICON
+// 1. TJEN EMBLEM & DYNAMIC HOME SCREEN ICON
 // =========================================================================
-function getTjenEmblemSVG(theme = 'dark', size = 'header') {
-  const stroke = theme === 'dark' ? '#F4EFEA' : '#1C261F';
-  const sizeClass = size === 'lock' ? 'h-20 w-auto' : 'h-10 sm:h-11 w-auto';
-  return `
-    <svg viewBox="0 0 240 190" class="${sizeClass} select-none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="TJEN Emblem">
-      <g stroke="${stroke}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M28 46 H22 C18 46 15 49 15 53 V145 C15 151 20 156 26 156 H98 C104 164 136 164 142 156 H214 C220 156 225 151 225 145 V53 C225 49 222 46 218 46 H212" />
-        <path d="M110 150 C78 136 48 142 35 142 C30 142 28 139 28 134 V40 C28 34 32 31 38 31 C68 31 122 36 122 68 C122 86 105 94 90 94 V76 C90 67 74 67 74 76 V116 C74 125 90 125 90 116 V106 C112 106 128 94 148 94 V76 C148 67 164 67 164 76 V116 C164 125 148 125 148 116 V106 C128 106 114 118 114 134 C114 150 124 156 136 150 C162 138 188 142 205 142 C210 142 212 139 212 134 V40 C212 34 208 31 202 31 C174 31 144 36 128 46" />
-        <path d="M74 75 C64 72 58 80 58 96 C58 112 64 120 74 117" />
-        <path d="M62 79 C55 81 52 87 52 96 C52 105 55 111 62 113" />
-        <rect x="42" y="90" width="7" height="12" rx="3.5" />
-        <path d="M164 75 C174 72 180 80 180 96 C180 112 174 120 164 117" />
-        <path d="M176 79 C183 81 186 87 186 96 C186 105 183 111 176 113" />
-        <rect x="191" y="90" width="7" height="12" rx="3.5" />
-      </g>
-    </svg>
-  `;
+function getTjenEmblemHTML(size = 'header') {
+  const sizeClass = size === 'lock'
+    ? 'h-20 w-20 rounded-2xl object-cover shadow-md'
+    : 'h-10 w-10 sm:h-11 sm:w-11 rounded-xl object-cover shrink-0 shadow-sm';
+  return `<img src="./icon-192.png" alt="Logo TJEN" class="${sizeClass} select-none" />`;
 }
 
 function generateDynamicAppIcons() {
   try {
-    const size = 512;
-    const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext('2d');
-
-    ctx.fillStyle = '#121413';
-    ctx.fillRect(0, 0, size, size);
-
-    const svgMarkup = `
-      <svg viewBox="0 0 240 190" width="380" height="300" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <g stroke="#7AA387" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M28 46 H22 C18 46 15 49 15 53 V145 C15 151 20 156 26 156 H98 C104 164 136 164 142 156 H214 C220 156 225 151 225 145 V53 C225 49 222 46 218 46 H212" />
-          <path d="M110 150 C78 136 48 142 35 142 C30 142 28 139 28 134 V40 C28 34 32 31 38 31 C68 31 122 36 122 68 C122 86 105 94 90 94 V76 C90 67 74 67 74 76 V116 C74 125 90 125 90 116 V106 C112 106 128 94 148 94 V76 C148 67 164 67 164 76 V116 C164 125 148 125 148 116 V106 C128 106 114 118 114 134 C114 150 124 156 136 150 C162 138 188 142 205 142 C210 142 212 139 212 134 V40 C212 34 208 31 202 31 C174 31 144 36 128 46" />
-          <path d="M74 75 C64 72 58 80 58 96 C58 112 64 120 74 117" />
-          <path d="M62 79 C55 81 52 87 52 96 C52 105 55 111 62 113" />
-          <rect x="42" y="90" width="7" height="12" rx="3.5" />
-          <path d="M164 75 C174 72 180 80 180 96 C180 112 174 120 164 117" />
-          <path d="M176 79 C183 81 186 87 186 96 C186 105 183 111 176 113" />
-          <rect x="191" y="90" width="7" height="12" rx="3.5" />
-        </g>
-      </svg>
-    `;
-
-    const img = new Image();
-    const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(svgBlob);
-    img.onload = function () {
-      ctx.drawImage(img, (size - 380) / 2, (size - 300) / 2, 380, 300);
-      URL.revokeObjectURL(url);
-      const pngDataUrl = canvas.toDataURL('image/png');
-      const fav = document.getElementById('app-favicon');
-      const apple = document.getElementById('app-apple-icon');
-      if (fav) fav.href = pngDataUrl;
-      if (apple) apple.href = pngDataUrl;
-    };
-    img.src = url;
+    const fav = document.getElementById('app-favicon');
+    const apple = document.getElementById('app-apple-icon');
+    if (fav) fav.href = './icon-192.png';
+    if (apple) apple.href = './icon-192.png';
   } catch (err) {
-    console.warn('Gagal membuat ikon dinamis:', err);
+    console.warn('Gagal menetapkan ikon aplikasi:', err);
   }
 }
 
@@ -90,8 +45,8 @@ function setTheme(mode) {
 
   const headerLogo = document.getElementById('header-logo-container');
   const lockLogo = document.getElementById('lock-logo-container');
-  if (headerLogo) headerLogo.innerHTML = getTjenEmblemSVG(mode, 'header');
-  if (lockLogo) lockLogo.innerHTML = getTjenEmblemSVG('dark', 'lock');
+  if (headerLogo) headerLogo.innerHTML = getTjenEmblemHTML('header');
+  if (lockLogo) lockLogo.innerHTML = getTjenEmblemHTML('lock');
 
   saveAppState();
   if (appState.appMode === 'personal') renderPersonalWeightChart();
