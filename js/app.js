@@ -187,6 +187,8 @@ function switchTab(tabName) {
 // =========================================================================
 // 3. PT CLIENT MANAGEMENT, QUOTA & BLUEPRINT GRID
 // =========================================================================
+let clientModalMode = 'create';
+
 function calculateBMI(weightKg, heightCm) {
   const w = parseFloat(weightKg) || 0;
   const h = parseFloat(heightCm) || 0;
@@ -333,8 +335,6 @@ function overrideClientTotalQuota() {
   openQuotaModal();
   showToast(`Total kuota ${client.name} diperbarui menjadi ${newTotal} Sesi.`, 'success');
 }
-
-let clientModalMode = 'create';
 
 function openClientFormModal(mode) {
   clientModalMode = mode;
