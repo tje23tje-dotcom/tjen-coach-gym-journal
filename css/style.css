@@ -1,3 +1,6 @@
+/* =========================================================================
+   css/style.css — ARCHITECTURAL GRID, MOTION & PRINT REPORT STYLES
+   ========================================================================= */
 .bg-arch-dark {
   background-color: #070a12;
   background-image:
@@ -15,14 +18,21 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .fade-in {
   animation: fadeIn 0.25s ease-out forwards;
 }
 
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -38,7 +48,7 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(244, 63, 94, 0.55);
+  background: rgba(100, 116, 139, 0.55);
 }
 
 /* =========================================================================
