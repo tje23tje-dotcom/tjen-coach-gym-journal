@@ -1,7 +1,7 @@
 // =========================================================================
 // 1. GLOBAL HELPERS & INITIALIZATION
 // =========================================================================
-const TODAY_ISO = new Date().toISOString().split('T')[0];
+const APP_TODAY_ISO = new Date().toISOString().split('T')[0];
 
 function getActiveEntity() {
   if (appState.appMode === 'personal') return appState.personal;
@@ -383,7 +383,7 @@ function createNewPhotoFolder() {
     id: 'pf-' + Date.now(),
     sessionNumber: num,
     title: `Evaluasi Sesi #${num}`,
-    date: TODAY_ISO,
+    date: (typeof TODAY_ISO !== 'undefined' ? TODAY_ISO : APP_TODAY_ISO),
     weight: entity.currentWeight || 0,
     front: null,
     side: null,
