@@ -1,9 +1,12 @@
 // =========================================================================
-// 1. GLOBAL HELPERS & INITIALIZATION
+// 1. GLOBAL HELPERS & INITIALIZATION (No Duplicate Declarations)
 // =========================================================================
-const APP_TODAY_ISO = new Date().toISOString().split('T')[0];
+const APP_TODAY_ISO = (typeof TODAY_ISO !== 'undefined' && TODAY_ISO)
+  ? TODAY_ISO
+  : new Date().toISOString().split('T')[0];
 
 function getActiveEntity() {
+  if (typeof appState === 'undefined') return null;
   if (appState.appMode === 'personal') return appState.personal;
   const clients = appState.clients || [];
   let cl = clients.find(c => c.id === appState.activeClientId);
@@ -17,19 +20,46 @@ function getActiveEntity() {
 function showToast(msg, type = 'info') {
   const container = document.getElementById('toast-container');
   if (!container) return;
-  const colorMap = {
-    success: 'bg-emerald-600 text-white border-emerald-400/50',
-    error: 'bg-rose-600 text-white border-rose-400/50',
-    info: 'bg-obsidian-800 text-slate-100 border-slate-600'
+  const styles = {
+    success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+    error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+    info: 'bg-obsidian-850/95 border-sky-500/40 text-slate-100'
   };
-  const el = document.createElement('div');
-  el.className = `px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-lg transition-all duration-300 ${colorMap[type] || colorMap.info}`;
-  el.textContent = msg;
-  container.appendChild(el);
+  const toast = document.createElement('div');
+  toast.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all duration-300 ${styles[type] || styles.info}`;
+  toast.textContent = msg;
+  container.appendChild(toast);
   setTimeout(() => {
-    el.classList.add('opacity-0', 'translate-y-2');
-    setTimeout(() => el.remove(), 300);
-  }, 2600);
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(6px)';
+    setTimeout(() => toast.remove(), 220);
+  }, 2800);
+}
+
+function calculateBMI(weightKg, heightCm) {
+  const w = parseFloat(weightKg) || 0;
+  const h = parseFloat(heightCm) || 0;
+  if (w <= 0 || h <= 0) return { score: '0.0', category: '-' };
+  const hm = h / 100;
+  const bmi = w / (hm * hm);
+  let category = 'Normal';
+  if (bmi < 18.5) category = 'Underweight';
+  else if (bmi >= 25 && bmi < 30) category = 'Overweight';
+  else if (bmi >= 30) category = 'Obesitas';
+  return { score: bmi.toFixed(1), category };
+}
+
+function getSilhouetteSVG(angle) {
+  if (angle === 'side') {
+    return `<svg viewBox="0 0 64 110" class="w-14 h-24 text-slate-300 dark:text-slate-200 mx-auto" fill="currentColor">
+      <circle cx="33" cy="14" r="7.5" />
+      <path d="M27 25 C27 23 38 23 39 27 L41 56 L38 56 L38 104 H32 L31 64 L29 104 H24 L25 56 Z" />
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 80 110" class="w-16 h-24 text-slate-300 dark:text-slate-200 mx-auto" fill="currentColor">
+    <circle cx="40" cy="14" r="7.5" />
+    <path d="M24 27 C24 24 56 24 56 27 L60 58 H54 L52 34 L50 62 L52 104 H45 L40 68 L35 104 H28 L30 62 L28 34 L26 58 H20 Z" />
+  </svg>`;
 }
 
 // =========================================================================
@@ -79,6 +109,8 @@ function switchAppMode(mode) {
   const ptBlueprint = document.getElementById('pt-blueprint-section');
   const persChart = document.getElementById('personal-chart-section');
 
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
   if (mode === 'pt') {
     if (btnPt) btnPt.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-rose-500/15 text-rose-500 dark:text-rose-400 border border-rose-500/30 shadow-sm transition';
     if (btnPers) btnPers.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
@@ -88,14 +120,13 @@ function switchAppMode(mode) {
     if (ptBlueprint) ptBlueprint.classList.remove('hidden');
     if (persChart) persChart.classList.add('hidden');
 
-    const el = id => document.getElementById(id);
-    if (el('tab-log-label')) el('tab-log-label').textContent = 'Log Sesi Latihan';
-    if (el('log-form-heading')) el('log-form-heading').textContent = 'Input Sesi Pertemuan PT';
-    if (el('log-form-subheading')) el('log-form-subheading').textContent = 'Catat evaluasi pertemuan, beban (kg) & reps per gerakan.';
-    if (el('log-notes-label')) el('log-notes-label').textContent = 'Evaluasi Postur & Catatan Coach';
-    if (el('log-save-btn-text')) el('log-save-btn-text').textContent = 'Simpan Sesi Pertemuan PT';
-    if (el('gallery-heading')) el('gallery-heading').textContent = 'Folder Gallery Progress Klien (3 Sisi Potret)';
-    if (el('history-heading')) el('history-heading').textContent = 'Folder Riwayat Sesi Pertemuan PT';
+    setText('tab-log-label', 'Log Sesi Latihan');
+    setText('log-form-heading', 'Input Sesi Pertemuan PT');
+    setText('log-form-subheading', 'Catat evaluasi pertemuan, beban (kg) & reps per gerakan.');
+    setText('log-notes-label', 'Evaluasi Postur & Catatan Coach');
+    setText('log-save-btn-text', 'Simpan Sesi Pertemuan PT');
+    setText('gallery-heading', 'Folder Gallery Progress Klien (3 Sisi Potret)');
+    setText('history-heading', 'Folder Riwayat Sesi Pertemuan PT');
   } else {
     if (btnPers) btnPers.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shadow-sm transition';
     if (btnPt) btnPt.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
@@ -105,54 +136,69 @@ function switchAppMode(mode) {
     if (ptBlueprint) ptBlueprint.classList.add('hidden');
     if (persChart) persChart.classList.remove('hidden');
 
-    const el = id => document.getElementById(id);
-    if (el('tab-log-label')) el('tab-log-label').textContent = 'Log Latihan & Berat';
-    if (el('log-form-heading')) el('log-form-heading').textContent = 'Input Latihan Pribadi';
-    if (el('log-form-subheading')) el('log-form-subheading').textContent = 'Catat progres berat badan, beban & reps pribadi.';
-    if (el('log-notes-label')) el('log-notes-label').textContent = 'Catatan Latihan & Perasaan';
-    if (el('log-save-btn-text')) el('log-save-btn-text').textContent = 'Simpan Latihan Pribadi';
-    if (el('gallery-heading')) el('gallery-heading').textContent = 'Folder Gallery Progress Pribadi (3 Sisi Potret)';
-    if (el('history-heading')) el('history-heading').textContent = 'Folder Riwayat Latihan Pribadi';
+    setText('tab-log-label', 'Log Latihan & Berat');
+    setText('log-form-heading', 'Catat Sesi Latihan Pribadi');
+    setText('log-form-subheading', 'Isi berat badan & detail set/beban/reps latihan hari ini.');
+    setText('log-notes-label', 'Catatan Latihan Pribadi');
+    setText('log-save-btn-text', 'Simpan Sesi Latihan');
+    setText('gallery-heading', 'Folder Gallery Pribadi (3 Sisi Postur)');
+    setText('history-heading', 'Folder Riwayat Sesi Latihan Pribadi');
   }
 
-  saveAppState();
   refreshActiveContextUI();
+  saveAppState();
+  if (window.lucide) lucide.createIcons();
 }
 
-function switchTab(tabKey) {
-  ['log', 'guides', 'gallery', 'compare', 'history'].forEach(t => {
-    const sec = document.getElementById(`tab-content-${t}`);
-    const btn = document.getElementById(`tab-btn-${t}`);
-    if (sec) sec.classList.toggle('hidden', t !== tabKey);
-    if (btn) {
-      btn.className = t === tabKey
-        ? 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500 text-white text-xs sm:text-sm font-bold shadow-sm transition'
-        : 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-rose-500/40 text-xs sm:text-sm font-semibold transition';
+function switchTab(tabName) {
+  appState.activeTab = tabName;
+  const tabs = ['log', 'guides', 'gallery', 'compare', 'history'];
+
+  tabs.forEach(t => {
+    const viewEl = document.getElementById(`view-${t}`) || document.getElementById(`tab-content-${t}`);
+    const btnEl = document.getElementById(`tab-btn-${t}`);
+
+    if (viewEl) {
+      viewEl.classList.toggle('hidden', t !== tabName);
+    }
+
+    if (btnEl) {
+      btnEl.className = t === tabName
+        ? 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-rose-500 to-rose-600 text-white shadow-lg shadow-rose-500/25 transition'
+        : 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition';
     }
   });
-  if (tabKey === 'gallery') renderGalleryFolders();
-  if (tabKey === 'compare') renderBeforeAfterView();
-  if (tabKey === 'history') renderHistoryFolders();
+
+  if (tabName === 'log') {
+    if (appState.appMode === 'pt' && typeof renderPTBlueprintGrid === 'function') renderPTBlueprintGrid();
+    else if (typeof renderPersonalWeightChart === 'function') renderPersonalWeightChart();
+    if (typeof renderGymPlanPlannerPanel === 'function') renderGymPlanPlannerPanel();
+  }
+  if (tabName === 'guides' && typeof renderExerciseGuides === 'function') renderExerciseGuides();
+  if (tabName === 'gallery') renderGalleryFolders();
+  if (tabName === 'compare') renderBeforeAfterView();
+  if (tabName === 'history') renderHistoryFolders();
+
+  saveAppState();
   if (window.lucide) lucide.createIcons();
 }
 
 function refreshActiveContextUI() {
-  if (typeof renderClientSelector === 'function') renderClientSelector();
-  if (typeof renderSummaryHeader === 'function') renderSummaryHeader();
-  if (typeof renderWorkoutDraft === 'function') renderWorkoutDraft();
-  renderGalleryFolders();
-  renderBeforeAfterView();
-  renderHistoryFolders();
-  if (window.lucide) lucide.createIcons();
+  if (typeof updatePTClientHeaderUI === 'function') updatePTClientHeaderUI();
+  if (typeof renderLogExercises === 'function') renderLogExercises();
+  if (appState.activeTab === 'gallery') renderGalleryFolders();
+  if (appState.activeTab === 'compare') renderBeforeAfterView();
+  if (appState.activeTab === 'history') renderHistoryFolders();
+  if (appState.activeTab === 'guides' && typeof renderExerciseGuides === 'function') renderExerciseGuides();
 }
 
 // =========================================================================
 // 3. EXERCISE DATALIST
 // =========================================================================
 function populateExerciseDatalist() {
-  const dl = document.getElementById('exercise-datalist');
+  const dl = document.getElementById('exercise-guide-datalist') || document.getElementById('exercise-datalist');
   if (!dl || typeof EXERCISE_GUIDES === 'undefined') return;
-  dl.innerHTML = EXERCISE_GUIDES.map(g => `<option value="${g.name}">`).join('');
+  dl.innerHTML = EXERCISE_GUIDES.map(e => `<option value="${e.name}">${e.focus} • ${e.level}</option>`).join('');
 }
 
 // =========================================================================
@@ -212,7 +258,80 @@ function getTransformCSS(t) {
   return `translate(${x}px, ${y}px) scale(${scale})`;
 }
 
+function ensureAlignModalExists() {
+  if (document.getElementById('photo-align-modal')) return;
+  const div = document.createElement('div');
+  div.id = 'photo-align-modal';
+  div.className = 'fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6';
+  div.innerHTML = `
+    <div class="w-full max-w-2xl rounded-2xl bg-slate-900 border border-slate-700 text-slate-100 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 id="align-modal-title" class="text-sm sm:text-base font-bold">Sejajarkan Foto Postur</h3>
+          <p id="align-modal-subtitle" class="text-xs text-slate-400">Sesuaikan zoom &amp; geser foto agar sejajar garis kepala dan kaki</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="align-guide-toggle-btn" onclick="toggleAlignGuides()"
+            class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold transition">
+            Garis Pandu: ON
+          </button>
+          <button type="button" onclick="closePhotoAlignModal()"
+            class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Tutup">
+            ✕
+          </button>
+        </div>
+      </div>
+      <div class="p-4 overflow-y-auto flex flex-col items-center gap-4">
+        <div id="align-canvas-frame"
+          onpointerdown="startAlignDrag(event)"
+          onpointermove="moveAlignDrag(event)"
+          onpointerup="endAlignDrag()"
+          onpointercancel="endAlignDrag()"
+          class="relative w-full max-w-[340px] aspect-[3/4] rounded-2xl overflow-hidden bg-slate-950 border border-slate-700 select-none touch-none cursor-grab active:cursor-grabbing">
+          <img id="align-target-img" src="" alt="Preview Sejajar" draggable="false"
+            class="w-full h-full object-contain origin-center pointer-events-none" />
+          <div id="align-guides-layer" class="absolute inset-0 pointer-events-none z-10">
+            <div class="absolute inset-x-0 top-[14%] border-t-2 border-dashed border-amber-400/90 flex justify-between px-2">
+              <span class="mt-0.5 px-1.5 py-0.5 rounded bg-amber-500/90 text-slate-950 text-[10px] font-extrabold tracking-wide">ATAS KEPALA</span>
+            </div>
+            <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 border-l border-dashed border-white/25"></div>
+            <div class="absolute inset-x-0 bottom-[10%] border-b-2 border-dashed border-emerald-400/90 flex justify-end px-2">
+              <span class="mb-0.5 px-1.5 py-0.5 rounded bg-emerald-500/90 text-slate-950 text-[10px] font-extrabold tracking-wide">BAWAH KAKI</span>
+            </div>
+          </div>
+        </div>
+        <div class="w-full max-w-md space-y-3 bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-300">Zoom In / Zoom Out</span>
+            <span id="align-zoom-label" class="font-mono font-bold text-rose-400">1.00x</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="stepAlignZoom(-0.1)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">-</button>
+            <input id="align-zoom-slider" type="range" min="0.5" max="3" step="0.02" value="1" oninput="setAlignZoom(this.value)" class="flex-1 accent-rose-500 cursor-pointer" />
+            <button type="button" onclick="stepAlignZoom(0.1)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">+</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="nudgeAlignPos(0, -8)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">↑</button>
+              <button type="button" onclick="nudgeAlignPos(0, 8)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">↓</button>
+              <button type="button" onclick="nudgeAlignPos(-8, 0)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">←</button>
+              <button type="button" onclick="nudgeAlignPos(8, 0)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">→</button>
+            </div>
+            <button type="button" onclick="resetAlignTransform()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Reset Posisi</button>
+          </div>
+        </div>
+      </div>
+      <div class="px-4 py-3 border-t border-slate-800 flex items-center justify-end gap-2">
+        <button type="button" onclick="closePhotoAlignModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">Batal</button>
+        <button type="button" onclick="savePhotoAlignment()" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold">Simpan Penyejajaran</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(div);
+}
+
 function openPhotoAlignModal(folderId, angleKey) {
+  ensureAlignModalExists();
   const folder = (getActiveEntity().photoFolders || []).find(f => f.id === folderId);
   if (!folder || !folder[angleKey]) return;
 
@@ -232,12 +351,10 @@ function openPhotoAlignModal(folderId, angleKey) {
   };
 
   const titleEl = document.getElementById('align-modal-title');
-  const subEl = document.getElementById('align-modal-subtitle');
   const imgEl = document.getElementById('align-target-img');
   const sliderEl = document.getElementById('align-zoom-slider');
 
   if (titleEl) titleEl.textContent = `Sejajarkan Foto • ${folder.title} (${angleKey.toUpperCase()})`;
-  if (subEl) subEl.textContent = 'Atur Zoom In/Out & geser foto agar puncak kepala dan bawah kaki sejajar garis';
   if (imgEl) imgEl.src = folder[angleKey];
   if (sliderEl) sliderEl.value = alignState.scale;
 
@@ -246,7 +363,6 @@ function openPhotoAlignModal(folderId, angleKey) {
 
   const modal = document.getElementById('photo-align-modal');
   if (modal) modal.classList.remove('hidden');
-  if (window.lucide) lucide.createIcons();
 }
 
 function closePhotoAlignModal() {
@@ -383,7 +499,7 @@ function createNewPhotoFolder() {
     id: 'pf-' + Date.now(),
     sessionNumber: num,
     title: `Evaluasi Sesi #${num}`,
-    date: (typeof TODAY_ISO !== 'undefined' ? TODAY_ISO : APP_TODAY_ISO),
+    date: APP_TODAY_ISO,
     weight: entity.currentWeight || 0,
     front: null,
     side: null,
@@ -469,7 +585,7 @@ function renderGalleryFolders() {
           <span class="px-3 py-1 rounded-full text-[11px] font-bold border mb-5 ${a.badge}">
             ${a.label}
           </span>
-          ${typeof getSilhouetteSVG === 'function' ? getSilhouetteSVG(a.key) : ''}
+          ${getSilhouetteSVG(a.key)}
           <p class="text-xs text-slate-400 mt-4 mb-3">Belum ada foto</p>
           <label class="px-4 py-2 rounded-xl bg-white dark:bg-obsidian-800 hover:bg-rose-500 hover:text-white border border-slate-200 dark:border-slate-700 text-xs font-bold cursor-pointer shadow-sm transition">
             ${a.btn}
@@ -531,21 +647,18 @@ function renderBeforeAfterView() {
   const entity = getActiveEntity();
   const totalQuota = appState.appMode === 'pt' ? (parseInt(entity.totalQuota, 10) || 10) : Math.max(1, (entity.sessions || []).length);
 
-  const headingEl = document.getElementById('compare-heading');
-  if (headingEl) {
-    headingEl.textContent = appState.appMode === 'pt'
-      ? `Evaluasi Transformasi: Before vs After (${totalQuota} Sesi)`
-      : 'Evaluasi Transformasi Pribadi: Before vs After';
-  }
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setText('compare-heading', appState.appMode === 'pt'
+    ? `Evaluasi Transformasi: Before vs After (${totalQuota} Sesi)`
+    : 'Evaluasi Transformasi Pribadi: Before vs After');
 
   const startW = parseFloat(entity.startWeight) || 48.0;
   const curW = parseFloat(entity.currentWeight) || startW;
   const diffW = curW - startW;
   const signW = diffW > 0 ? '+' : '';
-  const startBmi = typeof calculateBMI === 'function' ? calculateBMI(startW, entity.height).score : '-';
-  const curBmi = typeof calculateBMI === 'function' ? calculateBMI(curW, entity.height).score : '-';
+  const startBmi = calculateBMI(startW, entity.height).score;
+  const curBmi = calculateBMI(curW, entity.height).score;
 
-  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
   setText('cmp-start-weight', `${startW.toFixed(1)} kg`);
   setText('cmp-current-weight', `${curW.toFixed(1)} kg`);
   setText('cmp-current-sub', (entity.sessions && entity.sessions.length > 0) ? entity.sessions[0].date : 'Belum ada sesi');
@@ -596,7 +709,7 @@ function renderBeforeAfterView() {
              <img src="${photo}" style="transform: ${photoTransformCSS}; transform-origin: center center;"
                class="w-full h-full object-contain rounded-xl transition-transform duration-200" />`
           : `<span class="px-3.5 py-1 rounded-full text-[11px] font-bold border mb-5 ${badgeClass}">${badgeText}</span>
-             ${typeof getSilhouetteSVG === 'function' ? getSilhouetteSVG(compareAngle) : ''}
+             ${getSilhouetteSVG(compareAngle)}
              <div class="text-xs font-bold text-slate-300 mt-4">Foto ${angleTitle} belum tersedia</div>
              <p class="text-[11px] text-slate-400 mt-1 max-w-[220px]">${helperSub}</p>`
         }
@@ -624,29 +737,6 @@ function toggleAllHistoryFolders(openAll) {
   renderHistoryFolders();
 }
 
-function repeatSessionIntoForm(id) {
-  const entity = getActiveEntity();
-  const ses = (entity.sessions || []).find(s => s.id === id);
-  if (!ses) return;
-  entity.draft.focus = ses.focus;
-  entity.draft.level = ses.level;
-  entity.draft.exercises = JSON.parse(JSON.stringify(ses.exercises));
-  saveAppState();
-  switchTab('log');
-  showToast(`Program Sesi #${ses.sessionNumber} disalin ke form!`, 'success');
-}
-
-function deleteSessionRecord(id) {
-  const entity = getActiveEntity();
-  entity.sessions = (entity.sessions || []).filter(s => s.id !== id);
-  entity.sessions.reverse().forEach((s, i) => { s.sessionNumber = i + 1; });
-  entity.sessions.reverse();
-  expandedHistoryIds.delete(id);
-  saveAppState();
-  refreshActiveContextUI();
-  showToast('Sesi dihapus dan nomor urut disesuaikan.', 'info');
-}
-
 function renderHistoryFolders() {
   const container = document.getElementById('history-folders-container');
   const countBadge = document.getElementById('history-folder-count');
@@ -657,7 +747,7 @@ function renderHistoryFolders() {
 }
 
 // =========================================================================
-// 8. COACH ACCOUNT SETTINGS, LOCK SCREEN & RECOVERY
+// 8. LOCK SCREEN & ACCOUNT SETTINGS
 // =========================================================================
 function toggleInputVisibility(inputId) {
   const el = document.getElementById(inputId);
@@ -673,7 +763,6 @@ function lockApplication() {
   if (greet) greet.textContent = `Halo, ${appState.coach.name}`;
   if (qLabel) qLabel.textContent = `Pertanyaan: ${appState.coach.securityQuestion}`;
   if (cred) cred.value = '';
-  toggleLockRecoveryMode(false);
   const ls = document.getElementById('lock-screen');
   if (ls) ls.classList.remove('hidden');
   if (window.lucide) lucide.createIcons();
@@ -689,72 +778,11 @@ function handleUnlockSubmit(evt) {
     if (ls) ls.classList.add('hidden');
     showToast(`Selamat datang kembali, ${appState.coach.name}!`, 'success');
   } else {
-    showToast('Password atau PIN salah. Gunakan fitur pemulihan jika lupa.', 'error');
+    showToast('Password atau PIN salah.', 'error');
   }
-}
-
-function toggleLockRecoveryMode(showRecovery) {
-  const uf = document.getElementById('unlock-form');
-  const rf = document.getElementById('lock-recovery-form');
-  if (uf) uf.classList.toggle('hidden', showRecovery);
-  if (rf) rf.classList.toggle('hidden', !showRecovery);
-}
-
-function switchLockRecoveryMethod() {
-  const method = document.getElementById('recovery-method-select')?.value;
-  const qb = document.getElementById('recovery-question-box');
-  const eb = document.getElementById('recovery-email-box');
-  if (qb) qb.classList.toggle('hidden', method !== 'question');
-  if (eb) eb.classList.toggle('hidden', method !== 'email');
-}
-
-function handleLockRecoverySubmit(evt) {
-  evt.preventDefault();
-  const method = document.getElementById('recovery-method-select')?.value;
-  const newPass = (document.getElementById('lock-new-pass-input')?.value || '').trim();
-  const newPin = (document.getElementById('lock-new-pin-input')?.value || '').trim();
-
-  if (method === 'question') {
-    const ans = (document.getElementById('lock-security-answer-input')?.value || '').trim().toLowerCase();
-    if (!ans || ans !== (appState.coach.securityAnswer || '').toLowerCase()) {
-      showToast('Jawaban pertanyaan keamanan tidak cocok!', 'error');
-      return;
-    }
-  } else {
-    const em = (document.getElementById('lock-recovery-email-input')?.value || '').trim().toLowerCase();
-    const cd = (document.getElementById('lock-recovery-code-input')?.value || '').trim().toUpperCase();
-    if (em !== (appState.coach.recoveryEmail || '').toLowerCase() || cd !== (appState.coach.recoveryCode || '').toUpperCase()) {
-      showToast('Email pemulihan atau Kode Darurat tidak cocok!', 'error');
-      return;
-    }
-  }
-
-  appState.coach.password = newPass;
-  appState.coach.pin = newPin;
-  appState.isLocked = false;
-  saveAppState();
-  const ls = document.getElementById('lock-screen');
-  if (ls) ls.classList.add('hidden');
-  const hc = document.getElementById('header-coach-name');
-  if (hc) hc.textContent = appState.coach.name;
-  showToast('Password & PIN berhasil direset! Jurnal terbuka.', 'success');
 }
 
 function openCoachSettingsModal(tab = 'account') {
-  const c = appState.coach;
-  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-  const ls = document.getElementById('cs-lock-startup');
-  if (ls) ls.checked = Boolean(c.lockOnStartup);
-  setVal('cs-coach-name', c.name || '');
-  setVal('cs-recovery-email', c.recoveryEmail || '');
-  setVal('cs-new-password', '');
-  setVal('cs-new-pin', c.pin || '');
-  setVal('cs-sec-question', c.securityQuestion || '');
-  setVal('cs-sec-answer', c.securityAnswer || '');
-  const rc = document.getElementById('cs-recovery-code');
-  if (rc) rc.textContent = c.recoveryCode || '';
-
-  switchCoachSettingsTab(tab);
   const modal = document.getElementById('coach-settings-modal');
   if (modal) modal.classList.remove('hidden');
   if (window.lucide) lucide.createIcons();
@@ -765,54 +793,23 @@ function closeCoachSettingsModal() {
   if (modal) modal.classList.add('hidden');
 }
 
-function switchCoachSettingsTab(tab) {
-  ['account', 'personal', 'backup'].forEach(t => {
-    const btn = document.getElementById(`cs-tab-${t}`);
-    const sec = document.getElementById(`cs-sec-${t}`);
-    if (!btn || !sec) return;
-    if (t === tab) {
-      btn.className = 'py-3 text-rose-500 border-b-2 border-rose-500 bg-rose-500/5';
-      sec.classList.remove('hidden');
-    } else {
-      btn.className = 'py-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
-      sec.classList.add('hidden');
-    }
-  });
-}
-
-function saveCoachAccountSettings(evt) {
-  evt.preventDefault();
-  const c = appState.coach;
-  const ls = document.getElementById('cs-lock-startup');
-  c.lockOnStartup = ls ? ls.checked : false;
-  c.name = (document.getElementById('cs-coach-name')?.value || '').trim() || 'TJEN';
-  c.recoveryEmail = (document.getElementById('cs-recovery-email')?.value || '').trim();
-
-  const newPass = (document.getElementById('cs-new-password')?.value || '').trim();
-  const newPin = (document.getElementById('cs-new-pin')?.value || '').trim();
-  if (newPass) c.password = newPass;
-  if (newPin) c.pin = newPin;
-
-  c.securityQuestion = (document.getElementById('cs-sec-question')?.value || '').trim();
-  c.securityAnswer = (document.getElementById('cs-sec-answer')?.value || '').trim();
-
-  const hc = document.getElementById('header-coach-name');
-  if (hc) hc.textContent = c.name;
-  saveAppState();
-  closeCoachSettingsModal();
-  showToast('Pengaturan Akun Coach & Keamanan disimpan!', 'success');
-}
-
 // =========================================================================
 // 9. BOOTSTRAP ON LOAD
 // =========================================================================
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof appState === 'undefined') return;
   populateExerciseDatalist();
+  if (typeof generateDynamicAppIcons === 'function') generateDynamicAppIcons();
   setTheme(appState.theme || 'dark');
   switchAppMode(appState.appMode || 'pt');
-  if (appState.isLocked || appState.coach?.lockOnStartup) {
+  switchTab(appState.activeTab || 'log');
+
+  if (appState.coach && appState.coach.lockOnStartup && appState.isLocked) {
     lockApplication();
+  } else {
+    const ls = document.getElementById('lock-screen');
+    if (ls) ls.classList.add('hidden');
   }
+
   if (window.lucide) lucide.createIcons();
 });
