@@ -2,19 +2,19 @@
 <html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TJEN — Coaching &amp; Gym Journal</title>
 
-  <!-- PWA & Static Icon Assets (Root Folder) -->
-  <meta name="theme-color" content="#3B5945" />
+  <meta name="application-name" content="TJEN — Gym Journal" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="TJEN" />
-  <link rel="manifest" href="./manifest.json" />
-  <link id="app-favicon" rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link id="app-apple-icon" rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b0f19" />
 
-  <!-- Tailwind CSS & Lucide Icons -->
+  <link id="app-favicon" rel="icon" type="image/png" href="" />
+  <link id="app-apple-icon" rel="apple-touch-icon" href="" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -22,908 +22,1111 @@
       theme: {
         extend: {
           colors: {
-            'arch-light': '#F4F0EA',
-            'arch-dark': '#121413'
+            obsidian: {
+              950: '#07090e',
+              900: '#0c0f16',
+              850: '#131720',
+              800: '#1b202c'
+            },
+            arch: {
+              light: '#f4f5f7',
+              dark: '#0c0f16'
+            }
           }
         }
       }
     };
   </script>
-  <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- Custom Styles -->
-  <link rel="stylesheet" href="./css/style.css" />
-  <style>
-    /* Fallback util & print layout styling */
-    body {
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    #print-report-root { display: none; }
-    @media print {
-      body > *:not(#print-report-root) { display: none !important; }
-      #print-report-root {
-        display: block !important;
-        background: #fff !important;
-        color: #111 !important;
-        padding: 20px;
-        font-size: 11px;
-      }
-      .pr-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border-bottom: 2px solid #3B5945;
-        padding-bottom: 10px;
-        margin-bottom: 14px;
-      }
-      .pr-brand { font-size: 22px; font-weight: 800; color: #3B5945; letter-spacing: 2px; }
-      .pr-brand-sub { font-size: 10px; color: #64748B; text-transform: uppercase; }
-      .pr-title { text-align: right; }
-      .pr-title h1 { font-size: 15px; font-weight: 800; margin: 0; }
-      .pr-title p { font-size: 10px; color: #64748B; margin: 2px 0 0; }
-      .pr-meta-grid, .pr-kpi-row {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
-        margin-bottom: 12px;
-      }
-      .pr-box {
-        border: 1px solid #D5C9BA;
-        border-radius: 8px;
-        padding: 8px 10px;
-        background: #F8F5F0;
-      }
-      .pr-box-label { font-size: 9px; color: #64748B; text-transform: uppercase; font-weight: 700; }
-      .pr-box-val { font-size: 12px; font-weight: 700; margin-top: 2px; }
-      .pr-kpi-num { font-size: 16px; font-weight: 800; color: #3B5945; margin: 2px 0; }
-      .pr-sec-title {
-        font-size: 11px;
-        font-weight: 800;
-        text-transform: uppercase;
-        color: #3B5945;
-        margin: 14px 0 8px;
-        border-left: 3px solid #F5B942;
-        padding-left: 8px;
-      }
-      .pr-photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-      .pr-photo-card { border: 1px solid #D5C9BA; border-radius: 8px; padding: 6px; }
-      .pr-photo-angle { font-size: 9px; font-weight: 700; text-align: center; margin-bottom: 6px; }
-      .pr-slots-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-      .pr-slot {
-        border: 1px dashed #CBD5E1;
-        border-radius: 6px;
-        aspect-ratio: 3 / 4;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        font-size: 8px;
-        color: #94A3B8;
-        overflow: hidden;
-      }
-      .pr-slot img { width: 100%; height: 100%; object-fit: cover; }
-      .pr-table { width: 100%; border-collapse: collapse; font-size: 10px; }
-      .pr-table th, .pr-table td { border: 1px solid #D5C9BA; padding: 6px 8px; text-align: left; }
-      .pr-table th { background: #3B5945; color: #fff; font-weight: 700; }
-      .pr-closing {
-        border: 1px solid #D5C9BA;
-        border-radius: 8px;
-        padding: 10px;
-        background: #F8F5F0;
-        font-size: 10px;
-        line-height: 1.5;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 </head>
-<body class="bg-arch-dark text-slate-100 min-h-screen antialiased transition-colors duration-200">
+<body class="bg-arch-dark text-slate-100 min-h-screen antialiased transition-colors duration-200 selection:bg-slate-600 selection:text-white">
 
-  <!-- TOAST NOTIFICATION CONTAINER -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- LOCK SCREEN OVERLAY -->
-  <div id="lock-screen" class="fixed inset-0 z-[90] hidden bg-[#121413]/95 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-6 sm:p-8 shadow-2xl text-center space-y-5">
-      <div id="lock-logo-container" class="flex justify-center">
-        <img src="./icon-192.png" alt="Logo TJEN" class="h-20 w-20 rounded-2xl object-cover shadow-md select-none" />
-      </div>
-      <div>
-        <h2 id="lock-coach-greeting" class="text-lg font-extrabold text-slate-900 dark:text-white">Halo, TJEN</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Masukkan Password atau PIN untuk membuka jurnal.</p>
+  <!-- ===================================================================== -->
+  <!-- LOCK SCREEN & SECURITY RECOVERY OVERLAY                                -->
+  <!-- ===================================================================== -->
+  <div id="lock-screen" class="fixed inset-0 z-50 hidden bg-obsidian-950/95 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-obsidian-850 border border-slate-800 p-6 sm:p-8 shadow-2xl">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div id="lock-logo-container" class="mb-3 flex items-center justify-center"></div>
+        <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-slate-400">TJEN — COACHING &amp; GYM JOURNAL</div>
+        <h2 class="text-xl font-bold text-white mt-1" id="lock-coach-greeting">Halo, TJEN</h2>
+        <p class="text-xs text-slate-400 mt-1">Masukkan Password atau PIN untuk membuka jurnal latihan.</p>
       </div>
 
-      <!-- Unlock Form -->
-      <form id="unlock-form" onsubmit="handleUnlockSubmit(event)" class="space-y-3 text-left">
-        <div class="relative">
-          <input id="unlock-credential-input" type="password" required placeholder="Password atau PIN"
-            class="w-full px-4 py-3 pr-10 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-sm font-semibold focus:outline-none focus:border-[#3B5945] dark:focus:border-[#7AA387]" />
-          <button type="button" onclick="toggleInputVisibility('unlock-credential-input')"
-            class="absolute right-3 top-3 text-slate-400 hover:text-slate-200">
-            <i data-lucide="eye" class="w-4 h-4"></i>
-          </button>
+      <form id="unlock-form" onsubmit="handleUnlockSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password atau PIN</label>
+          <div class="relative">
+            <input id="unlock-credential-input" type="password" required placeholder="Masukkan password atau PIN..."
+              class="w-full px-4 py-2.5 pr-11 rounded-xl bg-obsidian-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-slate-400" />
+            <button type="button" onclick="toggleInputVisibility('unlock-credential-input')"
+              class="absolute right-3 top-2.5 text-slate-400 hover:text-white">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
         <button type="submit"
-          class="w-full py-3 rounded-xl bg-[#3B5945] hover:bg-[#2E4536] dark:bg-[#7AA387] dark:hover:bg-[#8DB59A] text-white dark:text-[#121413] text-sm font-bold shadow-md transition">
+          class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-950 font-semibold text-sm border border-slate-700 dark:border-slate-200 transition">
           Buka Jurnal
         </button>
         <div class="text-center pt-1">
           <button type="button" onclick="toggleLockRecoveryMode(true)"
-            class="text-xs font-semibold text-[#C88312] dark:text-[#F5B942] hover:underline">
-            Lupa Password / PIN?
+            class="text-xs text-slate-400 hover:text-white underline underline-offset-4 transition">
+            Lupa Password / PIN? Pulihkan Akses
           </button>
         </div>
       </form>
 
-      <!-- Recovery Form -->
-      <form id="lock-recovery-form" onsubmit="handleLockRecoverySubmit(event)" class="hidden space-y-3 text-left">
-        <select id="recovery-method-select" onchange="switchLockRecoveryMethod()"
-          class="w-full px-3 py-2.5 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-semibold">
-          <option value="question">Pertanyaan Keamanan</option>
-          <option value="email">Email &amp; Kode Darurat</option>
-        </select>
+      <form id="lock-recovery-form" onsubmit="handleLockRecoverySubmit(event)" class="hidden space-y-4">
+        <div class="rounded-xl bg-slate-800/80 border border-slate-700 p-3 text-xs text-slate-200">
+          Verifikasi menggunakan <strong>Jawaban Pertanyaan Keamanan</strong> atau <strong>Email Pemulihan + Kode Darurat</strong> untuk menyetel ulang Password &amp; PIN.
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Metode Pemulihan</label>
+          <select id="recovery-method-select" onchange="switchLockRecoveryMethod()"
+            class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-slate-400">
+            <option value="question">Pertanyaan Keamanan</option>
+            <option value="email">Email Pemulihan &amp; Kode Darurat</option>
+          </select>
+        </div>
 
         <div id="recovery-question-box" class="space-y-2">
-          <p id="lock-security-question-label" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Pertanyaan:</p>
-          <input id="lock-security-answer-input" type="text" placeholder="Jawaban keamanan"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-semibold" />
+          <div class="text-xs text-slate-300 font-medium" id="lock-security-question-label">Pertanyaan: ...</div>
+          <input id="lock-security-answer-input" type="text" placeholder="Jawaban pertanyaan keamanan..."
+            class="w-full px-3.5 py-2 rounded-xl bg-obsidian-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-slate-400" />
         </div>
 
-        <div id="recovery-email-box" class="hidden space-y-2">
-          <input id="lock-recovery-email-input" type="email" placeholder="Email pemulihan"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-semibold" />
-          <input id="lock-recovery-code-input" type="text" placeholder="Kode Darurat"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-semibold uppercase" />
+        <div id="recovery-email-box" class="hidden space-y-2.5">
+          <input id="lock-recovery-email-input" type="email" placeholder="Email pemulihan terdaftar..."
+            class="w-full px-3.5 py-2 rounded-xl bg-obsidian-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-slate-400" />
+          <input id="lock-recovery-code-input" type="text" placeholder="Kode Darurat (contoh: TJEN-9921)"
+            class="w-full px-3.5 py-2 rounded-xl bg-obsidian-900 border border-slate-700 text-sm text-white uppercase focus:outline-none focus:border-slate-400" />
         </div>
 
-        <input id="lock-new-pass-input" type="password" required placeholder="Password Baru"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-semibold" />
-        <input id="lock-new-pin-input" type="text" required placeholder="PIN Baru (4-6 digit)"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-semibold" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Password Baru</label>
+            <input id="lock-new-pass-input" type="password" required minlength="4" placeholder="Min. 4 karakter"
+              class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-slate-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">PIN Baru (4–6 Digit)</label>
+            <input id="lock-new-pin-input" type="text" required pattern="\d{4,6}" placeholder="Contoh: 1234"
+              class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-slate-400" />
+          </div>
+        </div>
 
-        <button type="submit"
-          class="w-full py-2.5 rounded-xl bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] text-xs font-bold transition">
-          Reset &amp; Buka Jurnal
-        </button>
-        <div class="text-center">
+        <div class="flex items-center gap-2 pt-2">
           <button type="button" onclick="toggleLockRecoveryMode(false)"
-            class="text-xs text-slate-400 hover:underline">
-            Kembali ke Login
+            class="w-1/3 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">
+            Kembali
+          </button>
+          <button type="submit"
+            class="w-2/3 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-white text-xs font-semibold text-slate-950 transition">
+            Simpan &amp; Buka Jurnal
           </button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MAIN APP WRAPPER -->
-  <div class="max-w-6xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-5">
+  <!-- ===================================================================== -->
+  <!-- MAIN APPLICATION SHELL                                                -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
 
-    <!-- HEADER -->
-    <header class="rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] px-4 py-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-      <div class="flex items-center gap-3">
-        <div id="header-logo-container" class="shrink-0">
-          <img src="./icon-192.png" alt="Logo TJEN" class="h-10 w-10 sm:h-11 sm:w-11 rounded-xl object-cover shrink-0 shadow-sm select-none" />
-        </div>
+    <!-- TOP BAR -->
+    <header class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800/90 px-4 sm:px-6 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div id="header-logo-container" class="flex items-center justify-center shrink-0"></div>
         <div>
-          <div class="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-[#C88312] dark:text-[#F5B942]">
+          <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
             TJEN — COACHING &amp; GYM JOURNAL
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-sm sm:text-base font-medium text-slate-500 dark:text-slate-400">Coach:</span>
-            <span id="header-coach-name" class="text-sm sm:text-base font-extrabold tracking-wide">TJEN</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-[#3B5945]/10 dark:bg-[#7AA387]/15 border border-[#3B5945]/25 dark:border-[#7AA387]/35 text-[10px] font-bold text-[#3B5945] dark:text-[#7AA387]">
+          <div class="flex items-center gap-2 mt-0.5">
+            <span class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Coach:</span>
+            <span id="header-coach-name" class="text-sm sm:text-base font-extrabold tracking-tight">TJEN</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200/80 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700">
               Auto-Save Aktif
             </span>
           </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <!-- Theme Toggle -->
-        <div class="inline-flex items-center p-1 rounded-xl bg-[#F4F0EA] dark:bg-[#121413] border border-[#D5C9BA] dark:border-[#2D3330] text-[11px] font-semibold">
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex items-center rounded-xl bg-slate-100 dark:bg-obsidian-900 p-1 border border-slate-200 dark:border-slate-800 text-xs font-semibold">
           <button id="btn-theme-light" type="button" onclick="setTheme('light')"
-            class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-slate-500 hover:text-[#222924] transition">
-            <i data-lucide="sun" class="w-3.5 h-3.5"></i> Terang
+            class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white transition">
+            <i data-lucide="sun" class="w-3.5 h-3.5"></i> Light
           </button>
           <button id="btn-theme-dark" type="button" onclick="setTheme('dark')"
-            class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#242A26] text-[#EDF2EE] border border-[#3B4D41] shadow-sm transition">
-            <i data-lucide="moon" class="w-3.5 h-3.5"></i> Gelap
+            class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-obsidian-800 text-white shadow-sm transition">
+            <i data-lucide="moon" class="w-3.5 h-3.5"></i> Dark
           </button>
         </div>
 
-        <button type="button" onclick="openCoachSettingsModal('account')" title="Pengaturan Coach &amp; Backup"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F4F0EA] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] hover:border-[#3B5945] text-xs font-bold transition">
-          <i data-lucide="settings" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Pengaturan</span>
+        <button type="button" onclick="openCoachSettingsModal('account')"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 transition">
+          <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+          <span>Akun Coach</span>
         </button>
 
-        <button type="button" onclick="lockApplication()" title="Kunci Jurnal"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#DF6D53]/10 hover:bg-[#DF6D53]/20 border border-[#DF6D53]/30 text-[#C85339] dark:text-[#F28B72] text-xs font-bold transition">
-          <i data-lucide="lock" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Kunci</span>
+        <button type="button" onclick="lockApplication()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-200/80 dark:bg-obsidian-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span>Kunci</span>
         </button>
       </div>
     </header>
 
-    <!-- MODE SWITCHER -->
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="inline-flex w-full sm:w-auto p-1 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] gap-1 text-xs">
+    <!-- MODE SWITCHER BAR -->
+    <section class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800/90 px-4 sm:px-6 py-3 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+        <i data-lucide="layers" class="w-4 h-4 text-slate-500 dark:text-slate-300"></i>
+        <span>Mode Jurnal:</span>
+      </div>
+      <div class="inline-flex rounded-xl bg-slate-100 dark:bg-obsidian-900 p-1 border border-slate-200 dark:border-slate-800 text-xs font-bold">
+        <button id="mode-btn-personal" type="button" onclick="switchAppMode('personal')"
+          class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+          <i data-lucide="user" class="w-3.5 h-3.5"></i>
+          <span>Mode Pribadi (TJEN)</span>
+        </button>
         <button id="mode-btn-pt" type="button" onclick="switchAppMode('pt')"
-          class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] border border-[#2E4536] dark:border-[#96B8A0] shadow-sm transition font-bold">
-          <i data-lucide="users" class="w-4 h-4"></i>
+          class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border border-slate-800 dark:border-slate-200 shadow-sm transition">
+          <i data-lucide="users" class="w-3.5 h-3.5"></i>
           <span id="mode-pt-btn-label">Mode Klien PT (10 Sesi)</span>
         </button>
-        <button id="mode-btn-personal" type="button" onclick="switchAppMode('personal')"
-          class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#EAE4DC]/50 dark:bg-[#1C1E1D] text-slate-600 dark:text-slate-400 border border-[#D5C9BA]/60 dark:border-[#2D3330] transition font-semibold">
-          <i data-lucide="user" class="w-4 h-4"></i>
-          <span>Mode Pribadi</span>
-        </button>
       </div>
+    </section>
 
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="printClientReport()"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] hover:border-[#3B5945] text-xs font-bold transition">
-          <i data-lucide="printer" class="w-3.5 h-3.5 text-[#C88312] dark:text-[#F5B942]"></i> Cetak Laporan
-        </button>
-        <button type="button" onclick="exportActiveSessionsCSV()"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] hover:border-[#3B5945] text-xs font-bold transition">
-          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-[#3B5945] dark:text-[#7AA387]"></i> CSV
-        </button>
-      </div>
-    </div>
-
-    <!-- PT CLIENT HEADER CARD -->
-    <section id="pt-client-header-card" class="rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-4 sm:p-5 space-y-4 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 flex-wrap">
+    <!-- =================================================================== -->
+    <!-- PT CLIENT HEADER & QUOTA CARD                                       -->
+    <!-- =================================================================== -->
+    <section id="pt-client-header-card" class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800/90 p-4 sm:p-6 shadow-sm space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">PILIH KLIEN PT</span>
           <select id="pt-client-select" onchange="selectPTClient(this.value)"
-            class="px-3.5 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-sm font-extrabold focus:outline-none focus:border-[#3B5945]"></select>
+            class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:border-slate-400"></select>
+
           <button type="button" onclick="openClientFormModal('create')"
-            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#3B5945] hover:bg-[#2E4536] dark:bg-[#7AA387] dark:hover:bg-[#8DB59A] text-white dark:text-[#121413] text-xs font-bold transition">
-            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Klien Baru
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-bold border border-slate-800 dark:border-slate-200 transition">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> + Klien Baru (10x)
           </button>
+
           <button type="button" onclick="openClientFormModal('edit')"
-            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#F4F0EA] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold transition">
-            <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs font-semibold transition">
+            <i data-lucide="user-cog" class="w-3.5 h-3.5"></i> Edit Klien
           </button>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="openQuotaModal()"
-            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#F5B942]/15 hover:bg-[#F5B942]/25 border border-[#F5B942]/40 text-[#C88312] dark:text-[#F5B942] text-xs font-bold transition">
-            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Kelola Kuota
-          </button>
+
           <button type="button" onclick="copyAndPreviewClientAccess()"
-            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#3B5945]/10 hover:bg-[#3B5945]/20 border border-[#3B5945]/30 text-[#3B5945] dark:text-[#7AA387] text-xs font-bold transition">
-            <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Kartu Akses
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs font-semibold transition">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Salin Akun Klien
           </button>
         </div>
+
+        <button type="button" onclick="printClientReport()"
+          class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs font-semibold transition self-start lg:self-auto">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Laporan (PDF)
+        </button>
       </div>
 
-      <!-- Quota Bar -->
-      <div class="rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] p-3.5 space-y-2">
-        <div class="flex items-center justify-between text-xs font-bold">
-          <span id="pt-quota-title">Kuota Paket PT (10x Pertemuan)</span>
-          <span id="pt-quota-fraction" class="text-[#C88312] dark:text-[#F5B942]">0 / 10 Sesi</span>
+      <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900/90 border border-slate-200 dark:border-slate-800 p-4 space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span id="pt-quota-title" class="font-bold text-slate-600 dark:text-slate-300">Kuota Paket PT (10x Pertemuan)</span>
+          <span id="pt-quota-fraction" class="font-extrabold text-slate-900 dark:text-white">0 / 10 Sesi</span>
         </div>
-        <div class="w-full h-2.5 rounded-full bg-[#E5DDD2] dark:bg-[#252826] overflow-hidden">
-          <div id="pt-quota-progress-bar" class="h-full bg-[#3B5945] dark:bg-[#7AA387] rounded-full transition-all duration-300" style="width: 0%;"></div>
+        <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-obsidian-800 overflow-hidden">
+          <div id="pt-quota-progress-bar" class="h-full rounded-full bg-slate-800 dark:bg-slate-200 transition-all duration-300" style="width: 0%"></div>
         </div>
-        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
           <span id="pt-quota-initial-label">Paket awal: 10x pertemuan</span>
-          <span id="pt-quota-remaining-label" class="font-bold text-[#DF6D53] dark:text-[#F28B72]">Sisa 10x</span>
+          <div class="flex items-center gap-3">
+            <span id="pt-quota-remaining-label" class="font-semibold text-slate-700 dark:text-slate-200">Sisa 10x</span>
+            <button type="button" onclick="openQuotaModal()"
+              class="inline-flex items-center gap-1 font-bold text-slate-800 dark:text-slate-200 hover:underline transition">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Tambah / Atur Sesi
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Client Meta Stats -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-        <div class="rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] p-3">
-          <div class="text-[10px] text-slate-400 uppercase font-bold">Usia &amp; Tinggi</div>
-          <div id="pt-stat-age-height" class="font-bold mt-0.5">-</div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900/70 border border-slate-200 dark:border-slate-800/80 p-3.5">
+          <div class="text-[11px] text-slate-400">Usia &amp; Tinggi</div>
+          <div id="pt-stat-age-height" class="text-sm sm:text-base font-extrabold mt-1">25 thn • 155 cm</div>
         </div>
-        <div class="rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] p-3">
-          <div class="text-[10px] text-slate-400 uppercase font-bold">Berat Awal</div>
-          <div id="pt-stat-start-weight" class="font-bold mt-0.5">-</div>
+        <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900/70 border border-slate-200 dark:border-slate-800/80 p-3.5">
+          <div class="text-[11px] text-slate-400">Berat Badan Awal</div>
+          <div id="pt-stat-start-weight" class="text-sm sm:text-base font-extrabold mt-1">48.0 kg</div>
         </div>
-        <div class="rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] p-3">
-          <div class="text-[10px] text-slate-400 uppercase font-bold">Target Utama</div>
-          <div id="pt-stat-goal" class="font-bold mt-0.5 truncate">-</div>
+        <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900/70 border border-slate-200 dark:border-slate-800/80 p-3.5">
+          <div class="text-[11px] text-slate-400">Target Latihan</div>
+          <div id="pt-stat-goal" class="text-sm sm:text-base font-extrabold mt-1 truncate">Weight Loss &amp; Penguatan Tubuh</div>
         </div>
-        <div class="rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] p-3">
-          <div class="text-[10px] text-slate-400 uppercase font-bold">Email</div>
-          <div id="pt-stat-email" class="font-bold mt-0.5 truncate">-</div>
+        <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900/70 border border-slate-200 dark:border-slate-800/80 p-3.5">
+          <div class="text-[11px] text-slate-400">Email Akun Klien</div>
+          <div id="pt-stat-email" class="text-sm sm:text-base font-extrabold text-slate-700 dark:text-slate-200 mt-1 truncate">klien@tjen.app</div>
         </div>
       </div>
     </section>
 
-    <!-- PERSONAL SUMMARY CARDS -->
-    <section id="personal-summary-cards" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-4">
-        <div class="text-[10px] font-bold uppercase text-slate-400">Berat Badan Saat Ini</div>
-        <div class="flex items-baseline gap-1 mt-1">
-          <span id="pers-current-weight" class="text-2xl font-extrabold text-[#C88312] dark:text-[#F5B942]">0.0</span>
+    <!-- =================================================================== -->
+    <!-- PERSONAL MODE SUMMARY CARDS                                         -->
+    <!-- =================================================================== -->
+    <section id="personal-summary-cards" class="hidden grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800/90 p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Berat Badan Saat Ini</span>
+          <i data-lucide="scale" class="w-4 h-4 text-slate-500 dark:text-slate-300"></i>
+        </div>
+        <div class="my-2 flex items-baseline gap-2">
+          <span id="pers-current-weight" class="text-3xl font-extrabold tracking-tight">59.3</span>
           <span class="text-xs font-semibold text-slate-400">kg</span>
         </div>
-        <div id="pers-weight-badge" class="text-[11px] font-semibold text-[#3B5945] dark:text-[#7AA387] mt-1">Baseline awal tercatat</div>
-        <div class="flex justify-between text-[10px] text-slate-400 mt-2 pt-2 border-t border-[#F2ECE4] dark:border-[#252826]">
-          <span>Awal: <strong id="pers-start-weight">-</strong></span>
-          <span>Target: <strong id="pers-target-weight">-</strong></span>
+        <div class="flex items-center justify-between text-[11px]">
+          <span id="pers-weight-badge" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 font-medium">Baseline awal tercatat</span>
+          <span class="text-slate-400">Awal: <strong id="pers-start-weight">59.3 kg</strong> • Target: <strong id="pers-target-weight">54.0 kg</strong></span>
         </div>
       </div>
 
-      <div class="rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-4">
-        <div class="text-[10px] font-bold uppercase text-slate-400">Total Sesi Pribadi</div>
-        <div id="pers-total-sessions" class="text-2xl font-extrabold mt-1">0</div>
-        <div id="pers-age-gender" class="text-[11px] text-slate-400 mt-1">-</div>
-        <div class="text-[10px] text-slate-400 mt-2 pt-2 border-t border-[#F2ECE4] dark:border-[#252826]">
-          <span id="pers-goal-label">-</span>
+      <div class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800/90 p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Total Sesi Selesai</span>
+          <i data-lucide="dumbbell" class="w-4 h-4 text-slate-500 dark:text-slate-300"></i>
+        </div>
+        <div class="my-2 flex items-baseline gap-2">
+          <span id="pers-total-sessions" class="text-3xl font-extrabold tracking-tight">0</span>
+          <span class="text-xs font-semibold text-slate-400">sesi</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span id="pers-age-gender">41 thn • Perempuan</span>
+          <button type="button" onclick="switchTab('history')" class="text-slate-700 dark:text-slate-200 hover:underline font-semibold">Lihat Riwayat →</button>
         </div>
       </div>
 
-      <div class="rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-4">
-        <div class="flex items-center justify-between">
-          <span class="text-[10px] font-bold uppercase text-slate-400">BMI</span>
-          <span id="pers-bmi-badge" class="px-2 py-0.5 rounded-full bg-[#3B5945]/15 text-[#3B5945] dark:text-[#7AA387] text-[10px] font-bold">-</span>
+      <div class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800/90 p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Indeks Massa Tubuh (BMI)</span>
+          <i data-lucide="activity" class="w-4 h-4 text-slate-500 dark:text-slate-300"></i>
         </div>
-        <div id="pers-bmi-score" class="text-2xl font-extrabold mt-1">0.0</div>
-        <div class="grid grid-cols-2 gap-1.5 mt-2 pt-2 border-t border-[#F2ECE4] dark:border-[#252826]">
-          <input id="pers-inline-height" type="number" onchange="handlePersonalInlineEdit()" placeholder="cm"
-            class="px-2 py-1 rounded-lg bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-[11px] font-bold" />
-          <input id="pers-inline-age" type="number" onchange="handlePersonalInlineEdit()" placeholder="thn"
-            class="px-2 py-1 rounded-lg bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-[11px] font-bold" />
+        <div class="my-2 flex items-center gap-2.5">
+          <span id="pers-bmi-score" class="text-3xl font-extrabold tracking-tight">22.6</span>
+          <span id="pers-bmi-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200/80 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700">Normal</span>
+        </div>
+        <div class="flex items-center gap-2 text-[11px] text-slate-400">
+          <span>TB:</span>
+          <input id="pers-inline-height" type="number" min="100" max="230" value="162" onchange="handlePersonalInlineEdit()"
+            class="w-14 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-obsidian-900 border border-slate-300 dark:border-slate-700 text-center font-semibold" />
+          <span>cm • Usia:</span>
+          <input id="pers-inline-age" type="number" min="12" max="99" value="41" onchange="handlePersonalInlineEdit()"
+            class="w-12 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-obsidian-900 border border-slate-300 dark:border-slate-700 text-center font-semibold" />
+          <span>thn</span>
         </div>
       </div>
 
-      <div class="rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-4">
-        <div class="text-[10px] font-bold uppercase text-slate-400">Estimasi Kalori &amp; Protein</div>
-        <div id="pers-daily-kcal" class="text-xl font-extrabold text-[#DF6D53] dark:text-[#F28B72] mt-1">0 kkal</div>
-        <div id="pers-daily-protein" class="text-[11px] font-semibold mt-1">Protein: 0g / hari</div>
-        <div id="pers-rep-range" class="text-[10px] text-slate-400 mt-2 pt-2 border-t border-[#F2ECE4] dark:border-[#252826]">-</div>
+      <div class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800/90 p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Target Kalori &amp; Protein</span>
+          <i data-lucide="flame" class="w-4 h-4 text-slate-500 dark:text-slate-300"></i>
+        </div>
+        <div class="my-1.5">
+          <div id="pers-daily-kcal" class="text-2xl font-extrabold tracking-tight">1.882 kkal</div>
+          <div id="pers-daily-protein" class="text-xs font-bold text-slate-700 dark:text-slate-200 mt-0.5">Protein: 107g / hari</div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span id="pers-goal-label" class="truncate">Body Recomposition</span>
+          <span id="pers-rep-range" class="font-semibold text-slate-600 dark:text-slate-300 shrink-0 ml-1">8–12 reps</span>
+        </div>
       </div>
     </section>
 
-    <!-- PERSONAL PRINT BAR -->
-    <div id="personal-print-bar" class="hidden items-center justify-end gap-2">
-      <button type="button" onclick="openCoachSettingsModal('personal')"
-        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold transition">
-        <i data-lucide="sliders" class="w-3.5 h-3.5"></i> Atur Target Pribadi
+    <!-- PERSONAL PRINT BUTTON BAR -->
+    <div id="personal-print-bar" class="hidden justify-end">
+      <button type="button" onclick="printClientReport()"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-obsidian-850 hover:bg-slate-100 dark:hover:bg-obsidian-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs font-semibold shadow-sm transition">
+        <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Laporan Pribadi (PDF)
       </button>
     </div>
 
-    <!-- NAVIGATION TABS -->
-    <nav class="flex flex-wrap gap-2">
+    <!-- =================================================================== -->
+    <!-- MAIN NAVIGATION TABS                                                -->
+    <!-- =================================================================== -->
+    <nav class="flex flex-wrap items-center gap-2">
       <button id="tab-btn-log" type="button" onclick="switchTab('log')"
-        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] border border-[#2E4536] dark:border-[#96B8A0] shadow-md transition">
-        <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border border-slate-800 dark:border-slate-200 shadow-sm transition">
+        <i data-lucide="clipboard-edit" class="w-4 h-4"></i>
         <span id="tab-log-label">Log Sesi Latihan</span>
       </button>
+
       <button id="tab-btn-guides" type="button" onclick="switchTab('guides')"
-        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-[#1C1E1D] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] transition">
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition">
         <i data-lucide="book-open" class="w-4 h-4"></i>
         <span>Panduan Gerakan</span>
       </button>
+
       <button id="tab-btn-gallery" type="button" onclick="switchTab('gallery')"
-        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-[#1C1E1D] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] transition">
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition">
         <i data-lucide="images" class="w-4 h-4"></i>
         <span id="tab-gallery-label">Folder Gallery (Sesi 1–10)</span>
       </button>
+
       <button id="tab-btn-compare" type="button" onclick="switchTab('compare')"
-        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-[#1C1E1D] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] transition">
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition">
         <i data-lucide="columns-2" class="w-4 h-4"></i>
         <span>Before vs After</span>
       </button>
+
       <button id="tab-btn-history" type="button" onclick="switchTab('history')"
-        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-[#1C1E1D] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] transition">
-        <i data-lucide="history" class="w-4 h-4"></i>
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition">
+        <i data-lucide="folder-clock" class="w-4 h-4"></i>
         <span>Riwayat Sesi</span>
       </button>
     </nav>
 
-    <!-- TAB 1: LOG SESI LATIHAN -->
-    <main id="view-log" class="space-y-5">
-      <!-- PT BLUEPRINT GRID -->
-      <section id="pt-blueprint-section" class="rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-4 sm:p-5 space-y-3 shadow-sm">
+    <!-- =================================================================== -->
+    <!-- TAB 1: LOG SESI LATIHAN                                            -->
+    <!-- =================================================================== -->
+    <div id="view-log" class="space-y-6">
+      <section id="pt-blueprint-section" class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800/90 p-4 sm:p-6 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 id="pt-blueprint-title" class="text-sm sm:text-base font-extrabold">Peta Pertemuan Paket PT (10 Sesi)</h2>
+            <h2 id="pt-blueprint-title" class="text-base sm:text-lg font-bold">Peta Pertemuan Paket PT (10 Sesi)</h2>
             <p id="pt-blueprint-subtitle" class="text-xs text-slate-400">Ringkasan kuota pertemuan paket 10x. Klik kartu sesi terisi untuk melihat rincian di folder Riwayat Sesi.</p>
           </div>
-          <span id="pt-blueprint-badge" class="px-3 py-1 rounded-full bg-[#F5B942]/15 text-[#C88312] dark:text-[#F5B942] border border-[#F5B942]/40 text-[11px] font-bold">10-Session Blueprint</span>
+          <span id="pt-blueprint-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700">
+            10-Session Blueprint
+          </span>
         </div>
-        <div id="pt-blueprint-grid" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2"></div>
+        <div id="pt-blueprint-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
       </section>
 
-      <!-- PERSONAL WEIGHT CHART -->
-      <section id="personal-chart-section" class="hidden rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-4 sm:p-5 space-y-3 shadow-sm">
+      <section id="personal-chart-section" class="hidden rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800/90 p-4 sm:p-6 shadow-sm space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm sm:text-base font-extrabold">Grafik Perkembangan Berat Badan</h2>
-          <span class="text-[11px] font-bold text-[#C88312] dark:text-[#F5B942]">12 Sesi Terakhir</span>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">Grafik Pergerakan Berat Badan</h2>
+            <p class="text-xs text-slate-400">Visualisasi tren berat badan (kg) dari sesi latihan pribadi yang tersimpan.</p>
+          </div>
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">12 Sesi Terakhir</span>
         </div>
-        <div id="weight-chart-empty" class="py-8 text-center text-xs text-slate-400">Belum ada data sesi untuk ditampilkan pada grafik.</div>
-        <svg id="weight-svg-chart" class="hidden w-full h-44"></svg>
+        <div class="w-full overflow-x-auto">
+          <svg id="weight-svg-chart" viewBox="0 0 800 180" class="w-full h-44 min-w-[480px]"></svg>
+          <div id="weight-chart-empty" class="hidden py-10 text-center text-xs text-slate-400">
+            Belum ada data sesi latihan pribadi. Simpan sesi pertama Anda di bawah untuk melihat grafik.
+          </div>
+        </div>
       </section>
 
-      <!-- SESSION LOG FORM -->
-      <section class="rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-4 sm:p-6 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+      <section class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800/90 p-4 sm:p-6 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
           <div>
-            <div class="flex items-center gap-2">
-              <h2 id="log-form-heading" class="text-base sm:text-lg font-extrabold">Input Sesi Pertemuan PT</h2>
-              <span id="log-session-badge" class="px-2.5 py-0.5 rounded-full bg-[#DF6D53] dark:bg-[#F28B72] text-white dark:text-[#121413] text-xs font-extrabold">Sesi #1</span>
+            <div class="flex items-center gap-2.5">
+              <h2 id="log-form-heading" class="text-lg sm:text-xl font-extrabold">Input Sesi Pertemuan PT</h2>
+              <span id="log-session-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700">
+                Sesi #1
+              </span>
             </div>
             <p id="log-form-subheading" class="text-xs text-slate-400 mt-0.5">Catat evaluasi pertemuan, beban (kg) &amp; reps per gerakan.</p>
           </div>
-          <span id="log-live-volume" class="px-3.5 py-1.5 rounded-xl bg-[#F5B942]/15 text-[#C88312] dark:text-[#F5B942] border border-[#F5B942]/40 text-xs font-extrabold">Volume: 0 kg</span>
+          <div id="log-live-volume" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">
+            Volume: 0 kg
+          </div>
         </div>
 
-        <form id="session-log-form" onsubmit="event.preventDefault(); saveCurrentSession();" class="space-y-5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div id="editing-session-banner" class="hidden"></div>
+        <div id="gym-plan-planner-panel" class="mb-2"></div>
+
+        <form id="session-log-form" onsubmit="event.preventDefault(); saveCurrentSession();" class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-              <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Tanggal</label>
-              <input id="log-date" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold" />
+              <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Tanggal Sesi</label>
+              <input id="log-date" type="date" required
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold focus:outline-none focus:border-slate-400" />
             </div>
+
             <div>
-              <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Berat Badan (kg)</label>
-              <input id="log-weight" type="number" step="0.1" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold" />
+              <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Berat Badan (kg)</label>
+              <input id="log-weight" type="number" step="0.1" min="20" max="250" required
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold focus:outline-none focus:border-slate-400" />
             </div>
+
             <div>
-              <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Level</label>
-              <select id="log-level" onchange="fillAutomaticGuideTemplate()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold">
+              <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Level Latihan</label>
+              <select id="log-level" onchange="fillAutomaticGuideTemplate()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold focus:outline-none focus:border-slate-400">
                 <option value="Pemula">Pemula</option>
                 <option value="Lanjutan">Lanjutan</option>
               </select>
             </div>
+
             <div>
-              <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Fokus Latihan</label>
-              <select id="log-focus" onchange="fillAutomaticGuideTemplate()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold">
-                <option value="PUSH">PUSH</option>
-                <option value="PULL">PULL</option>
-                <option value="LEG">LEG</option>
-                <option value="UPPER BODY">UPPER BODY</option>
-                <option value="LOWER BODY">LOWER BODY</option>
-                <option value="FULL BODY">FULL BODY</option>
+              <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Fokus Latihan</label>
+              <select id="log-focus" onchange="fillAutomaticGuideTemplate()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold focus:outline-none focus:border-slate-400">
+                <option value="PUSH">PUSH (Dada, Bahu Depan/Samping, Tricep)</option>
+                <option value="PULL">PULL (Punggung, Bahu Belakang, Bicep)</option>
+                <option value="LEG">LEG (Paha Depan/Belakang, Glutes, Betis)</option>
+                <option value="UPPER BODY">UPPER BODY (Dada, Punggung, Bahu, Lengan)</option>
+                <option value="LOWER BODY">LOWER BODY (Quads, Hamstring, Glutes, Betis)</option>
+                <option value="FULL BODY">FULL BODY (Seluruh Tubuh + Core)</option>
+                <option value="DADA">DADA (Chest)</option>
+                <option value="PUNGGUNG">PUNGGUNG (Back)</option>
+                <option value="BAHU">BAHU (Shoulders)</option>
+                <option value="KAKI & GLUTES">KAKI &amp; GLUTES (Legs &amp; Glutes)</option>
+                <option value="LENGAN & CORE">LENGAN &amp; CORE (Arms &amp; Abs)</option>
               </select>
             </div>
           </div>
 
-          <!-- Quick Presets -->
-          <div class="space-y-2.5 rounded-2xl bg-[#F6F2EC] dark:bg-[#161817] border border-[#D5C9BA] dark:border-[#2D3330] p-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Preset Cepat Jadwal Latihan</span>
-              <button type="button" onclick="fillAutomaticGuideTemplate()" class="text-[11px] font-bold text-[#3B5945] dark:text-[#7AA387] hover:underline">
-                Muat Template Otomatis
-              </button>
-            </div>
-            <div class="flex flex-wrap gap-1.5 items-center">
-              <span class="text-[10px] font-bold text-[#C88312] dark:text-[#F5B942] mr-1">PPLUL (2 Set Failure):</span>
-              <button id="pplul-preset-push" type="button" onclick="applyQuickPplulPreset('PUSH')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F4F0EA] dark:bg-[#151716] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] transition">PUSH</button>
-              <button id="pplul-preset-pull" type="button" onclick="applyQuickPplulPreset('PULL')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F4F0EA] dark:bg-[#151716] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] transition">PULL</button>
-              <button id="pplul-preset-leg" type="button" onclick="applyQuickPplulPreset('LEG')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F4F0EA] dark:bg-[#151716] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] transition">LEG</button>
-              <button id="pplul-preset-upper" type="button" onclick="applyQuickPplulPreset('UPPER BODY')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F4F0EA] dark:bg-[#151716] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] transition">UPPER</button>
-              <button id="pplul-preset-lower" type="button" onclick="applyQuickPplulPreset('LOWER BODY')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F4F0EA] dark:bg-[#151716] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] transition">LOWER</button>
-            </div>
-            <div class="flex flex-wrap gap-1.5 items-center">
-              <span class="text-[10px] font-bold text-[#3B5945] dark:text-[#7AA387] mr-1">PPL:</span>
-              <button id="ppl-preset-push" type="button" onclick="applyQuickPplPreset('PUSH')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F4F0EA] dark:bg-[#151716] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] transition">PUSH</button>
-              <button id="ppl-preset-pull" type="button" onclick="applyQuickPplPreset('PULL')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F4F0EA] dark:bg-[#151716] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] transition">PULL</button>
-              <button id="ppl-preset-leg" type="button" onclick="applyQuickPplPreset('LEG')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F4F0EA] dark:bg-[#151716] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] transition">LEG</button>
-              <span class="text-[10px] font-bold text-[#DF6D53] dark:text-[#F28B72] ml-2 mr-1">ULF:</span>
-              <button id="ulf-preset-upper" type="button" onclick="applyQuickUlfPreset('UPPER BODY')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F4F0EA] dark:bg-[#151716] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] transition">UPPER</button>
-              <button id="ulf-preset-lower" type="button" onclick="applyQuickUlfPreset('LOWER BODY')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F4F0EA] dark:bg-[#151716] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] transition">LOWER</button>
-              <button id="ulf-preset-full" type="button" onclick="applyQuickUlfPreset('FULL BODY')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F4F0EA] dark:bg-[#151716] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] transition">FULL</button>
-            </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">PRESET PPL:</span>
+            <button id="ppl-preset-push" type="button" onclick="applyQuickPplPreset('PUSH')"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition">
+              PUSH
+            </button>
+            <button id="ppl-preset-pull" type="button" onclick="applyQuickPplPreset('PULL')"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition">
+              PULL
+            </button>
+            <button id="ppl-preset-leg" type="button" onclick="applyQuickPplPreset('LEG')"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition">
+              LEG
+            </button>
+
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 ml-2 mr-1">PRESET ULF:</span>
+            <button id="ulf-preset-upper" type="button" onclick="applyQuickUlfPreset('UPPER BODY')"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition">
+              UPPER BODY
+            </button>
+            <button id="ulf-preset-lower" type="button" onclick="applyQuickUlfPreset('LOWER BODY')"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition">
+              LOWER BODY
+            </button>
+            <button id="ulf-preset-full" type="button" onclick="applyQuickUlfPreset('FULL BODY')"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition">
+              FULL BODY
+            </button>
           </div>
-
-          <datalist id="exercise-guide-datalist"></datalist>
-          <div id="log-exercises-container" class="space-y-4"></div>
-
-          <button type="button" onclick="addNewExerciseCard()"
-            class="w-full py-3 rounded-2xl border-2 border-dashed border-[#D5C9BA] dark:border-[#2D3330] hover:border-[#3B5945] text-xs font-bold text-slate-500 dark:text-slate-300 hover:text-[#3B5945] dark:hover:text-[#7AA387] transition">
-            + Tambah Gerakan Latihan Baru
-          </button>
 
           <div>
-            <label id="log-notes-label" class="block text-[11px] font-bold text-slate-400 uppercase mb-1.5">Evaluasi Postur &amp; Catatan Coach</label>
-            <textarea id="log-notes" rows="3" placeholder="Tulis catatan teknik, postur, atau progres hari ini..."
-              class="w-full px-4 py-3 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-semibold focus:outline-none focus:border-[#3B5945]"></textarea>
+            <label id="log-notes-label" class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Evaluasi Postur &amp; Catatan Coach</label>
+            <textarea id="log-notes" rows="2" placeholder="Tulis catatan teknik, evaluasi postur, atau progres beban..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:border-slate-400"></textarea>
           </div>
 
-          <button type="submit"
-            class="w-full py-3.5 rounded-2xl bg-[#3B5945] hover:bg-[#2E4536] dark:bg-[#7AA387] dark:hover:bg-[#8DB59A] text-white dark:text-[#121413] text-sm font-extrabold shadow-md inline-flex items-center justify-center gap-2 transition">
-            <i data-lucide="save" class="w-4 h-4"></i>
-            <span id="log-save-btn-text">Simpan Sesi Pertemuan PT</span>
-          </button>
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm sm:text-base font-bold">Daftar Gerakan, Set, Beban &amp; Repetisi</h3>
+              <button type="button" onclick="fillAutomaticGuideTemplate()"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs font-bold transition">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Isi Otomatis dari Panduan
+              </button>
+            </div>
+
+            <div id="log-exercises-container" class="space-y-4"></div>
+            <datalist id="exercise-guide-datalist"></datalist>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800">
+            <button type="button" onclick="addNewExerciseCard()"
+              class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-bold transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> + Tambah Gerakan
+            </button>
+
+            <button type="submit"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-950 text-sm font-extrabold border border-slate-800 dark:border-slate-200 transition">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span id="log-save-btn-text">Simpan Sesi Pertemuan PT</span>
+            </button>
+          </div>
         </form>
       </section>
-    </main>
+    </div>
 
-    <!-- TAB 2: PANDUAN GERAKAN -->
-    <section id="view-guides" class="hidden rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-4 sm:p-6 space-y-5 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base sm:text-lg font-extrabold">Panduan Gerakan &amp; Teknik</h2>
-          <p class="text-xs text-slate-400">Filter berdasarkan level atau otot target, lalu tandai gerakan yang sudah dipahami.</p>
+    <!-- =================================================================== -->
+    <!-- TAB 2: PANDUAN GERAKAN                                              -->
+    <!-- =================================================================== -->
+    <div id="view-guides" class="hidden space-y-5">
+      <section class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800/90 p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold">Panduan Gerakan &amp; Teknik Gym</h2>
+            <p class="text-xs text-slate-400 mt-0.5">88 gerakan terkurasi dengan rekomendasi set/reps, langkah eksekusi, kesalahan umum, dan referensi video.</p>
+          </div>
+          <span id="guide-mastered-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700">
+            0/88 Dipahami
+          </span>
         </div>
-        <span id="guide-mastered-badge" class="px-3 py-1 rounded-full bg-[#3B5945]/15 text-[#3B5945] dark:text-[#7AA387] border border-[#3B5945]/30 text-xs font-bold">0/0 Dipahami</span>
-      </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex p-1 rounded-xl bg-[#F4F0EA] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs">
-          <button id="guide-lvl-ALL" type="button" onclick="setGuideLevelFilter('ALL')" class="px-3 py-1.5 rounded-lg bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] shadow-sm font-bold transition">Semua</button>
-          <button id="guide-lvl-Pemula" type="button" onclick="setGuideLevelFilter('Pemula')" class="px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 transition">Pemula</button>
-          <button id="guide-lvl-Lanjutan" type="button" onclick="setGuideLevelFilter('Lanjutan')" class="px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 transition">Lanjutan</button>
-        </div>
-        <input id="guide-search-input" type="text" oninput="renderExerciseGuides()" placeholder="Cari nama gerakan atau otot..."
-          class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-semibold focus:outline-none focus:border-[#3B5945]" />
-      </div>
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+            <input id="guide-search-input" type="text" oninput="renderExerciseGuides()"
+              placeholder="Cari nama gerakan atau otot (contoh: Squat, Row, Glutes, Chest)..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:border-slate-400" />
+          </div>
 
-      <div id="guide-focus-pills" class="flex flex-wrap gap-2"></div>
-      <div id="exercise-guides-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-obsidian-900 p-1 border border-slate-200 dark:border-slate-800 text-xs font-bold shrink-0">
+            <button id="guide-lvl-ALL" type="button" onclick="setGuideLevelFilter('ALL')"
+              class="px-3 py-1.5 rounded-lg bg-obsidian-800 text-white shadow-sm transition">Semua Level</button>
+            <button id="guide-lvl-Pemula" type="button" onclick="setGuideLevelFilter('Pemula')"
+              class="px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Pemula</button>
+            <button id="guide-lvl-Lanjutan" type="button" onclick="setGuideLevelFilter('Lanjutan')"
+              class="px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Lanjutan</button>
+          </div>
+        </div>
 
-    <!-- TAB 3: FOLDER GALLERY -->
-    <section id="view-gallery" class="hidden rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-4 sm:p-6 space-y-5 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 id="gallery-heading" class="text-base sm:text-lg font-extrabold">Folder Gallery Progress Klien (3 Sisi Potret)</h2>
-          <p class="text-xs text-slate-400">Simpan foto Front, Side, dan Back tiap evaluasi. Foto dikompres otomatis di perangkat.</p>
-        </div>
-        <button type="button" onclick="createNewPhotoFolder()"
-          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] text-xs font-bold transition">
-          <i data-lucide="folder-plus" class="w-4 h-4"></i> Folder Sesi Baru
-        </button>
-      </div>
-      <div id="gallery-folders-container" class="space-y-4"></div>
-    </section>
+        <div id="guide-focus-pills" class="flex flex-wrap items-center gap-2 pt-1"></div>
+        <div id="exercise-guides-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 pt-2"></div>
+      </section>
+    </div>
 
-    <!-- TAB 4: BEFORE VS AFTER -->
-    <section id="view-compare" class="hidden rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-4 sm:p-6 space-y-5 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 id="compare-heading" class="text-base sm:text-lg font-extrabold">Evaluasi Transformasi: Before vs After</h2>
-          <p id="compare-badge-label" class="text-xs font-bold text-[#C88312] dark:text-[#F5B942] mt-0.5">Baseline Awal vs Sesi #1</p>
+    <!-- =================================================================== -->
+    <!-- TAB 3: FOLDER GALLERY                                               -->
+    <!-- =================================================================== -->
+    <div id="view-gallery" class="hidden space-y-5">
+      <section class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800/90 p-4 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="gallery-heading" class="text-lg sm:text-xl font-extrabold">Folder Gallery Progress Klien (3 Sisi Potret)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Kelola foto evaluasi 3 sisi (Depan, Samping, Belakang) per sesi. Foto otomatis dikompresi agar hemat penyimpanan.</p>
+          </div>
+          <button type="button" onclick="createNewPhotoFolder()"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-bold border border-slate-800 dark:border-slate-200 transition">
+            <i data-lucide="folder-plus" class="w-4 h-4"></i> + Folder Sesi Baru
+          </button>
         </div>
-        <div class="inline-flex p-1 rounded-xl bg-[#F4F0EA] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs">
-          <button id="cmp-angle-front" type="button" onclick="setCompareAngle('front')" class="px-3 py-1.5 rounded-lg bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] shadow-sm font-bold transition">Front</button>
-          <button id="cmp-angle-side" type="button" onclick="setCompareAngle('side')" class="px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 transition">Side</button>
-          <button id="cmp-angle-back" type="button" onclick="setCompareAngle('back')" class="px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 transition">Back</button>
-        </div>
-      </div>
 
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-        <div class="rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] p-3">
-          <div class="text-[10px] text-slate-400 uppercase font-bold">Berat Awal</div>
-          <div id="cmp-start-weight" class="text-base font-extrabold mt-0.5">-</div>
-        </div>
-        <div class="rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] p-3">
-          <div class="text-[10px] text-slate-400 uppercase font-bold">Berat Terkini</div>
-          <div id="cmp-current-weight" class="text-base font-extrabold text-[#C88312] dark:text-[#F5B942] mt-0.5">-</div>
-          <div id="cmp-current-sub" class="text-[10px] text-slate-400">-</div>
-        </div>
-        <div class="rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] p-3">
-          <div class="text-[10px] text-slate-400 uppercase font-bold">Perubahan BB</div>
-          <div id="cmp-weight-diff" class="text-base font-extrabold text-[#3B5945] dark:text-[#7AA387] mt-0.5">-</div>
-        </div>
-        <div class="rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] p-3">
-          <div class="text-[10px] text-slate-400 uppercase font-bold">BMI &amp; Progres</div>
-          <div id="cmp-bmi-progress" class="text-base font-extrabold mt-0.5">-</div>
-          <div id="cmp-session-progress" class="text-[10px] text-slate-400">-</div>
-        </div>
-      </div>
+        <div id="gallery-folders-container" class="space-y-6"></div>
+      </section>
+    </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <select id="compare-left-select" onchange="renderBeforeAfterView()" class="px-3.5 py-2.5 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold"></select>
-        <select id="compare-right-select" onchange="renderBeforeAfterView()" class="px-3.5 py-2.5 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold"></select>
-      </div>
-
-      <div id="compare-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </section>
-
-    <!-- TAB 5: RIWAYAT SESI -->
-    <section id="view-history" class="hidden rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-4 sm:p-6 space-y-4 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <h2 id="history-heading" class="text-base sm:text-lg font-extrabold">Folder Riwayat Sesi Pertemuan PT</h2>
-          <span id="history-folder-count" class="px-2.5 py-0.5 rounded-full bg-[#F5B942]/15 text-[#C88312] dark:text-[#F5B942] border border-[#F5B942]/40 text-xs font-bold">0 Folder</span>
+    <!-- =================================================================== -->
+    <!-- TAB 4: BEFORE VS AFTER                                              -->
+    <!-- =================================================================== -->
+    <div id="view-compare" class="hidden space-y-5">
+      <section class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800/90 p-4 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="compare-heading" class="text-lg sm:text-xl font-extrabold">Evaluasi Transformasi: Before vs After (10 Sesi)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Bandingkan perubahan berat badan, BMI, dan potret postur antara sesi awal dan sesi lanjutan.</p>
+          </div>
+          <span id="compare-badge-label" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700">
+            Baseline Awal vs Sesi #1
+          </span>
         </div>
-        <div class="flex items-center gap-2 text-xs">
-          <button type="button" onclick="toggleAllHistoryFolders(true)" class="px-3 py-1.5 rounded-xl bg-[#F4F0EA] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold">Buka Semua</button>
-          <button type="button" onclick="toggleAllHistoryFolders(false)" class="px-3 py-1.5 rounded-xl bg-[#F4F0EA] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold">Tutup Semua</button>
-        </div>
-      </div>
-      <div id="history-folders-container" class="space-y-3"></div>
-    </section>
 
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-4">
+            <div class="text-[11px] text-slate-400">Berat Badan Awal</div>
+            <div id="cmp-start-weight" class="text-xl font-extrabold mt-1">48.0 kg</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Baseline Sesi #1</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-4">
+            <div class="text-[11px] text-slate-400">Berat Badan Terkini</div>
+            <div id="cmp-current-weight" class="text-xl font-extrabold mt-1">48.0 kg</div>
+            <div id="cmp-current-sub" class="text-[11px] text-slate-400 mt-0.5">Belum ada sesi</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-4">
+            <div class="text-[11px] text-slate-400">Perubahan Berat Badan</div>
+            <div id="cmp-weight-diff" class="text-xl font-extrabold text-slate-800 dark:text-slate-100 mt-1">0.0 kg</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Akumulasi perubahan</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-4">
+            <div class="text-[11px] text-slate-400">BMI &amp; Progres Sesi</div>
+            <div id="cmp-bmi-progress" class="text-xl font-extrabold text-slate-800 dark:text-slate-100 mt-1">20.0 → 20.0</div>
+            <div id="cmp-session-progress" class="text-[11px] text-slate-400 mt-0.5">0 / 10 Sesi Selesai</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-semibold text-slate-400">Bandingkan:</span>
+            <select id="compare-left-select" onchange="renderBeforeAfterView()"
+              class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 font-semibold"></select>
+            <span class="text-slate-400">vs</span>
+            <select id="compare-right-select" onchange="renderBeforeAfterView()"
+              class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 font-semibold"></select>
+          </div>
+
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-obsidian-900 p-1 border border-slate-200 dark:border-slate-800 text-xs font-bold">
+            <button id="cmp-angle-front" type="button" onclick="setCompareAngle('front')"
+              class="px-3 py-1.5 rounded-lg bg-obsidian-800 text-white shadow-sm transition">Front</button>
+            <button id="cmp-angle-side" type="button" onclick="setCompareAngle('side')"
+              class="px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Side</button>
+            <button id="cmp-angle-back" type="button" onclick="setCompareAngle('back')"
+              class="px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Back</button>
+          </div>
+        </div>
+
+        <div id="compare-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: RIWAYAT SESI                                                 -->
+    <!-- =================================================================== -->
+    <div id="view-history" class="hidden space-y-5">
+      <section class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800/90 p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <h2 id="history-heading" class="text-lg sm:text-xl font-extrabold">Folder Riwayat Sesi Pertemuan PT</h2>
+            <span id="history-folder-count" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+              0 Folder
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="toggleAllHistoryFolders(true)"
+              class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition">
+              Buka Semua
+            </button>
+            <button type="button" onclick="toggleAllHistoryFolders(false)"
+              class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition">
+              Tutup Semua
+            </button>
+            <button type="button" onclick="exportActiveSessionsCSV()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs font-bold transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div id="history-folders-container" class="space-y-3"></div>
+      </section>
+    </div>
+
+    <footer class="pt-2 pb-6 text-center text-[11px] text-slate-400">
+      TJEN — Coaching &amp; Gym Journal • Seluruh data tersimpan otomatis di perangkat Anda &amp; mendukung Backup JSON / Export CSV.
+    </footer>
   </div>
 
-  <!-- MODAL: QUOTA MANAGEMENT -->
-  <div id="quota-modal" class="fixed inset-0 z-[70] hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: MANAJEMEN KUOTA SESI PT                                      -->
+  <!-- ===================================================================== -->
+  <div id="quota-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-3">
         <div>
-          <h3 class="font-extrabold text-base">Kelola Kuota Paket PT</h3>
-          <p id="quota-modal-client-name" class="text-xs text-slate-400">Klien:</p>
+          <h3 class="text-lg font-extrabold">Kelola Kuota Paket Sesi PT</h3>
+          <p id="quota-modal-client-name" class="text-xs text-slate-400 mt-0.5">Klien: -</p>
         </div>
-        <button type="button" onclick="closeQuotaModal()" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-[#252826]"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="button" onclick="closeQuotaModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
-      <div class="grid grid-cols-3 gap-2 text-center text-xs">
-        <div class="rounded-xl bg-[#F6F2EC] dark:bg-[#151716] p-2.5"><div class="text-slate-400 text-[10px]">Total</div><div id="qm-total-quota" class="font-extrabold mt-0.5">-</div></div>
-        <div class="rounded-xl bg-[#F6F2EC] dark:bg-[#151716] p-2.5"><div class="text-slate-400 text-[10px]">Terpakai</div><div id="qm-used-quota" class="font-extrabold mt-0.5">-</div></div>
-        <div class="rounded-xl bg-[#F6F2EC] dark:bg-[#151716] p-2.5"><div class="text-slate-400 text-[10px]">Sisa</div><div id="qm-remaining-quota" class="font-extrabold text-[#DF6D53] mt-0.5">-</div></div>
+
+      <div class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-3">
+          <div class="text-[11px] text-slate-400">Total Kuota</div>
+          <div id="qm-total-quota" class="text-base font-extrabold mt-0.5">10 Sesi</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-3">
+          <div class="text-[11px] text-slate-400">Terpakai</div>
+          <div id="qm-used-quota" class="text-base font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">0 Sesi</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-3">
+          <div class="text-[11px] text-slate-400">Sisa Kuota</div>
+          <div id="qm-remaining-quota" class="text-base font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">10 Sesi</div>
+        </div>
       </div>
+
       <div class="space-y-2">
-        <label class="text-xs font-bold">Tambah Sesi Manual</label>
-        <div class="flex gap-2">
-          <input id="qm-add-input" type="number" min="1" value="1" class="flex-1 px-3 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold" />
-          <button type="button" onclick="addClientQuotaManual()" class="px-4 py-2 rounded-xl bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] text-xs font-bold">+ Tambah</button>
-        </div>
-        <div class="flex gap-2 pt-1">
-          <button type="button" onclick="quickAddClientQuota(5)" class="flex-1 py-1.5 rounded-lg bg-[#F5B942]/15 text-[#C88312] dark:text-[#F5B942] border border-[#F5B942]/40 text-xs font-bold">+5 Sesi</button>
-          <button type="button" onclick="quickAddClientQuota(10)" class="flex-1 py-1.5 rounded-lg bg-[#F5B942]/15 text-[#C88312] dark:text-[#F5B942] border border-[#F5B942]/40 text-xs font-bold">+10 Sesi</button>
-        </div>
-      </div>
-      <div class="space-y-2 pt-2 border-t border-[#D5C9BA] dark:border-[#2D3330]">
-        <label class="text-xs font-bold">Ubah Total Kuota Langsung</label>
-        <div class="flex gap-2">
-          <input id="qm-set-total-input" type="number" min="1" class="flex-1 px-3 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold" />
-          <button type="button" onclick="overrideClientTotalQuota()" class="px-4 py-2 rounded-xl bg-[#F4F0EA] dark:bg-[#252826] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold">Set Total</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: CLIENT CREATE / EDIT -->
-  <div id="client-form-modal" class="fixed inset-0 z-[70] hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <form onsubmit="saveClientFormSubmit(event)" class="w-full max-w-md rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-5 space-y-3 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 id="client-modal-title" class="font-extrabold text-base">Tambah Klien PT Baru</h3>
-        <button type="button" onclick="closeClientFormModal()" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-[#252826]"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <input id="cf-name" type="text" required placeholder="Nama Lengkap Klien" class="w-full px-3.5 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold" />
-      <div class="grid grid-cols-3 gap-2">
-        <select id="cf-gender" class="px-2.5 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold">
-          <option value="female">Wanita</option>
-          <option value="male">Pria</option>
-        </select>
-        <input id="cf-age" type="number" placeholder="Usia" class="px-3 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold" />
-        <input id="cf-height" type="number" placeholder="Tinggi (cm)" class="px-3 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold" />
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <input id="cf-weight" type="number" step="0.1" placeholder="Berat Awal (kg)" class="px-3 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold" />
-        <input id="cf-quota" type="number" min="1" placeholder="Kuota Sesi" class="px-3 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold" />
-      </div>
-      <input id="cf-goal" type="text" placeholder="Target Utama" class="w-full px-3.5 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold" />
-      <input id="cf-email" type="email" placeholder="Email Klien" class="w-full px-3.5 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold" />
-      <div class="flex items-center justify-between pt-2">
-        <button id="cf-delete-btn" type="button" onclick="deleteActivePTClient()" class="hidden px-3 py-2 rounded-xl bg-[#DF6D53]/15 text-[#C85339] dark:text-[#F28B72] text-xs font-bold">Hapus Klien</button>
-        <button type="submit" class="ml-auto px-5 py-2.5 rounded-xl bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] text-xs font-bold">Simpan Klien</button>
-      </div>
-    </form>
-  </div>
-
-  <!-- MODAL: CLIENT SHARE CARD -->
-  <div id="client-share-modal" class="fixed inset-0 z-[70] hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-5 space-y-3 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-base">Kartu Akses Klien</h3>
-        <button type="button" onclick="closeClientShareModal()" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-[#252826]"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <pre id="client-share-text-box" class="p-3.5 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-[11px] font-mono overflow-x-auto whitespace-pre-wrap"></pre>
-    </div>
-  </div>
-
-  <!-- MODAL: EXERCISE TUTORIAL -->
-  <div id="guide-tutorial-modal" class="fixed inset-0 z-[70] hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-5 space-y-4 shadow-2xl">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <div id="modal-guide-badges" class="flex gap-1.5 mb-2"></div>
-          <h3 id="modal-guide-title" class="font-extrabold text-lg">-</h3>
-          <p id="modal-guide-prescription" class="text-xs font-mono font-bold text-[#C88312] dark:text-[#F5B942] mt-0.5">-</p>
-        </div>
-        <button type="button" onclick="closeGuideModal()" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-[#252826]"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div class="space-y-2.5 text-xs">
-        <div class="rounded-xl bg-[#F6F2EC] dark:bg-[#151716] p-3"><strong>Otot Target:</strong> <span id="modal-guide-muscles">-</span></div>
-        <div class="rounded-xl bg-[#F6F2EC] dark:bg-[#151716] p-3"><strong>Langkah Eksekusi:</strong> <span id="modal-guide-steps">-</span></div>
-        <div class="rounded-xl bg-[#DF6D53]/10 border border-[#DF6D53]/30 p-3 text-[#C85339] dark:text-[#F28B72]"><strong>Kesalahan Umum:</strong> <span id="modal-guide-mistakes">-</span></div>
-      </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#D5C9BA] dark:border-[#2D3330]">
-        <a id="modal-guide-video-url" href="#" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] text-xs font-bold">
-          <i data-lucide="play" class="w-3.5 h-3.5"></i> Cari Video di YouTube
-        </a>
-        <div class="flex gap-2">
-          <button id="modal-guide-mastered-btn" type="button" onclick="toggleMasteredFromModal()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#F4F0EA] dark:bg-[#252826] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold">Tandai Paham</button>
-          <button type="button" onclick="addModalExerciseToForm()" class="px-3 py-2 rounded-xl bg-[#F5B942]/20 text-[#C88312] dark:text-[#F5B942] border border-[#F5B942]/40 text-xs font-bold">+ Form</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: PHOTO PREVIEW -->
-  <div id="photo-preview-modal" onclick="closePhotoPreviewModal()" class="fixed inset-0 z-[80] hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="max-w-lg w-full rounded-2xl bg-[#1C1E1D] border border-[#2D3330] overflow-hidden shadow-2xl">
-      <img id="photo-preview-img" src="" alt="Preview" class="w-full max-h-[75vh] object-contain bg-black" />
-      <div class="px-4 py-3 flex items-center justify-between text-xs text-slate-200">
-        <span id="photo-preview-caption">-</span>
-        <button type="button" onclick="closePhotoPreviewModal()" class="px-3 py-1 rounded-lg bg-[#3B5945] font-bold">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: COACH SETTINGS & BACKUP -->
-  <div id="coach-settings-modal" class="fixed inset-0 z-[70] hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] overflow-hidden shadow-2xl">
-      <div class="px-5 py-4 flex items-center justify-between border-b border-[#D5C9BA] dark:border-[#2D3330]">
-        <h3 class="font-extrabold text-base">Pengaturan Coach &amp; Backup</h3>
-        <button type="button" onclick="closeCoachSettingsModal()" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-[#252826]"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div class="grid grid-cols-3 text-xs font-bold border-b border-[#D5C9BA] dark:border-[#2D3330]">
-        <button id="cs-tab-account" type="button" onclick="switchCoachSettingsTab('account')" class="py-3">Akun &amp; PIN</button>
-        <button id="cs-tab-personal" type="button" onclick="switchCoachSettingsTab('personal')" class="py-3">Mode Pribadi</button>
-        <button id="cs-tab-backup" type="button" onclick="switchCoachSettingsTab('backup')" class="py-3">Backup Data</button>
-      </div>
-
-      <!-- Account Tab -->
-      <form id="cs-sec-account" onsubmit="saveCoachAccountSettings(event)" class="p-5 space-y-3 text-xs">
-        <label class="flex items-center gap-2 font-semibold">
-          <input id="cs-lock-startup" type="checkbox" class="rounded" />
-          Kunci aplikasi otomatis saat dibuka
-        </label>
-        <input id="cs-coach-name" type="text" placeholder="Nama Coach" class="w-full px-3.5 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold" />
-        <input id="cs-recovery-email" type="email" placeholder="Email Pemulihan" class="w-full px-3.5 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold" />
-        <div class="grid grid-cols-2 gap-2">
-          <input id="cs-new-password" type="password" placeholder="Password Baru (opsional)" class="px-3.5 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold" />
-          <input id="cs-new-pin" type="text" placeholder="PIN" class="px-3.5 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold" />
-        </div>
-        <input id="cs-sec-question" type="text" placeholder="Pertanyaan Keamanan" class="w-full px-3.5 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold" />
-        <input id="cs-sec-answer" type="text" placeholder="Jawaban Keamanan" class="w-full px-3.5 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold" />
-        <div class="rounded-xl bg-[#F5B942]/15 p-3 text-[#C88312] dark:text-[#F5B942]">
-          Kode Darurat Pemulihan: <strong id="cs-recovery-code" class="font-mono">-</strong>
-        </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] font-bold">Simpan Pengaturan Akun</button>
-      </form>
-
-      <!-- Personal Tab -->
-      <form id="cs-sec-personal" onsubmit="savePersonalProfileSettings(event)" class="hidden p-5 space-y-3 text-xs">
-        <div class="grid grid-cols-3 gap-2">
-          <select id="ps-gender" class="px-2.5 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold">
-            <option value="female">Wanita</option>
-            <option value="male">Pria</option>
-          </select>
-          <input id="ps-age" type="number" placeholder="Usia" class="px-3 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold" />
-          <input id="ps-height" type="number" placeholder="Tinggi (cm)" class="px-3 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold" />
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <input id="ps-start-weight" type="number" step="0.1" placeholder="BB Awal" class="px-3 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold" />
-          <input id="ps-current-weight" type="number" step="0.1" placeholder="BB Saat Ini" class="px-3 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold" />
-          <input id="ps-target-weight" type="number" step="0.1" placeholder="BB Target" class="px-3 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold" />
-        </div>
-        <select id="ps-goal" class="w-full px-3.5 py-2 rounded-xl bg-[#F6F2EC] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold"></select>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] font-bold">Simpan Target Pribadi</button>
-      </form>
-
-      <!-- Backup Tab -->
-      <div id="cs-sec-backup" class="hidden p-5 space-y-3 text-xs">
-        <p class="text-slate-400">Simpan cadangan seluruh data klien, riwayat sesi, dan foto postur ke file JSON.</p>
-        <button type="button" onclick="exportFullBackupJSON()" class="w-full py-2.5 rounded-xl bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] font-bold inline-flex items-center justify-center gap-2">
-          <i data-lucide="download" class="w-4 h-4"></i> Unduh Backup JSON
-        </button>
-        <label class="w-full py-2.5 rounded-xl bg-[#F4F0EA] dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold inline-flex items-center justify-center gap-2 cursor-pointer">
-          <i data-lucide="upload" class="w-4 h-4"></i> Pulihkan dari File JSON
-          <input type="file" accept="application/json" onchange="importFullBackupJSON(event)" class="hidden" />
-        </label>
-      </div>
-    </div>
-  </div>
-
-  <!-- PRINT REPORT ROOT -->
-  <div id="print-report-root"></div>
-
-  <!-- APPLICATION SCRIPTS -->
-  <script src="./js/exercises.js"></script>
-<script src="./js/storage.js"></script>
-<script src="./js/app.js"></script>
-  <!-- Modal Sejajarkan Foto (Garis Kepala & Kaki + Zoom/Geser) -->
-<div id="photo-align-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-  <div class="w-full max-w-2xl rounded-2xl bg-slate-900 border border-slate-700 text-slate-100 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-    <!-- Header Modal -->
-    <div class="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <h3 id="align-modal-title" class="text-sm sm:text-base font-bold">Sejajarkan Foto Postur</h3>
-        <p id="align-modal-subtitle" class="text-xs text-slate-400">Sesuaikan zoom &amp; geser foto agar sejajar garis kepala dan kaki</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <button type="button" id="align-guide-toggle-btn" onclick="toggleAlignGuides()"
-          class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold transition">
-          Garis Pandu: ON
-        </button>
-        <button type="button" onclick="closePhotoAlignModal()"
-          class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Tutup">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- Area Kanvas Preview + Garis Pandu -->
-    <div class="p-4 overflow-y-auto flex flex-col items-center gap-4">
-      <div id="align-canvas-frame"
-        onpointerdown="startAlignDrag(event)"
-        onpointermove="moveAlignDrag(event)"
-        onpointerup="endAlignDrag()"
-        onpointercancel="endAlignDrag()"
-        class="relative w-full max-w-[340px] aspect-[3/4] rounded-2xl overflow-hidden bg-slate-950 border border-slate-700 select-none touch-none cursor-grab active:cursor-grabbing">
-
-        <!-- Foto yang bisa di-zoom & digeser -->
-        <img id="align-target-img" src="" alt="Preview Sejajar" draggable="false"
-          class="w-full h-full object-contain origin-center pointer-events-none" />
-
-        <!-- Overlay Garis Pandu Atas Kepala & Bawah Kaki -->
-        <div id="align-guides-layer" class="absolute inset-0 pointer-events-none z-10">
-          <!-- Garis Atas Kepala -->
-          <div class="absolute inset-x-0 top-[14%] border-t-2 border-dashed border-amber-400/90 flex justify-between px-2">
-            <span class="mt-0.5 px-1.5 py-0.5 rounded bg-amber-500/90 text-slate-950 text-[10px] font-extrabold tracking-wide">
-              ATAS KEPALA
-            </span>
-          </div>
-
-          <!-- Garis Tengah Vertikal Bantu -->
-          <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 border-l border-dashed border-white/25"></div>
-
-          <!-- Garis Bawah Kaki -->
-          <div class="absolute inset-x-0 bottom-[10%] border-b-2 border-dashed border-emerald-400/90 flex justify-end px-2">
-            <span class="mb-0.5 px-1.5 py-0.5 rounded bg-emerald-500/90 text-slate-950 text-[10px] font-extrabold tracking-wide">
-              BAWAH KAKI
-            </span>
-          </div>
+        <label class="block text-xs font-bold text-slate-400">Tambah Sesi Cepat (Perpanjangan Paket)</label>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="quickAddClientQuota(1)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs font-bold transition">+1 Sesi</button>
+          <button type="button" onclick="quickAddClientQuota(4)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs font-bold transition">+4 Sesi</button>
+          <button type="button" onclick="quickAddClientQuota(8)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs font-bold transition">+8 Sesi</button>
+          <button type="button" onclick="quickAddClientQuota(10)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs font-bold transition">+10 Sesi</button>
         </div>
       </div>
 
-      <!-- Kontrol Zoom & Geser -->
-      <div class="w-full max-w-md space-y-3 bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5">
-        <div class="flex items-center justify-between text-xs">
-          <span class="font-semibold text-slate-300">Zoom In / Zoom Out</span>
-          <span id="align-zoom-label" class="font-mono font-bold text-rose-400">1.00x</span>
-        </div>
-
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-slate-400">Tambah Jumlah Sesi Kustom</label>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="stepAlignZoom(-0.1)"
-            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold" title="Zoom Out">-</button>
-          <input id="align-zoom-slider" type="range" min="0.5" max="3" step="0.02" value="1"
-            oninput="setAlignZoom(this.value)"
-            class="flex-1 accent-rose-500 cursor-pointer" />
-          <button type="button" onclick="stepAlignZoom(0.1)"
-            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold" title="Zoom In">+</button>
+          <input id="qm-add-input" type="number" min="1" max="200" value="1"
+            class="w-28 px-3 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+          <button type="button" onclick="addClientQuotaManual()"
+            class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-bold border border-slate-800 dark:border-slate-200 transition">
+            Tambahkan Sesi
+          </button>
         </div>
+      </div>
 
-        <!-- Tombol Geser Halus (Opsional selain drag langsung) -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div class="flex items-center gap-1">
-            <button type="button" onclick="nudgeAlignPos(0, -8)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold" title="Geser Atas">↑</button>
-            <button type="button" onclick="nudgeAlignPos(0, 8)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold" title="Geser Bawah">↓</button>
-            <button type="button" onclick="nudgeAlignPos(-8, 0)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold" title="Geser Kiri">←</button>
-            <button type="button" onclick="nudgeAlignPos(8, 0)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold" title="Geser Kanan">→</button>
-          </div>
-          <button type="button" onclick="resetAlignTransform()"
-            class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">
-            Reset Posisi
+      <div class="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <label class="block text-xs font-bold text-slate-400">Atau Tetapkan Total Kuota Paket Baru</label>
+        <div class="flex items-center gap-2">
+          <input id="qm-set-total-input" type="number" min="1" max="300" value="10"
+            class="w-28 px-3 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+          <button type="button" onclick="overrideClientTotalQuota()"
+            class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-obsidian-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold transition">
+            Simpan Total Kuota
           </button>
         </div>
       </div>
     </div>
+  </div>
 
-    <!-- Footer Aksi -->
-    <div class="px-4 py-3 border-t border-slate-800 flex items-center justify-end gap-2">
-      <button type="button" onclick="closePhotoAlignModal()"
-        class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">
-        Batal
-      </button>
-      <button type="button" onclick="savePhotoAlignment()"
-        class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold">
-        Simpan Penyejajaran
-      </button>
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: TAMBAH / EDIT PROFIL KLIEN PT                                -->
+  <!-- ===================================================================== -->
+  <div id="client-form-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="client-modal-title" class="text-lg font-extrabold">Tambah Klien PT Baru</h3>
+        <button type="button" onclick="closeClientFormModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="client-profile-form" onsubmit="saveClientFormSubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">Nama Lengkap Klien</label>
+          <input id="cf-name" type="text" required placeholder="Contoh: Rina Wijaya"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">Gender</label>
+            <select id="cf-gender" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+              <option value="female">Perempuan</option>
+              <option value="male">Laki-laki</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">Usia (thn)</label>
+            <input id="cf-age" type="number" min="12" max="90" required value="25"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">Tinggi (cm)</label>
+            <input id="cf-height" type="number" min="100" max="230" required value="155"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">BB Awal (kg)</label>
+            <input id="cf-weight" type="number" step="0.1" min="25" max="250" required value="48.0"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Target Latihan</label>
+            <input id="cf-goal" type="text" required value="Weight Loss &amp; Penguatan Tubuh"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Kuota Paket Awal (Sesi)</label>
+            <input id="cf-quota" type="number" min="1" max="200" required value="10"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">Email Akun Klien</label>
+          <input id="cf-email" type="email" required placeholder="klien@email.com"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <button id="cf-delete-btn" type="button" onclick="deleteActivePTClient()"
+            class="hidden px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-obsidian-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-bold transition">
+            Hapus Klien
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeClientFormModal()"
+              class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 text-xs font-semibold">Batal</button>
+            <button type="submit"
+              class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-bold border border-slate-800 dark:border-slate-200">
+              Simpan Klien
+            </button>
+          </div>
+        </div>
+      </form>
     </div>
   </div>
-</div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: SALIN & PRATINJAU AKUN KLIEN                                 -->
+  <!-- ===================================================================== -->
+  <div id="client-share-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Ringkasan Akun &amp; Kuota Klien</h3>
+        <button type="button" onclick="closeClientShareModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 dark:text-slate-300 font-medium">Teks ringkasan telah disalin ke clipboard. Anda juga bisa menyalinnya manual di bawah ini:</p>
+      <pre id="client-share-text-box" class="p-3.5 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-200 dark:border-slate-800 text-[11px] font-mono whitespace-pre-wrap leading-relaxed"></pre>
+      <div class="flex justify-end">
+        <button type="button" onclick="closeClientShareModal()"
+          class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-bold">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: PENGATURAN AKUN COACH, PROFIL PRIBADI & BACKUP              -->
+  <!-- ===================================================================== -->
+  <div id="coach-settings-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Pengaturan Akun Coach, Profil &amp; Backup</h3>
+          <p class="text-xs text-slate-400">Kelola keamanan kunci layar, pemulihan akses, target pribadi, dan cadangan data.</p>
+        </div>
+        <button type="button" onclick="closeCoachSettingsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 border-b border-slate-200 dark:border-slate-800 text-xs font-bold">
+        <button id="cs-tab-account" type="button" onclick="switchCoachSettingsTab('account')"
+          class="py-3 text-slate-900 dark:text-white border-b-2 border-slate-900 dark:border-white bg-slate-100/70 dark:bg-obsidian-800/60">Akun &amp; Keamanan</button>
+        <button id="cs-tab-personal" type="button" onclick="switchCoachSettingsTab('personal')"
+          class="py-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Profil Mode Pribadi</button>
+        <button id="cs-tab-backup" type="button" onclick="switchCoachSettingsTab('backup')"
+          class="py-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Backup &amp; Restore</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5">
+        <form id="cs-sec-account" onsubmit="saveCoachAccountSettings(event)" class="space-y-4">
+          <div class="flex items-center justify-between rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-3.5">
+            <div>
+              <div class="text-xs font-bold">Kunci Otomatis Saat Aplikasi Dibuka</div>
+              <div class="text-[11px] text-slate-400">Jika aktif, layar kunci akan muncul setiap halaman dimuat ulang.</div>
+            </div>
+            <input id="cs-lock-startup" type="checkbox" class="w-4 h-4 accent-slate-700 rounded cursor-pointer" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Nama Tampilan Coach</label>
+              <input id="cs-coach-name" type="text" required
+                class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Email Pemulihan</label>
+              <input id="cs-recovery-email" type="email" required
+                class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Password Baru (Kosongkan jika tidak diubah)</label>
+              <div class="relative">
+                <input id="cs-new-password" type="password" minlength="4" placeholder="Password baru..."
+                  class="w-full px-3.5 py-2 pr-10 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm" />
+                <button type="button" onclick="toggleInputVisibility('cs-new-password')"
+                  class="absolute right-3 top-2.5 text-slate-400 hover:text-white">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">PIN Kunci Cepat (4–6 Digit)</label>
+              <input id="cs-new-pin" type="text" required pattern="\d{4,6}"
+                class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm font-mono font-bold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Pertanyaan Keamanan</label>
+              <input id="cs-sec-question" type="text" required
+                class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Jawaban Pertanyaan Keamanan</label>
+              <input id="cs-sec-answer" type="text" required
+                class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-100 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-between text-xs">
+            <span class="text-slate-500 dark:text-slate-400 font-semibold">Kode Darurat Pemulihan Akun:</span>
+            <strong id="cs-recovery-code" class="font-mono text-sm tracking-wider text-slate-900 dark:text-white">TJEN-9921</strong>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeCoachSettingsModal()"
+              class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 text-xs font-semibold">Batal</button>
+            <button type="submit"
+              class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-bold border border-slate-800 dark:border-slate-200">
+              Simpan Pengaturan Akun
+            </button>
+          </div>
+        </form>
+
+        <form id="cs-sec-personal" onsubmit="savePersonalProfileSettings(event)" class="hidden space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Gender</label>
+              <select id="ps-gender" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+                <option value="female">Perempuan</option>
+                <option value="male">Laki-laki</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Usia (thn)</label>
+              <input id="ps-age" type="number" min="12" max="99" required
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Tinggi Badan (cm)</label>
+              <input id="ps-height" type="number" min="100" max="230" required
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Berat Awal (kg)</label>
+              <input id="ps-start-weight" type="number" step="0.1" required
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Berat Saat Ini (kg)</label>
+              <input id="ps-current-weight" type="number" step="0.1" required
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Target Berat (kg)</label>
+              <input id="ps-target-weight" type="number" step="0.1" required
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Tujuan Latihan Utama</label>
+            <select id="ps-goal" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold"></select>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeCoachSettingsModal()"
+              class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 text-xs font-semibold">Batal</button>
+            <button type="submit"
+              class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-bold border border-slate-800 dark:border-slate-200">
+              Simpan Profil Pribadi
+            </button>
+          </div>
+        </form>
+
+        <div id="cs-sec-backup" class="hidden space-y-4">
+          <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2">
+            <div class="text-sm font-bold">Ekspor Cadangan Penuh (JSON)</div>
+            <p class="text-xs text-slate-400">Simpan seluruh profil klien PT, riwayat sesi, foto postur, dan pengaturan akun ke file JSON.</p>
+            <button type="button" onclick="exportFullBackupJSON()"
+              class="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-bold transition">
+              <i data-lucide="hard-drive-download" class="w-4 h-4"></i> Unduh File Backup (.json)
+            </button>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2">
+            <div class="text-sm font-bold">Pulihkan Data dari File Backup (JSON)</div>
+            <p class="text-xs text-slate-400">Pilih file backup <code class="text-slate-700 dark:text-slate-200">.json</code> untuk mengembalikan data jurnal Anda.</p>
+            <label class="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs font-bold cursor-pointer transition">
+              <i data-lucide="upload" class="w-4 h-4"></i> Pilih File Backup (.json)
+              <input type="file" accept="application/json" onchange="importFullBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: TUTORIAL & VIDEO GERAKAN                                    -->
+  <!-- ===================================================================== -->
+  <div id="guide-tutorial-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xl rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div id="modal-guide-badges" class="flex items-center gap-2 mb-1.5"></div>
+          <h3 id="modal-guide-title" class="text-xl font-extrabold">Nama Gerakan</h3>
+          <p id="modal-guide-prescription" class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeGuideModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3 text-xs">
+        <div>
+          <span class="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Otot Utama &amp; Pendukung</span>
+          <p id="modal-guide-muscles" class="font-semibold mt-0.5"></p>
+        </div>
+        <div>
+          <span class="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Langkah Eksekusi</span>
+          <p id="modal-guide-steps" class="text-slate-600 dark:text-slate-300 leading-relaxed mt-0.5"></p>
+        </div>
+        <div>
+          <span class="font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px]">Kesalahan Umum yang Harus Dihindari</span>
+          <p id="modal-guide-mistakes" class="text-slate-600 dark:text-slate-300 leading-relaxed mt-0.5"></p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <a id="modal-guide-video-url" href="#" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-bold transition">
+          <i data-lucide="play-circle" class="w-4 h-4"></i> Buka Referensi Video Form
+        </a>
+
+        <div class="flex items-center gap-2">
+          <button id="modal-guide-mastered-btn" type="button" onclick="toggleMasteredFromModal()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 border border-slate-300 dark:border-slate-700 text-xs font-bold transition">
+            <i data-lucide="check-circle" class="w-4 h-4"></i> Tandai Paham
+          </button>
+          <button type="button" onclick="addModalExerciseToForm()"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 dark:bg-slate-200 dark:hover:bg-slate-300 text-white dark:text-slate-950 text-xs font-bold transition">
+            + Masukkan ke Form
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 6: PRATINJAU FOTO POSTUR FULLSCREEN                             -->
+  <!-- ===================================================================== -->
+  <div id="photo-preview-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4" onclick="closePhotoPreviewModal()">
+    <div class="max-w-2xl w-full space-y-3 text-center" onclick="event.stopPropagation()">
+      <img id="photo-preview-img" src="" alt="Preview Postur" class="max-h-[78vh] mx-auto rounded-2xl shadow-2xl border border-slate-700 object-contain" />
+      <div id="photo-preview-caption" class="text-xs font-semibold text-slate-300"></div>
+      <button type="button" onclick="closePhotoPreviewModal()"
+        class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">Tutup Pratinjau</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PRINT-ONLY CLIENT PROGRESS REPORT ROOT                                 -->
+  <!-- ===================================================================== -->
+  <div id="print-report-root" aria-hidden="true"></div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <script src="js/exercises.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    if (typeof TJEN_BRAND_ICON_DATA_URL === 'undefined') {
+      window.TJEN_BRAND_ICON_DATA_URL =
+        "data:image/svg+xml;utf8," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">' +
+            '<rect width="64" height="64" rx="14" fill="#131720"/>' +
+            '<text x="32" y="40" text-anchor="middle" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="22" font-weight="800">TJEN</text>' +
+          "</svg>"
+        );
+    }
+  </script>
+  <script src="js/app.js"></script>
 </body>
 </html>
