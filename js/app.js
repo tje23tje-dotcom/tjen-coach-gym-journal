@@ -1,91 +1,196 @@
 // =========================================================================
-// 1. GLOBAL HELPERS & INITIALIZATION (Safe with storage.js & exercises.js)
+// 1. TJEN SINGLE-LINE EMBLEM & DYNAMIC HOME SCREEN ICON
 // =========================================================================
-const APP_TODAY_ISO = (typeof TODAY_ISO !== 'undefined' && TODAY_ISO)
-  ? TODAY_ISO
-  : new Date().toISOString().split('T')[0];
+function getTjenEmblemSVG(theme = 'dark', size = 'header') {
+  const stroke = theme === 'dark' ? '#F4EFEA' : '#1C261F';
+  const sizeClass = size === 'lock' ? 'h-20 w-auto' : 'h-10 sm:h-11 w-auto';
+  return `
+    <svg viewBox="0 0 240 190" class="${sizeClass} select-none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="TJEN Emblem">
+      <g stroke="${stroke}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M28 46 H22 C18 46 15 49 15 53 V145 C15 151 20 156 26 156 H98 C104 164 136 164 142 156 H214 C220 156 225 151 225 145 V53 C225 49 222 46 218 46 H212" />
+        <path d="M110 150 C78 136 48 142 35 142 C30 142 28 139 28 134 V40 C28 34 32 31 38 31 C68 31 122 36 122 68 C122 86 105 94 90 94 V76 C90 67 74 67 74 76 V116 C74 125 90 125 90 116 V106 C112 106 128 94 148 94 V76 C148 67 164 67 164 76 V116 C164 125 148 125 148 116 V106 C128 106 114 118 114 134 C114 150 124 156 136 150 C162 138 188 142 205 142 C210 142 212 139 212 134 V40 C212 34 208 31 202 31 C174 31 144 36 128 46" />
+        <path d="M74 75 C64 72 58 80 58 96 C58 112 64 120 74 117" />
+        <path d="M62 79 C55 81 52 87 52 96 C52 105 55 111 62 113" />
+        <rect x="42" y="90" width="7" height="12" rx="3.5" />
+        <path d="M164 75 C174 72 180 80 180 96 C180 112 174 120 164 117" />
+        <path d="M176 79 C183 81 186 87 186 96 C186 105 183 111 176 113" />
+        <rect x="191" y="90" width="7" height="12" rx="3.5" />
+      </g>
+    </svg>
+  `;
+}
 
-let editingSessionId = null;
+function generateDynamicAppIcons() {
+  try {
+    const size = 512;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#121413';
+    ctx.fillRect(0, 0, size, size);
+
+    const svgMarkup = `
+      <svg viewBox="0 0 240 190" width="380" height="300" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#7AA387" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M28 46 H22 C18 46 15 49 15 53 V145 C15 151 20 156 26 156 H98 C104 164 136 164 142 156 H214 C220 156 225 151 225 145 V53 C225 49 222 46 218 46 H212" />
+          <path d="M110 150 C78 136 48 142 35 142 C30 142 28 139 28 134 V40 C28 34 32 31 38 31 C68 31 122 36 122 68 C122 86 105 94 90 94 V76 C90 67 74 67 74 76 V116 C74 125 90 125 90 116 V106 C112 106 128 94 148 94 V76 C148 67 164 67 164 76 V116 C164 125 148 125 148 116 V106 C128 106 114 118 114 134 C114 150 124 156 136 150 C162 138 188 142 205 142 C210 142 212 139 212 134 V40 C212 34 208 31 202 31 C174 31 144 36 128 46" />
+          <path d="M74 75 C64 72 58 80 58 96 C58 112 64 120 74 117" />
+          <path d="M62 79 C55 81 52 87 52 96 C52 105 55 111 62 113" />
+          <rect x="42" y="90" width="7" height="12" rx="3.5" />
+          <path d="M164 75 C174 72 180 80 180 96 C180 112 174 120 164 117" />
+          <path d="M176 79 C183 81 186 87 186 96 C186 105 183 111 176 113" />
+          <rect x="191" y="90" width="7" height="12" rx="3.5" />
+        </g>
+      </svg>
+    `;
+
+    const img = new Image();
+    const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+    img.onload = function () {
+      ctx.drawImage(img, (size - 380) / 2, (size - 300) / 2, 380, 300);
+      URL.revokeObjectURL(url);
+      const pngDataUrl = canvas.toDataURL('image/png');
+      const fav = document.getElementById('app-favicon');
+      const apple = document.getElementById('app-apple-icon');
+      if (fav) fav.href = pngDataUrl;
+      if (apple) apple.href = pngDataUrl;
+    };
+    img.src = url;
+  } catch (err) {
+    console.warn('Gagal membuat ikon dinamis:', err);
+  }
+}
+
+// =========================================================================
+// 2. THEME & MODE SWITCHER
+// =========================================================================
+function setTheme(mode) {
+  appState.theme = mode;
+  const htmlEl = document.documentElement;
+  const bodyEl = document.body;
+  const btnLight = document.getElementById('btn-theme-light');
+  const btnDark = document.getElementById('btn-theme-dark');
+
+  if (mode === 'dark') {
+    htmlEl.classList.add('dark');
+    bodyEl.classList.remove('bg-arch-light', 'text-slate-900');
+    bodyEl.classList.add('bg-arch-dark', 'text-slate-100');
+    if (btnDark) btnDark.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#242A26] text-[#EDF2EE] border border-[#3B4D41] shadow-sm transition';
+    if (btnLight) btnLight.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-200 transition';
+  } else {
+    htmlEl.classList.remove('dark');
+    bodyEl.classList.remove('bg-arch-dark', 'text-slate-100');
+    bodyEl.classList.add('bg-arch-light', 'text-slate-900');
+    if (btnLight) btnLight.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EAE4DC] text-[#222924] border border-[#D5C9BA] shadow-sm transition';
+    if (btnDark) btnDark.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg text-slate-500 hover:text-[#222924] transition';
+  }
+
+  const headerLogo = document.getElementById('header-logo-container');
+  const lockLogo = document.getElementById('lock-logo-container');
+  if (headerLogo) headerLogo.innerHTML = getTjenEmblemSVG(mode, 'header');
+  if (lockLogo) lockLogo.innerHTML = getTjenEmblemSVG('dark', 'lock');
+
+  saveAppState();
+  if (appState.appMode === 'personal') renderPersonalWeightChart();
+}
+
+function switchAppMode(mode) {
+  editingSessionId = null;
+  appState.appMode = mode;
+  const btnPers = document.getElementById('mode-btn-personal');
+  const btnPt = document.getElementById('mode-btn-pt');
+  const ptCard = document.getElementById('pt-client-header-card');
+  const persCards = document.getElementById('personal-summary-cards');
+  const persPrintBar = document.getElementById('personal-print-bar');
+  const ptBlueprint = document.getElementById('pt-blueprint-section');
+  const persChart = document.getElementById('personal-chart-section');
+
+  const activeModeClass = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] border border-[#2E4536] dark:border-[#96B8A0] shadow-sm transition font-bold';
+  const inactiveModeClass = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#EAE4DC]/50 dark:bg-[#1C1E1D] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-[#D5C9BA]/60 dark:border-[#2D3330] transition font-semibold';
+
+  if (mode === 'pt') {
+    if (btnPt) btnPt.className = activeModeClass;
+    if (btnPers) btnPers.className = inactiveModeClass;
+    if (ptCard) ptCard.classList.remove('hidden');
+    if (persCards) persCards.classList.add('hidden');
+    if (persPrintBar) {
+      persPrintBar.classList.add('hidden');
+      persPrintBar.classList.remove('flex');
+    }
+    if (ptBlueprint) ptBlueprint.classList.remove('hidden');
+    if (persChart) persChart.classList.add('hidden');
+
+    document.getElementById('tab-log-label').textContent = 'Log Sesi Latihan';
+    document.getElementById('log-form-heading').textContent = 'Input Sesi Pertemuan PT';
+    document.getElementById('log-form-subheading').textContent = 'Catat evaluasi pertemuan, beban (kg) & reps per gerakan.';
+    document.getElementById('log-notes-label').textContent = 'Evaluasi Postur & Catatan Coach';
+    document.getElementById('log-save-btn-text').textContent = 'Simpan Sesi Pertemuan PT';
+    document.getElementById('gallery-heading').textContent = 'Folder Gallery Progress Klien (3 Sisi Potret)';
+    document.getElementById('history-heading').textContent = 'Folder Riwayat Sesi Pertemuan PT';
+  } else {
+    if (btnPers) btnPers.className = activeModeClass;
+    if (btnPt) btnPt.className = inactiveModeClass;
+    if (ptCard) ptCard.classList.add('hidden');
+    if (persCards) persCards.classList.remove('hidden');
+    if (persPrintBar) {
+      persPrintBar.classList.remove('hidden');
+      persPrintBar.classList.add('flex');
+    }
+    if (ptBlueprint) ptBlueprint.classList.add('hidden');
+    if (persChart) persChart.classList.remove('hidden');
+
+    document.getElementById('tab-log-label').textContent = 'Log Latihan & Berat';
+    document.getElementById('log-form-heading').textContent = 'Catat Sesi Latihan Pribadi';
+    document.getElementById('log-form-subheading').textContent = 'Isi berat badan & detail set/beban/reps latihan hari ini.';
+    document.getElementById('log-notes-label').textContent = 'Catatan Latihan Pribadi';
+    document.getElementById('log-save-btn-text').textContent = 'Simpan Sesi Latihan';
+    document.getElementById('gallery-heading').textContent = 'Folder Gallery Pribadi (3 Sisi Postur)';
+    document.getElementById('history-heading').textContent = 'Folder Riwayat Sesi Latihan Pribadi';
+  }
+
+  refreshActiveContextUI();
+  saveAppState();
+  if (window.lucide) lucide.createIcons();
+}
+
+function switchTab(tabName) {
+  appState.activeTab = tabName;
+  const tabs = ['log', 'guides', 'gallery', 'compare', 'history'];
+  tabs.forEach(t => {
+    const viewEl = document.getElementById(`view-${t}`);
+    const btnEl = document.getElementById(`tab-btn-${t}`);
+    if (!viewEl || !btnEl) return;
+    if (t === tabName) {
+      viewEl.classList.remove('hidden');
+      btnEl.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] border border-[#2E4536] dark:border-[#96B8A0] shadow-md transition';
+    } else {
+      viewEl.classList.add('hidden');
+      btnEl.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-[#1C1E1D] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] hover:border-[#3B5945] dark:hover:border-[#7AA387] transition';
+    }
+  });
+
+  if (tabName === 'log') {
+    if (appState.appMode === 'pt') renderPTBlueprintGrid();
+    else renderPersonalWeightChart();
+    renderGymPlanPlannerPanel();
+    updateUlfPresetButtons();
+  }
+  if (tabName === 'guides') renderExerciseGuides();
+  if (tabName === 'gallery') renderGalleryFolders();
+  if (tabName === 'compare') renderBeforeAfterView();
+  if (tabName === 'history') renderHistoryFolders();
+
+  saveAppState();
+  if (window.lucide) lucide.createIcons();
+}
+
+// =========================================================================
+// 3. PT CLIENT MANAGEMENT, QUOTA & BLUEPRINT GRID
+// =========================================================================
 let clientModalMode = 'create';
-let activeGuideModalId = null;
-let guideLevelFilter = 'ALL';
-let guideFocusFilter = 'ALL';
-let compareAngle = 'front';
-
-const expandedHistoryIds = new Set();
-
-const FALLBACK_PERSONAL_GOALS = {
-  recomp: {
-    label: 'Body Recomposition (Turun Lemak + Bangun Otot)',
-    calMult: 0.92,
-    protPerKg: 1.8,
-    repRange: 'Target: 8–12 repetisi (RPE 7–8)'
-  },
-  fat_loss: {
-    label: 'Fat Loss / Weight Loss',
-    calMult: 0.82,
-    protPerKg: 1.8,
-    repRange: 'Target: 10–15 repetisi (Istirahat 60–90 dtk)'
-  },
-  muscle_gain: {
-    label: 'Muscle Gain / Hypertrophy',
-    calMult: 1.1,
-    protPerKg: 2.0,
-    repRange: 'Target: 6–12 repetisi (Istirahat 90–120 dtk)'
-  }
-};
-
-function getPersonalGoalsMap() {
-  return (typeof PERSONAL_GOALS !== 'undefined' && PERSONAL_GOALS)
-    ? PERSONAL_GOALS
-    : FALLBACK_PERSONAL_GOALS;
-}
-
-function getExerciseGuidesList() {
-  return (typeof EXERCISE_GUIDES !== 'undefined' && Array.isArray(EXERCISE_GUIDES))
-    ? EXERCISE_GUIDES
-    : [];
-}
-
-function getActiveClient() {
-  if (typeof appState === 'undefined' || !Array.isArray(appState.clients)) return null;
-  let cl = appState.clients.find(c => c.id === appState.activeClientId);
-  if (!cl && appState.clients.length > 0) {
-    cl = appState.clients[0];
-    appState.activeClientId = cl.id;
-  }
-  return cl || null;
-}
-
-function getActiveEntity() {
-  if (typeof appState === 'undefined') return null;
-  if (appState.appMode === 'personal') return appState.personal;
-  return getActiveClient() || appState.personal;
-}
-
-function showToast(msg, type = 'info') {
-  const container = document.getElementById('toast-container');
-  if (!container) return;
-  const styles = {
-    success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
-    error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
-    info: 'bg-[#1C1E1D]/95 border-[#3B5945]/60 text-slate-100'
-  };
-  const toast = document.createElement('div');
-  toast.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all duration-300 ${styles[type] || styles.info}`;
-  toast.textContent = msg;
-  container.appendChild(toast);
-  setTimeout(() => {
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateY(6px)';
-    setTimeout(() => toast.remove(), 220);
-  }, 2800);
-}
-
-function setTextById(id, val) {
-  const el = document.getElementById(id);
-  if (el) el.textContent = val;
-}
 
 function calculateBMI(weightKg, heightCm) {
   const w = parseFloat(weightKg) || 0;
@@ -100,182 +205,38 @@ function calculateBMI(weightKg, heightCm) {
   return { score: bmi.toFixed(1), category };
 }
 
-function getSilhouetteSVG(angle) {
-  if (angle === 'side') {
-    return `<svg viewBox="0 0 64 110" class="w-14 h-24 text-slate-300 dark:text-slate-200 mx-auto" fill="currentColor">
-      <circle cx="33" cy="14" r="7.5" />
-      <path d="M27 25 C27 23 38 23 39 27 L41 56 L38 56 L38 104 H32 L31 64 L29 104 H24 L25 56 Z" />
-    </svg>`;
-  }
-  return `<svg viewBox="0 0 80 110" class="w-16 h-24 text-slate-300 dark:text-slate-200 mx-auto" fill="currentColor">
-    <circle cx="40" cy="14" r="7.5" />
-    <path d="M24 27 C24 24 56 24 56 27 L60 58 H54 L52 34 L50 62 L52 104 H45 L40 68 L35 104 H28 L30 62 L28 34 L26 58 H20 Z" />
-  </svg>`;
-}
-
-// =========================================================================
-// 2. THEME, MODE & TAB SWITCHER
-// =========================================================================
-function setTheme(mode) {
-  appState.theme = mode;
-  const htmlEl = document.documentElement;
-  const bodyEl = document.body;
-  const btnLight = document.getElementById('btn-theme-light');
-  const btnDark = document.getElementById('btn-theme-dark');
-
-  if (mode === 'dark') {
-    htmlEl.classList.add('dark');
-    bodyEl.classList.remove('bg-arch-light', 'text-slate-900');
-    bodyEl.classList.add('bg-arch-dark', 'text-slate-100');
-    if (btnDark) btnDark.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#242A26] text-[#EDF2EE] border border-[#3B4D41] shadow-sm transition';
-    if (btnLight) btnLight.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-200 transition';
-  } else {
-    htmlEl.classList.remove('dark');
-    bodyEl.classList.remove('bg-arch-dark', 'text-slate-100');
-    bodyEl.classList.add('bg-arch-light', 'text-slate-900');
-    if (btnLight) btnLight.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-sm transition';
-    if (btnDark) btnDark.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-900 transition';
-  }
-
-  if (typeof saveAppState === 'function') saveAppState();
-  if (appState.appMode === 'personal') renderPersonalWeightChart();
-}
-
-function switchAppMode(mode) {
-  appState.appMode = mode;
-  editingSessionId = null;
-
-  const btnPers = document.getElementById('mode-btn-personal');
-  const btnPt = document.getElementById('mode-btn-pt');
-  const ptCard = document.getElementById('pt-client-header-card');
-  const persCards = document.getElementById('personal-summary-cards');
-  const persPrintBar = document.getElementById('personal-print-bar');
-  const ptBlueprint = document.getElementById('pt-blueprint-section');
-  const persChart = document.getElementById('personal-chart-section');
-
-  if (mode === 'pt') {
-    if (btnPt) btnPt.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] border border-[#2E4536] dark:border-[#96B8A0] shadow-sm transition font-bold';
-    if (btnPers) btnPers.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#EAE4DC]/50 dark:bg-[#1C1E1D] text-slate-600 dark:text-slate-400 border border-[#D5C9BA]/60 dark:border-[#2D3330] transition font-semibold';
-    if (ptCard) ptCard.classList.remove('hidden');
-    if (persCards) { persCards.classList.add('hidden'); persCards.classList.remove('grid'); }
-    if (persPrintBar) { persPrintBar.classList.add('hidden'); persPrintBar.classList.remove('flex'); }
-    if (ptBlueprint) ptBlueprint.classList.remove('hidden');
-    if (persChart) persChart.classList.add('hidden');
-
-    setTextById('tab-log-label', 'Log Sesi Latihan');
-    setTextById('log-form-heading', 'Input Sesi Pertemuan PT');
-    setTextById('log-form-subheading', 'Catat evaluasi pertemuan, beban (kg) & reps per gerakan.');
-    setTextById('log-notes-label', 'Evaluasi Postur & Catatan Coach');
-    setTextById('log-save-btn-text', 'Simpan Sesi Pertemuan PT');
-    setTextById('gallery-heading', 'Folder Gallery Progress Klien (3 Sisi Potret)');
-    setTextById('history-heading', 'Folder Riwayat Sesi Pertemuan PT');
-  } else {
-    if (btnPers) btnPers.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] border border-[#2E4536] dark:border-[#96B8A0] shadow-sm transition font-bold';
-    if (btnPt) btnPt.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#EAE4DC]/50 dark:bg-[#1C1E1D] text-slate-600 dark:text-slate-400 border border-[#D5C9BA]/60 dark:border-[#2D3330] transition font-semibold';
-    if (ptCard) ptCard.classList.add('hidden');
-    if (persCards) { persCards.classList.remove('hidden'); persCards.classList.add('grid'); }
-    if (persPrintBar) { persPrintBar.classList.remove('hidden'); persPrintBar.classList.add('flex'); }
-    if (ptBlueprint) ptBlueprint.classList.add('hidden');
-    if (persChart) persChart.classList.remove('hidden');
-
-    setTextById('tab-log-label', 'Log Latihan & Berat');
-    setTextById('log-form-heading', 'Catat Sesi Latihan Pribadi');
-    setTextById('log-form-subheading', 'Isi berat badan & detail set/beban/reps latihan hari ini.');
-    setTextById('log-notes-label', 'Catatan Latihan Pribadi');
-    setTextById('log-save-btn-text', 'Simpan Sesi Latihan');
-    setTextById('gallery-heading', 'Folder Gallery Pribadi (3 Sisi Postur)');
-    setTextById('history-heading', 'Folder Riwayat Sesi Latihan Pribadi');
-  }
-
-  refreshActiveContextUI();
-  if (typeof saveAppState === 'function') saveAppState();
-  if (window.lucide) lucide.createIcons();
-}
-
-function switchTab(tabName) {
-  appState.activeTab = tabName;
-  const tabs = ['log', 'guides', 'gallery', 'compare', 'history'];
-
-  tabs.forEach(t => {
-    const viewEl = document.getElementById(`view-${t}`) || document.getElementById(`tab-content-${t}`);
-    const btnEl = document.getElementById(`tab-btn-${t}`);
-
-    if (viewEl) {
-      viewEl.classList.toggle('hidden', t !== tabName);
-    }
-
-    if (btnEl) {
-      btnEl.className = t === tabName
-        ? 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] border border-[#2E4536] dark:border-[#96B8A0] shadow-md transition'
-        : 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-[#1C1E1D] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] transition';
-    }
-  });
-
-  if (tabName === 'log') {
-    if (appState.appMode === 'pt') renderPTBlueprintGrid();
-    else renderPersonalWeightChart();
-    syncLogFormFromEntity();
-  }
-  if (tabName === 'guides') renderExerciseGuides();
-  if (tabName === 'gallery') renderGalleryFolders();
-  if (tabName === 'compare') renderBeforeAfterView();
-  if (tabName === 'history') renderHistoryFolders();
-
-  if (typeof saveAppState === 'function') saveAppState();
-  if (window.lucide) lucide.createIcons();
-}
-
-function refreshActiveContextUI() {
-  if (appState.appMode === 'pt') {
-    updatePTClientHeaderUI();
-  } else {
-    updatePersonalSummaryUI();
-  }
-  syncLogFormFromEntity();
-  renderGalleryFolders();
-  renderBeforeAfterView();
-  renderHistoryFolders();
-  if (appState.activeTab === 'guides') renderExerciseGuides();
-  if (window.lucide) lucide.createIcons();
-}
-
-// =========================================================================
-// 3. PT CLIENT MANAGEMENT, QUOTA & BLUEPRINT GRID
-// =========================================================================
 function updatePTClientHeaderUI() {
   const client = getActiveClient();
   if (!client) return;
 
   const selectEl = document.getElementById('pt-client-select');
   if (selectEl) {
-    selectEl.innerHTML = (appState.clients || [])
-      .map(c => `<option value="${c.id}" ${c.id === client.id ? 'selected' : ''}>${c.name}</option>`)
-      .join('');
+    selectEl.innerHTML = appState.clients.map(c =>
+      `<option value="${c.id}" ${c.id === client.id ? 'selected' : ''}>${c.name}</option>`
+    ).join('');
   }
 
-  const sessions = Array.isArray(client.sessions) ? client.sessions : [];
-  const used = sessions.length;
+  const used = client.sessions.length;
   const total = Math.max(1, parseInt(client.totalQuota, 10) || 10);
   const remaining = Math.max(0, total - used);
   const pct = Math.min(100, Math.round((used / total) * 100));
 
-  setTextById('mode-pt-btn-label', `Mode Klien PT (${total} Sesi)`);
-  setTextById('pt-quota-title', `Kuota Paket PT (${total}x Pertemuan)`);
-  setTextById('pt-quota-fraction', `${used} / ${total} Sesi`);
-  const bar = document.getElementById('pt-quota-progress-bar');
-  if (bar) bar.style.width = `${pct}%`;
-  setTextById('pt-quota-initial-label', `Paket awal: ${client.initialQuota || total}x pertemuan`);
-  setTextById('pt-quota-remaining-label', `Sisa ${remaining}x`);
+  document.getElementById('mode-pt-btn-label').textContent = `Mode Klien PT (${total} Sesi)`;
+  document.getElementById('pt-quota-title').textContent = `Kuota Paket PT (${total}x Pertemuan)`;
+  document.getElementById('pt-quota-fraction').textContent = `${used} / ${total} Sesi`;
+  document.getElementById('pt-quota-progress-bar').style.width = `${pct}%`;
+  document.getElementById('pt-quota-initial-label').textContent = `Paket awal: ${client.initialQuota || total}x pertemuan`;
+  document.getElementById('pt-quota-remaining-label').textContent = `Sisa ${remaining}x`;
 
-  setTextById('pt-stat-age-height', `${client.age || '-'} thn • ${client.height || '-'} cm`);
-  setTextById('pt-stat-start-weight', `${parseFloat(client.startWeight || 0).toFixed(1)} kg`);
+  document.getElementById('pt-stat-age-height').textContent = `${client.age} thn • ${client.height} cm`;
+  document.getElementById('pt-stat-start-weight').textContent = `${parseFloat(client.startWeight).toFixed(1)} kg`;
   const goalEl = document.getElementById('pt-stat-goal');
-  if (goalEl) {
-    goalEl.textContent = client.goalText || '-';
-    goalEl.title = client.goalText || '';
-  }
-  setTextById('pt-stat-email', client.email || '-');
-  setTextById('tab-gallery-label', `Folder Gallery (Sesi 1–${total})`);
+  goalEl.textContent = client.goalText;
+  goalEl.title = client.goalText;
+  document.getElementById('pt-stat-email').textContent = client.email;
+
+  document.getElementById('tab-gallery-label').textContent =
+    appState.appMode === 'pt' ? `Folder Gallery (Sesi 1–${total})` : 'Folder Gallery (3 Sisi)';
 
   renderPTBlueprintGrid();
 }
@@ -284,29 +245,29 @@ function renderPTBlueprintGrid() {
   const grid = document.getElementById('pt-blueprint-grid');
   if (!grid) return;
   const client = getActiveClient();
-  if (!client) return;
-
   const total = Math.max(1, parseInt(client.totalQuota, 10) || 10);
-  setTextById('pt-blueprint-title', `Peta Pertemuan Paket PT (${total} Sesi)`);
-  setTextById('pt-blueprint-subtitle', `Ringkasan kuota pertemuan paket ${total}x. Klik kartu sesi terisi untuk melihat rincian di folder Riwayat Sesi.`);
-  setTextById('pt-blueprint-badge', `${total}-Session Blueprint`);
 
-  const orderedSessions = [...(client.sessions || [])].sort((a, b) => a.sessionNumber - b.sessionNumber);
+  document.getElementById('pt-blueprint-title').textContent = `Peta Pertemuan Paket PT (${total} Sesi)`;
+  document.getElementById('pt-blueprint-subtitle').textContent = `Ringkasan kuota pertemuan paket ${total}x. Klik kartu sesi terisi untuk melihat rincian di folder Riwayat Sesi.`;
+  document.getElementById('pt-blueprint-badge').textContent = `${total}-Session Blueprint`;
+
+  const orderedSessions = [...client.sessions].sort((a, b) => a.sessionNumber - b.sessionNumber);
   let cardsHTML = '';
+
   for (let i = 1; i <= total; i++) {
     const ses = orderedSessions.find(s => s.sessionNumber === i);
     if (ses) {
       cardsHTML += `
         <button type="button" onclick="openSpecificHistorySession('${ses.id}')"
-          class="rounded-xl bg-[#3B5945]/15 hover:bg-[#3B5945]/25 border border-[#3B5945]/40 p-2.5 text-center transition flex flex-col items-center justify-center min-h-[68px]">
-          <div class="text-xs font-extrabold text-[#3B5945] dark:text-[#7AA387]">#${i}</div>
-          <div class="text-[10px] font-bold text-slate-700 dark:text-slate-200 truncate w-full mt-0.5">${ses.focus || '-'}</div>
-          <div class="text-[9px] text-slate-400">${(ses.date || '').slice(5)} • ${ses.weight || 0}kg</div>
+          class="rounded-xl bg-[#EAE4DC] hover:bg-[#DED5C9] dark:bg-[#1C1E1D] dark:hover:bg-[#252826] border border-[#F5B942]/50 dark:border-[#F5B942]/40 p-2.5 text-center transition flex flex-col items-center justify-center min-h-[68px] group">
+          <div class="text-xs font-extrabold text-[#DF6D53] dark:text-[#F28B72]">#${i}</div>
+          <div class="text-[10px] font-bold text-slate-700 dark:text-slate-200 truncate w-full mt-0.5">${ses.focus}</div>
+          <div class="text-[9px] text-[#C88312] dark:text-[#F5B942]">${ses.date.slice(5)} • ${ses.weight}kg</div>
         </button>
       `;
     } else {
       cardsHTML += `
-        <div class="rounded-xl border border-dashed border-[#D5C9BA] dark:border-[#2D3330] bg-[#F6F2EC]/60 dark:bg-[#151716]/60 p-2.5 text-center flex flex-col items-center justify-center min-h-[68px]">
+        <div class="rounded-xl border border-dashed border-[#D5C9BA] dark:border-[#2D3330] bg-[#F4F0EA]/40 dark:bg-[#151716] p-2.5 text-center flex flex-col items-center justify-center min-h-[68px]">
           <div class="text-xs font-bold text-slate-400">#${i}</div>
           <div class="text-[11px] text-slate-500 mt-0.5">Kosong</div>
         </div>
@@ -319,227 +280,207 @@ function renderPTBlueprintGrid() {
 function selectPTClient(clientId) {
   editingSessionId = null;
   appState.activeClientId = clientId;
-  if (typeof saveAppState === 'function') saveAppState();
+  saveAppState();
   refreshActiveContextUI();
   const client = getActiveClient();
-  if (client) showToast(`Beralih ke klien: ${client.name}`, 'info');
+  showToast(`Beralih ke klien: ${client.name}`, 'info');
 }
 
 function openQuotaModal() {
   const client = getActiveClient();
-  if (!client) return;
-  const used = (client.sessions || []).length;
-  const total = Math.max(1, parseInt(client.totalQuota, 10) || 10);
+  const used = client.sessions.length;
+  const total = parseInt(client.totalQuota, 10) || 10;
   const rem = Math.max(0, total - used);
 
-  setTextById('quota-modal-client-name', `Klien: ${client.name}`);
-  setTextById('qm-total-quota', `${total} Sesi`);
-  setTextById('qm-used-quota', `${used} Sesi`);
-  setTextById('qm-remaining-quota', `${rem} Sesi`);
+  document.getElementById('quota-modal-client-name').textContent = `Klien: ${client.name}`;
+  document.getElementById('qm-total-quota').textContent = `${total} Sesi`;
+  document.getElementById('qm-used-quota').textContent = `${used} Sesi`;
+  document.getElementById('qm-remaining-quota').textContent = `${rem} Sesi`;
+  document.getElementById('qm-add-input').value = 1;
+  document.getElementById('qm-set-total-input').value = total;
 
-  const addIn = document.getElementById('qm-add-input');
-  const setIn = document.getElementById('qm-set-total-input');
-  if (addIn) addIn.value = 1;
-  if (setIn) setIn.value = total;
-
-  const modal = document.getElementById('quota-modal');
-  if (modal) modal.classList.remove('hidden');
+  document.getElementById('quota-modal').classList.remove('hidden');
   if (window.lucide) lucide.createIcons();
 }
 
 function closeQuotaModal() {
-  const modal = document.getElementById('quota-modal');
-  if (modal) modal.classList.add('hidden');
-}
-
-function quickAddClientQuota(n) {
-  const client = getActiveClient();
-  if (!client) return;
-  client.totalQuota = (parseInt(client.totalQuota, 10) || 10) + (parseInt(n, 10) || 1);
-  if (typeof saveAppState === 'function') saveAppState();
-  refreshActiveContextUI();
-  openQuotaModal();
-  showToast(`Kuota ditambah +${n} sesi!`, 'success');
+  document.getElementById('quota-modal').classList.add('hidden');
 }
 
 function addClientQuotaManual() {
-  const val = parseInt(document.getElementById('qm-add-input')?.value, 10) || 0;
-  if (val <= 0) return;
-  quickAddClientQuota(val);
+  const addVal = parseInt(document.getElementById('qm-add-input').value, 10) || 0;
+  if (addVal < 1) {
+    showToast('Masukkan jumlah sesi minimal 1.', 'error');
+    return;
+  }
+  quickAddClientQuota(addVal);
+}
+
+function quickAddClientQuota(amount) {
+  const client = getActiveClient();
+  client.totalQuota = (parseInt(client.totalQuota, 10) || 10) + amount;
+  saveAppState();
+  updatePTClientHeaderUI();
+  openQuotaModal();
+  showToast(`+${amount} sesi ditambahkan untuk ${client.name}!`, 'success');
 }
 
 function overrideClientTotalQuota() {
   const client = getActiveClient();
-  if (!client) return;
-  const newTotal = parseInt(document.getElementById('qm-set-total-input')?.value, 10);
-  if (!newTotal || newTotal < 1) return;
+  const newTotal = parseInt(document.getElementById('qm-set-total-input').value, 10);
+  if (!newTotal || newTotal < client.sessions.length) {
+    showToast(`Total kuota tidak boleh lebih kecil dari sesi terpakai (${client.sessions.length} sesi).`, 'error');
+    return;
+  }
   client.totalQuota = newTotal;
-  if (typeof saveAppState === 'function') saveAppState();
-  refreshActiveContextUI();
+  saveAppState();
+  updatePTClientHeaderUI();
   openQuotaModal();
-  showToast(`Total kuota diatur menjadi ${newTotal} sesi.`, 'success');
+  showToast(`Total kuota ${client.name} diperbarui menjadi ${newTotal} Sesi.`, 'success');
 }
 
-function openClientFormModal(mode = 'create') {
+function openClientFormModal(mode) {
   clientModalMode = mode;
-  const delBtn = document.getElementById('cf-delete-btn');
-  const titleEl = document.getElementById('client-modal-title');
-  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-
-  if (mode === 'edit') {
-    const c = getActiveClient();
-    if (!c) return;
-    if (titleEl) titleEl.textContent = 'Edit Data Klien PT';
-    setVal('cf-name', c.name || '');
-    setVal('cf-gender', c.gender || 'female');
-    setVal('cf-age', c.age || '');
-    setVal('cf-height', c.height || '');
-    setVal('cf-weight', c.startWeight || '');
-    setVal('cf-quota', c.totalQuota || 10);
-    setVal('cf-goal', c.goalText || '');
-    setVal('cf-email', c.email || '');
-    if (delBtn) delBtn.classList.toggle('hidden', (appState.clients || []).length <= 1);
+  const deleteBtn = document.getElementById('cf-delete-btn');
+  if (mode === 'create') {
+    document.getElementById('client-modal-title').textContent = 'Tambah Klien PT Baru';
+    document.getElementById('cf-name').value = '';
+    document.getElementById('cf-gender').value = 'female';
+    document.getElementById('cf-age').value = 25;
+    document.getElementById('cf-height').value = 155;
+    document.getElementById('cf-weight').value = 48.0;
+    document.getElementById('cf-goal').value = 'Weight Loss & Penguatan Tubuh';
+    document.getElementById('cf-email').value = '';
+    document.getElementById('cf-quota').value = 10;
+    deleteBtn.classList.add('hidden');
   } else {
-    if (titleEl) titleEl.textContent = 'Tambah Klien PT Baru';
-    setVal('cf-name', '');
-    setVal('cf-gender', 'female');
-    setVal('cf-age', 25);
-    setVal('cf-height', 160);
-    setVal('cf-weight', 55.0);
-    setVal('cf-quota', 10);
-    setVal('cf-goal', 'Weight Loss & Body Toning');
-    setVal('cf-email', '');
-    if (delBtn) delBtn.classList.add('hidden');
+    const c = getActiveClient();
+    document.getElementById('client-modal-title').textContent = `Edit Profil Klien: ${c.name}`;
+    document.getElementById('cf-name').value = c.name;
+    document.getElementById('cf-gender').value = c.gender || 'female';
+    document.getElementById('cf-age').value = c.age;
+    document.getElementById('cf-height').value = c.height;
+    document.getElementById('cf-weight').value = c.startWeight;
+    document.getElementById('cf-goal').value = c.goalText;
+    document.getElementById('cf-email').value = c.email;
+    document.getElementById('cf-quota').value = c.totalQuota;
+    if (appState.clients.length > 1) deleteBtn.classList.remove('hidden');
+    else deleteBtn.classList.add('hidden');
   }
-
-  const modal = document.getElementById('client-form-modal');
-  if (modal) modal.classList.remove('hidden');
+  document.getElementById('client-form-modal').classList.remove('hidden');
   if (window.lucide) lucide.createIcons();
 }
 
 function closeClientFormModal() {
-  const modal = document.getElementById('client-form-modal');
-  if (modal) modal.classList.add('hidden');
+  document.getElementById('client-form-modal').classList.add('hidden');
 }
 
 function saveClientFormSubmit(evt) {
   evt.preventDefault();
-  const name = (document.getElementById('cf-name')?.value || '').trim();
-  if (!name) return;
-  const gender = document.getElementById('cf-gender')?.value || 'female';
-  const age = parseInt(document.getElementById('cf-age')?.value, 10) || 25;
-  const height = parseInt(document.getElementById('cf-height')?.value, 10) || 160;
-  const startWeight = parseFloat(document.getElementById('cf-weight')?.value) || 55.0;
-  const quota = Math.max(1, parseInt(document.getElementById('cf-quota')?.value, 10) || 10);
-  const goalText = (document.getElementById('cf-goal')?.value || '').trim() || 'Fitness & Strength';
-  const email = (document.getElementById('cf-email')?.value || '').trim() || '-';
+  const name = document.getElementById('cf-name').value.trim();
+  const gender = document.getElementById('cf-gender').value;
+  const age = parseInt(document.getElementById('cf-age').value, 10) || 25;
+  const height = parseInt(document.getElementById('cf-height').value, 10) || 155;
+  const weight = parseFloat(document.getElementById('cf-weight').value) || 48.0;
+  const goalText = document.getElementById('cf-goal').value.trim();
+  const email = document.getElementById('cf-email').value.trim();
+  const quota = parseInt(document.getElementById('cf-quota').value, 10) || 10;
 
-  if (clientModalMode === 'edit') {
-    const c = getActiveClient();
-    if (!c) return;
-    c.name = name;
-    c.gender = gender;
-    c.age = age;
-    c.height = height;
-    c.startWeight = startWeight;
-    c.totalQuota = quota;
-    c.goalText = goalText;
-    c.email = email;
-    showToast(`Data klien ${name} diperbarui!`, 'success');
-  } else {
+  if (clientModalMode === 'create') {
     const newId = 'client-' + Date.now();
-    const newClient = {
+    const pin = String(Math.floor(1000 + Math.random() * 9000));
+    const newClient = normalizeEntityData({
       id: newId,
       name,
       gender,
       age,
       height,
-      startWeight,
-      currentWeight: startWeight,
+      startWeight: weight,
+      currentWeight: weight,
       goalText,
       email,
-      accessPin: String(Math.floor(1000 + Math.random() * 9000)),
+      accessPin: pin,
       initialQuota: quota,
       totalQuota: quota,
       sessions: [],
       masteredIds: [],
-      photoFolders: [{
-        id: 'pf-' + Date.now(),
-        sessionNumber: 1,
-        title: 'Baseline Awal (Sesi #1)',
-        date: APP_TODAY_ISO,
-        weight: startWeight,
-        front: null,
-        side: null,
-        back: null,
-        photoTransforms: {}
-      }],
-      draft: {
-        date: APP_TODAY_ISO,
-        weight: startWeight,
-        level: 'Pemula',
-        focus: 'PUSH',
-        notes: '',
-        exercises: []
-      }
-    };
-    appState.clients = appState.clients || [];
+      savedPlans: [],
+      photoFolders: createInitialPhotoFolders(weight),
+      draft: createDefaultDraft(weight)
+    }, weight, name);
     appState.clients.push(newClient);
     appState.activeClientId = newId;
-    showToast(`Klien baru ${name} ditambahkan!`, 'success');
+    editingSessionId = null;
+    showToast(`Klien baru "${name}" (${quota} sesi) berhasil ditambahkan!`, 'success');
+  } else {
+    const c = getActiveClient();
+    c.name = name;
+    c.gender = gender;
+    c.age = age;
+    c.height = height;
+    c.startWeight = weight;
+    if (c.sessions.length === 0) c.currentWeight = weight;
+    c.goalText = goalText;
+    c.email = email;
+    c.totalQuota = Math.max(c.sessions.length, quota);
+    showToast(`Data klien "${name}" berhasil diperbarui!`, 'success');
   }
 
-  if (typeof saveAppState === 'function') saveAppState();
+  saveAppState();
   closeClientFormModal();
   refreshActiveContextUI();
 }
 
 function deleteActivePTClient() {
-  if (!Array.isArray(appState.clients) || appState.clients.length <= 1) return;
-  const current = getActiveClient();
-  appState.clients = appState.clients.filter(c => c.id !== current.id);
+  if (appState.clients.length <= 1) {
+    showToast('Minimal harus tersisa 1 profil klien PT.', 'error');
+    return;
+  }
+  const c = getActiveClient();
+  appState.clients = appState.clients.filter(item => item.id !== c.id);
   appState.activeClientId = appState.clients[0].id;
-  if (typeof saveAppState === 'function') saveAppState();
+  editingSessionId = null;
+  saveAppState();
   closeClientFormModal();
   refreshActiveContextUI();
-  showToast('Klien dihapus.', 'info');
+  showToast(`Klien "${c.name}" telah dihapus.`, 'info');
 }
 
 function copyAndPreviewClientAccess() {
   const c = getActiveClient();
-  if (!c) return;
-  const used = (c.sessions || []).length;
-  const total = Math.max(1, parseInt(c.totalQuota, 10) || 10);
+  const used = c.sessions.length;
+  const total = parseInt(c.totalQuota, 10) || 10;
   const rem = Math.max(0, total - used);
   const pin = c.accessPin || '4821';
-  const coachName = appState.coach?.name || 'TJEN';
 
-  const summaryCard = [
-    '====================================',
-    'TJEN — COACHING & GYM JOURNAL',
-    'KARTU AKSES & RINGKASAN KLIEN PT',
-    '====================================',
-    `Nama Klien   : ${c.name}`,
-    `Email Akun   : ${c.email || '-'}`,
-    `Target Gym   : ${c.goalText || '-'}`,
-    `Kuota Paket  : ${used} / ${total} Sesi (Sisa ${rem}x)`,
-    `PIN Akses    : ${pin}`,
-    `Coach        : ${coachName}`,
-    '===================================='
-  ].join('\n');
+  const summaryCard =
+`====================================
+TJEN — COACHING & GYM JOURNAL
+KARTU AKSES & RINGKASAN KLIEN PT
+====================================
+Nama Klien   : ${c.name}
+Email Akun   : ${c.email}
+Target Gym   : ${c.goalText}
+Kuota Paket  : ${used} / ${total} Sesi (Sisa ${rem}x)
+PIN Akses    : ${pin}
+Coach        : ${appState.coach.name}
+====================================`;
 
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(summaryCard).catch(() => {});
-  }
-  setTextById('client-share-text-box', summaryCard);
-  const modal = document.getElementById('client-share-modal');
-  if (modal) modal.classList.remove('hidden');
-  showToast(`Kartu akses ${c.name} disalin!`, 'success');
+  const tempArea = document.createElement('textarea');
+  tempArea.value = summaryCard;
+  document.body.appendChild(tempArea);
+  tempArea.select();
+  document.execCommand('copy');
+  document.body.removeChild(tempArea);
+
+  document.getElementById('client-share-text-box').textContent = summaryCard;
+  document.getElementById('client-share-modal').classList.remove('hidden');
+  showToast(`Akun klien ${c.name} disalin ke clipboard!`, 'success');
+  if (window.lucide) lucide.createIcons();
 }
 
 function closeClientShareModal() {
-  const modal = document.getElementById('client-share-modal');
-  if (modal) modal.classList.add('hidden');
+  document.getElementById('client-share-modal').classList.add('hidden');
 }
 
 // =========================================================================
@@ -547,60 +488,51 @@ function closeClientShareModal() {
 // =========================================================================
 function updatePersonalSummaryUI() {
   const p = appState.personal;
-  if (!p) return;
-
-  const curW = parseFloat(p.currentWeight) || parseFloat(p.startWeight) || 59.3;
+  const curW = parseFloat(p.currentWeight) || 59.3;
   const startW = parseFloat(p.startWeight) || curW;
   const targetW = parseFloat(p.targetWeight) || curW;
   const diffW = curW - startW;
 
-  setTextById('pers-current-weight', curW.toFixed(1));
-  setTextById('pers-start-weight', `${startW.toFixed(1)} kg`);
-  setTextById('pers-target-weight', `${targetW.toFixed(1)} kg`);
+  document.getElementById('pers-current-weight').textContent = curW.toFixed(1);
+  document.getElementById('pers-start-weight').textContent = `${startW.toFixed(1)} kg`;
+  document.getElementById('pers-target-weight').textContent = `${targetW.toFixed(1)} kg`;
 
   const badge = document.getElementById('pers-weight-badge');
-  if (badge) {
-    if (Math.abs(diffW) < 0.05) badge.textContent = 'Baseline awal tercatat';
-    else {
-      const sign = diffW > 0 ? '+' : '';
-      badge.textContent = `${sign}${diffW.toFixed(1)} kg dari awal`;
-    }
+  if (Math.abs(diffW) < 0.05) {
+    badge.textContent = 'Baseline awal tercatat';
+  } else {
+    const s = diffW > 0 ? '+' : '';
+    badge.textContent = `${s}${diffW.toFixed(1)} kg dari awal`;
   }
 
-  setTextById('pers-total-sessions', String((p.sessions || []).length));
-  setTextById('pers-age-gender', `${p.age || 30} thn • ${p.gender === 'male' ? 'Laki-laki' : 'Perempuan'}`);
+  document.getElementById('pers-total-sessions').textContent = p.sessions.length;
+  document.getElementById('pers-age-gender').textContent = `${p.age} thn • ${p.gender === 'male' ? 'Laki-laki' : 'Perempuan'}`;
 
   const bmi = calculateBMI(curW, p.height);
-  setTextById('pers-bmi-score', bmi.score);
-  setTextById('pers-bmi-badge', bmi.category);
+  document.getElementById('pers-bmi-score').textContent = bmi.score;
+  document.getElementById('pers-bmi-badge').textContent = bmi.category;
+  document.getElementById('pers-inline-height').value = p.height;
+  document.getElementById('pers-inline-age').value = p.age;
 
-  const hIn = document.getElementById('pers-inline-height');
-  const aIn = document.getElementById('pers-inline-age');
-  if (hIn && document.activeElement !== hIn) hIn.value = p.height || 162;
-  if (aIn && document.activeElement !== aIn) aIn.value = p.age || 30;
+  const goal = PERSONAL_GOALS[p.goalKey] || PERSONAL_GOALS.recomp;
+  const bmr = (10 * curW) + (6.25 * p.height) - (5 * p.age) + (p.gender === 'male' ? 5 : -161);
+  const kcal = Math.round(bmr * 1.55 * goal.calMult);
+  const prot = Math.round(curW * goal.protPerKg);
 
-  const goals = getPersonalGoalsMap();
-  const goal = goals[p.goalKey] || goals.recomp;
-  const heightCm = parseFloat(p.height) || 162;
-  const ageNum = parseFloat(p.age) || 30;
-  const bmr = (10 * curW) + (6.25 * heightCm) - (5 * ageNum) + (p.gender === 'male' ? 5 : -161);
-  const kcal = Math.round(bmr * 1.55 * (goal.calMult || 1));
-  const prot = Math.round(curW * (goal.protPerKg || 1.8));
-
-  setTextById('pers-daily-kcal', `${kcal.toLocaleString('id-ID')} kkal`);
-  setTextById('pers-daily-protein', `Protein: ${prot}g / hari`);
-  setTextById('pers-goal-label', goal.label);
-  setTextById('pers-rep-range', goal.repRange);
+  document.getElementById('pers-daily-kcal').textContent = `${kcal.toLocaleString('id-ID')} kkal`;
+  document.getElementById('pers-daily-protein').textContent = `Protein: ${prot}g / hari`;
+  document.getElementById('pers-goal-label').textContent = goal.label;
+  document.getElementById('pers-rep-range').textContent = goal.repRange;
 
   renderPersonalWeightChart();
 }
 
 function handlePersonalInlineEdit() {
-  const h = parseInt(document.getElementById('pers-inline-height')?.value, 10);
-  const a = parseInt(document.getElementById('pers-inline-age')?.value, 10);
+  const h = parseInt(document.getElementById('pers-inline-height').value, 10);
+  const a = parseInt(document.getElementById('pers-inline-age').value, 10);
   if (h >= 100 && h <= 230) appState.personal.height = h;
   if (a >= 12 && a <= 99) appState.personal.age = a;
-  if (typeof saveAppState === 'function') saveAppState();
+  saveAppState();
   updatePersonalSummaryUI();
   showToast('Data tinggi & umur pribadi diperbarui!', 'success');
 }
@@ -610,8 +542,7 @@ function renderPersonalWeightChart() {
   const emptyEl = document.getElementById('weight-chart-empty');
   if (!svg || !emptyEl) return;
 
-  const sessions = appState.personal?.sessions || [];
-  const recent = [...sessions].slice(0, 12).reverse();
+  const recent = [...appState.personal.sessions].slice(0, 12).reverse();
   if (recent.length === 0) {
     svg.classList.add('hidden');
     emptyEl.classList.remove('hidden');
@@ -621,376 +552,786 @@ function renderPersonalWeightChart() {
   emptyEl.classList.add('hidden');
   svg.classList.remove('hidden');
 
-  const weights = recent.map(s => parseFloat(s.weight) || 0);
-  const minW = Math.min(...weights) - 0.5;
-  const maxW = Math.max(...weights) + 0.5;
-  const span = Math.max(0.5, maxW - minW);
+  const isDark = appState.theme === 'dark';
+  const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
+  const textColor = isDark ? '#94A3B8' : '#64748B';
+  const lineColor = isDark ? '#F5B942' : '#C88312';
+  const areaFill = isDark ? 'rgba(245,185,66,0.16)' : 'rgba(200,131,18,0.13)';
 
-  const w = 600;
-  const h = 160;
-  const padX = 36;
-  const padY = 20;
-  const plotW = w - padX * 2;
-  const plotH = h - padY * 2;
+  const width = 800, height = 175, padL = 48, padR = 24, padT = 18, padB = 26;
+  const plotW = width - padL - padR, plotH = height - padT - padB;
 
-  const points = recent.map((s, idx) => {
-    const x = padX + (recent.length === 1 ? plotW / 2 : (idx / (recent.length - 1)) * plotW);
-    const val = parseFloat(s.weight) || minW;
-    const y = padY + plotH - ((val - minW) / span) * plotH;
-    return { x, y, val, label: (s.date || '').slice(5) };
+  const weights = recent.map(s => parseFloat(s.weight));
+  let minW = Math.min(...weights), maxW = Math.max(...weights);
+  if (minW === maxW) { minW = Math.max(20, minW - 2); maxW += 2; }
+  else { const m = (maxW - minW) * 0.2; minW = Math.max(20, minW - m); maxW += m; }
+
+  const pts = recent.map((s, idx) => {
+    const w = parseFloat(s.weight);
+    const x = recent.length === 1 ? padL + plotW / 2 : padL + (idx / (recent.length - 1)) * plotW;
+    const y = padT + plotH - ((w - minW) / (maxW - minW)) * plotH;
+    return { x, y, w, s };
   });
 
-  const polylinePts = points.map(pt => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
-  const dots = points.map(pt => `
-    <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4" fill="#F5B942" />
-    <text x="${pt.x.toFixed(1)}" y="${(pt.y - 8).toFixed(1)}" text-anchor="middle" font-size="10" fill="currentColor">${pt.val.toFixed(1)}</text>
-    <text x="${pt.x.toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="9" fill="#94A3B8">${pt.label}</text>
+  const poly = pts.map(p => `${p.x},${p.y}`).join(' ');
+  const area = `${pts[0].x},${padT + plotH} ${poly} ${pts[pts.length - 1].x},${padT + plotH}`;
+
+  let grid = '';
+  for (let i = 0; i <= 3; i++) {
+    const y = padT + (i / 3) * plotH;
+    const val = (maxW - (i / 3) * (maxW - minW)).toFixed(1);
+    grid += `<line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="${gridColor}" stroke-dasharray="4 4" />
+             <text x="${padL - 8}" y="${y + 4}" fill="${textColor}" font-size="10" text-anchor="end">${val}</text>`;
+  }
+  const nodes = pts.map(p => `
+    <text x="${p.x}" y="${height - 5}" fill="${textColor}" font-size="10" text-anchor="middle">${p.s.date.slice(5)}</text>
+    <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${lineColor}" stroke="${isDark ? '#121413' : '#FFFFFF'}" stroke-width="2" />
   `).join('');
 
-  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  svg.innerHTML = `
-    <line x1="${padX}" y1="${padY}" x2="${padX}" y2="${h - padY}" stroke="#475569" stroke-width="1" opacity="0.4" />
-    <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="#475569" stroke-width="1" opacity="0.4" />
-    <polyline fill="none" stroke="#7AA387" stroke-width="2.5" points="${polylinePts}" />
-    ${dots}
-  `;
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.innerHTML = `<polygon points="${area}" fill="${areaFill}" /><polyline points="${poly}" fill="none" stroke="${lineColor}" stroke-width="3" stroke-linecap="round" />${grid}${nodes}`;
 }
 
 // =========================================================================
-// 5. SESSION LOG FORM, PRESETS & SAVE SESSION
+// 4B. DAILY & WEEKLY GYM PLANNER (COACH DIARY & CLIENT/PERSONAL DIARY)
 // =========================================================================
-function ensureDraftStructure(entity) {
-  if (!entity.draft || typeof entity.draft !== 'object') {
-    entity.draft = {};
-  }
-  if (!entity.draft.date) entity.draft.date = APP_TODAY_ISO;
-  if (entity.draft.weight === undefined || entity.draft.weight === null) {
-    entity.draft.weight = entity.currentWeight || entity.startWeight || 50.0;
-  }
-  if (!entity.draft.level) entity.draft.level = 'Pemula';
-  if (!entity.draft.focus) entity.draft.focus = 'PUSH';
-  if (typeof entity.draft.notes !== 'string') entity.draft.notes = '';
-  if (!Array.isArray(entity.draft.exercises)) entity.draft.exercises = [];
+let activePlanScopeFilter = 'ALL'; // 'ALL' | 'daily' | 'weekly'
+
+function setPlanScopeFilter(scope) {
+  activePlanScopeFilter = scope;
+  renderGymPlanPlannerPanel();
 }
 
-function syncLogFormFromEntity() {
+function handleCreateGymPlanFromForm() {
   const entity = getActiveEntity();
-  if (!entity) return;
-  ensureDraftStructure(entity);
+  syncDraftFieldsFromFormInputs(entity);
 
-  const sessions = entity.sessions || [];
-  const nextNum = sessions.length + 1;
-  setTextById('log-session-badge', editingSessionId ? 'Mode Edit Sesi' : `Sesi #${nextNum}`);
+  const titleInput = document.getElementById('gym-plan-title-input');
+  const scopeSelect = document.getElementById('gym-plan-scope-select');
+  const daySelect = document.getElementById('gym-plan-day-select');
+  const dateInput = document.getElementById('gym-plan-date-input');
 
+  const created = saveGymPlanFromDraft({
+    title: titleInput ? titleInput.value : '',
+    scope: scopeSelect ? scopeSelect.value : 'daily',
+    dayLabel: daySelect ? daySelect.value : '',
+    scheduledDate: dateInput ? dateInput.value : ''
+  });
+
+  if (created) {
+    if (titleInput) titleInput.value = '';
+    renderGymPlanPlannerPanel();
+  }
+}
+
+function handleLoadGymPlanToForm(planId) {
+  const targetDateEl = document.getElementById('gym-plan-date-input');
+  const targetDate = targetDateEl ? targetDateEl.value : '';
+  const ok = loadGymPlanToDraft(planId, targetDate);
+  if (ok) {
+    editingSessionId = null;
+    syncLogFormFromActiveEntity();
+    renderGymPlanPlannerPanel();
+  }
+}
+
+function handleDeleteGymPlan(planId) {
+  if (deleteSavedGymPlan(planId)) {
+    renderGymPlanPlannerPanel();
+  }
+}
+
+function renderGymPlanPlannerPanel() {
+  const formEl = document.getElementById('session-log-form');
+  if (!formEl) return;
+
+  const entity = getActiveEntity();
+  const plans = Array.isArray(entity.savedPlans) ? entity.savedPlans : [];
+  const isPT = appState.appMode === 'pt';
+  const diaryLabel = isPT ? `Coach Diary • ${entity.name}` : `Klien Diary • ${entity.name}`;
+
+  let panel = document.getElementById('gym-plan-planner-panel');
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.id = 'gym-plan-planner-panel';
+    panel.className = 'mb-6 rounded-2xl bg-[#F6F2EC] dark:bg-[#161817] border border-[#D5C9BA] dark:border-[#2D3330] p-4 sm:p-5 space-y-4';
+    formEl.parentNode.insertBefore(panel, formEl);
+  }
+
+  const filteredPlans = plans.filter(p => {
+    if (activePlanScopeFilter === 'ALL') return true;
+    return p.scope === activePlanScopeFilter;
+  });
+
+  const scopeBtnClass = (s) => activePlanScopeFilter === s
+    ? 'px-2.5 py-1 rounded-lg bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] border border-[#2E4536] dark:border-[#96B8A0] text-[11px] font-bold transition'
+    : 'px-2.5 py-1 rounded-lg bg-white dark:bg-[#1C1E1D] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] text-[11px] font-semibold transition';
+
+  const planCardsHTML = filteredPlans.length === 0
+    ? `<div class="rounded-xl border border-dashed border-[#D5C9BA] dark:border-[#2D3330] p-4 text-center text-xs text-slate-400">
+        Belum ada Gym Plan tersimpan untuk <strong>${entity.name}</strong>. Susun gerakan di form lalu klik <strong>Simpan Plan</strong> untuk disiapkan pagi hari atau jadwal 1 minggu ke depan.
+      </div>`
+    : `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        ${filteredPlans.map(plan => {
+          const scopeBadge = plan.scope === 'weekly'
+            ? '<span class="px-2 py-0.5 rounded-md bg-[#F5B942]/20 text-[#C88312] dark:text-[#F5B942] border border-[#F5B942]/40 text-[10px] font-bold">Mingguan</span>'
+            : '<span class="px-2 py-0.5 rounded-md bg-[#3B5945]/15 text-[#2E4536] dark:text-[#7AA387] border border-[#3B5945]/30 text-[10px] font-bold">Harian</span>';
+          const metaParts = [plan.focus, plan.level];
+          if (plan.dayLabel) metaParts.push(plan.dayLabel);
+          if (plan.scheduledDate) metaParts.push(plan.scheduledDate);
+          metaParts.push(`${plan.exercises.length} gerakan`);
+
+          const exPreview = plan.exercises.map(e => e.name).join(' • ');
+
+          return `
+            <div class="rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] p-3.5 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <div class="font-bold text-xs sm:text-sm truncate">${plan.title}</div>
+                  ${scopeBadge}
+                </div>
+                <div class="text-[11px] text-slate-400">${metaParts.join(' • ')}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">${exPreview}</div>
+              </div>
+              <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#F2ECE4] dark:border-[#252826]">
+                <button type="button" onclick="handleLoadGymPlanToForm('${plan.id}')"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#3B5945] hover:bg-[#2E4536] dark:bg-[#7AA387] dark:hover:bg-[#8DB59A] text-white dark:text-[#121413] text-[11px] font-bold transition">
+                  <i data-lucide="play" class="w-3 h-3"></i> Eksekusi ke Form
+                </button>
+                <button type="button" onclick="handleDeleteGymPlan('${plan.id}')"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-[#DF6D53] hover:bg-[#DF6D53]/10 transition" title="Hapus Plan">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>`;
+
+  panel.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs sm:text-sm font-extrabold">Susun &amp; Eksekusi Gym Plan</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#F5B942]/15 text-[#C88312] dark:text-[#F5B942] border border-[#F5B942]/35 text-[10px] font-bold">${diaryLabel}</span>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-0.5">Buat daftar gerakan pagi hari atau plan seminggu ke depan, lalu muat ke form saat hari H.</p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="setPlanScopeFilter('ALL')" class="${scopeBtnClass('ALL')}">Semua (${plans.length})</button>
+        <button type="button" onclick="setPlanScopeFilter('daily')" class="${scopeBtnClass('daily')}">Harian</button>
+        <button type="button" onclick="setPlanScopeFilter('weekly')" class="${scopeBtnClass('weekly')}">Mingguan</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+      <div class="sm:col-span-4">
+        <input id="gym-plan-title-input" type="text" placeholder="Judul plan (misal: Pagi Push / Plan Rabu)"
+          class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-semibold focus:outline-none focus:border-[#3B5945]" />
+      </div>
+      <div class="sm:col-span-2">
+        <select id="gym-plan-scope-select"
+          class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-semibold focus:outline-none focus:border-[#3B5945]">
+          <option value="daily">Harian</option>
+          <option value="weekly">Mingguan</option>
+        </select>
+      </div>
+      <div class="sm:col-span-2">
+        <select id="gym-plan-day-select"
+          class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-semibold focus:outline-none focus:border-[#3B5945]">
+          <option value="">Hari (Opsional)</option>
+          <option value="Senin">Senin</option>
+          <option value="Selasa">Selasa</option>
+          <option value="Rabu">Rabu</option>
+          <option value="Kamis">Kamis</option>
+          <option value="Jumat">Jumat</option>
+          <option value="Sabtu">Sabtu</option>
+          <option value="Minggu">Minggu</option>
+        </select>
+      </div>
+      <div class="sm:col-span-2">
+        <input id="gym-plan-date-input" type="date" value="${entity.draft?.date || TODAY_ISO}"
+          class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-semibold focus:outline-none focus:border-[#3B5945]" />
+      </div>
+      <div class="sm:col-span-2">
+        <button type="button" onclick="handleCreateGymPlanFromForm()"
+          class="w-full h-full py-2 px-3 rounded-xl bg-[#3B5945] hover:bg-[#2E4536] dark:bg-[#7AA387] dark:hover:bg-[#8DB59A] text-white dark:text-[#121413] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i> Simpan Plan
+        </button>
+      </div>
+    </div>
+
+    ${planCardsHTML}
+  `;
+
+  if (window.lucide) lucide.createIcons();
+}
+
+// =========================================================================
+// 5. WORKOUT LOGGER + PPLUL (2 SET FAILURE), PPL & ULF PRESETS + EDIT MODE
+// =========================================================================
+let editingSessionId = null;
+
+function syncDraftFieldsFromFormInputs(entity) {
+  if (!entity.draft) entity.draft = createDefaultDraft(entity.currentWeight);
   const dateEl = document.getElementById('log-date');
   const weightEl = document.getElementById('log-weight');
   const levelEl = document.getElementById('log-level');
   const focusEl = document.getElementById('log-focus');
   const notesEl = document.getElementById('log-notes');
 
-  if (dateEl) dateEl.value = entity.draft.date || APP_TODAY_ISO;
-  if (weightEl) weightEl.value = entity.draft.weight ?? (entity.currentWeight || '');
-  if (levelEl) levelEl.value = entity.draft.level || 'Pemula';
-  if (focusEl) focusEl.value = entity.draft.focus || 'PUSH';
-  if (notesEl) notesEl.value = entity.draft.notes || '';
+  if (dateEl && dateEl.value) entity.draft.date = dateEl.value;
+  if (weightEl && weightEl.value !== '') {
+    entity.draft.weight = parseFloat(weightEl.value) || entity.currentWeight;
+  }
+  if (levelEl && levelEl.value) entity.draft.level = levelEl.value;
+  if (focusEl && focusEl.value) entity.draft.focus = focusEl.value;
+  if (notesEl) entity.draft.notes = notesEl.value;
+}
 
+function renderEditSessionBanner() {
+  const formEl = document.getElementById('session-log-form');
+  if (!formEl) return;
+
+  const entity = getActiveEntity();
+  const targetSession = editingSessionId
+    ? (entity.sessions || []).find(s => s.id === editingSessionId)
+    : null;
+
+  let banner = document.getElementById('editing-session-banner');
+  if (!targetSession) {
+    if (banner) banner.remove();
+    return;
+  }
+
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'editing-session-banner';
+    formEl.parentNode.insertBefore(banner, formEl);
+  }
+
+  banner.className = 'mb-4 rounded-xl bg-[#F5B942]/15 border border-[#F5B942]/45 px-4 py-3 flex flex-wrap items-center justify-between gap-3';
+  banner.innerHTML = `
+    <div class="text-xs text-[#C88312] dark:text-[#F5B942]">
+      <strong class="font-extrabold">Mode Edit Riwayat Aktif:</strong> Sedang mengedit <strong>Sesi #${targetSession.sessionNumber}</strong> (${targetSession.date} • ${targetSession.focus}). Perubahan akan memperbarui sesi ini langsung.
+    </div>
+    <button type="button" onclick="cancelEditingHistorySession()"
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#3B5945] hover:bg-[#2E4536] dark:bg-[#7AA387] dark:hover:bg-[#8DB59A] text-white dark:text-[#121413] text-xs font-bold transition">
+      <i data-lucide="x" class="w-3.5 h-3.5"></i> Batal Edit
+    </button>
+  `;
+  if (window.lucide) lucide.createIcons();
+}
+
+function cancelEditingHistorySession() {
+  editingSessionId = null;
+  const entity = getActiveEntity();
+  entity.draft = createDefaultDraft(entity.currentWeight);
+  saveAppState();
+  syncLogFormFromActiveEntity();
+  showToast('Mode edit sesi dibatalkan.', 'info');
+}
+
+function startEditingHistorySession(sessionId) {
+  const entity = getActiveEntity();
+  const ses = (entity.sessions || []).find(s => s.id === sessionId);
+  if (!ses) {
+    showToast('Sesi tidak ditemukan untuk diedit.', 'error');
+    return;
+  }
+
+  editingSessionId = ses.id;
+  entity.draft = {
+    date: ses.date || TODAY_ISO,
+    weight: ses.weight ?? entity.currentWeight,
+    level: ses.level || 'Pemula',
+    focus: ses.focus || 'PUSH',
+    presetMode: '',
+    notes: ses.notes || '',
+    exercises: JSON.parse(JSON.stringify(ses.exercises || []))
+  };
+
+  saveAppState();
+  switchTab('log');
+  syncLogFormFromActiveEntity();
+  showToast(`Memuat Sesi #${ses.sessionNumber} ke form untuk diedit.`, 'info');
+}
+
+function updateUlfPresetButtons(activeFocus, activeMode) {
+  const entity = getActiveEntity();
+  const focusVal = activeFocus || document.getElementById('log-focus')?.value || '';
+  const modeVal = activeMode || entity.draft?.presetMode || '';
+
+  const allIds = [
+    'pplul-preset-push', 'pplul-preset-pull', 'pplul-preset-leg',
+    'pplul-preset-upper', 'pplul-preset-lower',
+    'ppl-preset-push', 'ppl-preset-pull', 'ppl-preset-leg',
+    'ulf-preset-upper', 'ulf-preset-lower', 'ulf-preset-full'
+  ];
+
+  const inactiveBtnClass = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F4F0EA] dark:bg-[#151716] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] hover:border-[#3B5945] dark:hover:border-[#7AA387] transition';
+  const activeBtnClass = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] border border-[#2E4536] dark:border-[#96B8A0] shadow-md transition';
+
+  allIds.forEach(id => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.className = inactiveBtnClass;
+  });
+
+  const pplulMap = {
+    'PUSH': 'pplul-preset-push',
+    'PULL': 'pplul-preset-pull',
+    'LEG': 'pplul-preset-leg',
+    'UPPER BODY': 'pplul-preset-upper',
+    'LOWER BODY': 'pplul-preset-lower'
+  };
+
+  if (modeVal === 'pplul' && pplulMap[focusVal]) {
+    const activeBtn = document.getElementById(pplulMap[focusVal]);
+    if (activeBtn) activeBtn.className = activeBtnClass;
+    return;
+  }
+
+  const stdMap = {
+    'PUSH': 'ppl-preset-push',
+    'PULL': 'ppl-preset-pull',
+    'LEG': 'ppl-preset-leg',
+    'UPPER BODY': 'ulf-preset-upper',
+    'LOWER BODY': 'ulf-preset-lower',
+    'FULL BODY': 'ulf-preset-full'
+  };
+
+  if (stdMap[focusVal]) {
+    const activeBtn = document.getElementById(stdMap[focusVal]);
+    if (activeBtn) activeBtn.className = activeBtnClass;
+  }
+}
+
+function applyQuickPplulPreset(focusCategory) {
+  const focusSelect = document.getElementById('log-focus');
+  if (focusSelect) focusSelect.value = focusCategory;
+
+  const entity = getActiveEntity();
+  entity.draft.presetMode = 'pplul';
+  entity.draft.focus = focusCategory;
+
+  const pplulItems = PPLUL_FAILURE_SCHEDULES[focusCategory];
+  if (pplulItems) {
+    entity.draft.exercises = pplulItems.map(item => ({
+      name: item.name,
+      targetText: `Target PPLUL (2 Set Failure): ${item.note}`,
+      sets: Array.from({ length: item.sets }, () => ({ weight: 0, reps: item.reps }))
+    }));
+
+    const notesEl = document.getElementById('log-notes');
+    if (notesEl) {
+      notesEl.value = 'PPLUL 5x/minggu • 2 set ke failure • Pemanasan 1–2 set ringan sebelum set kerja; istirahat 2–3 mnt di compound/alat besar & 1–2 mnt di isolasi.';
+      entity.draft.notes = notesEl.value;
+    }
+
+    renderLogExercises();
+    saveAppState();
+    updateUlfPresetButtons(focusCategory, 'pplul');
+    showToast(`Menu PPLUL (${focusCategory} • 2 set ke failure) dimuat!`, 'success');
+  }
+}
+
+function applyQuickPplPreset(focusCategory) {
+  const focusSelect = document.getElementById('log-focus');
+  if (focusSelect) focusSelect.value = focusCategory;
+  getActiveEntity().draft.presetMode = 'ppl';
+  fillAutomaticGuideTemplate();
+  updateUlfPresetButtons(focusCategory, 'ppl');
+}
+
+function applyQuickUlfPreset(focusCategory) {
+  const focusSelect = document.getElementById('log-focus');
+  if (focusSelect) focusSelect.value = focusCategory;
+  getActiveEntity().draft.presetMode = 'ulf';
+  fillAutomaticGuideTemplate();
+  updateUlfPresetButtons(focusCategory, 'ulf');
+}
+
+function syncLogFormFromActiveEntity() {
+  const entity = getActiveEntity();
+  if (!entity.draft) entity.draft = createDefaultDraft(entity.currentWeight);
+
+  const editingSes = editingSessionId
+    ? (entity.sessions || []).find(s => s.id === editingSessionId)
+    : null;
+
+  if (editingSessionId && !editingSes) {
+    editingSessionId = null;
+  }
+
+  const badgeEl = document.getElementById('log-session-badge');
+  const saveBtnTextEl = document.getElementById('log-save-btn-text');
+
+  if (editingSes) {
+    if (badgeEl) badgeEl.textContent = `Edit Sesi #${editingSes.sessionNumber}`;
+    if (saveBtnTextEl) saveBtnTextEl.textContent = `Simpan Perubahan Sesi #${editingSes.sessionNumber}`;
+  } else {
+    const nextSessionNum = entity.sessions.length + 1;
+    if (badgeEl) badgeEl.textContent = `Sesi #${nextSessionNum}`;
+    if (saveBtnTextEl) {
+      saveBtnTextEl.textContent = appState.appMode === 'pt'
+        ? 'Simpan Sesi Pertemuan PT'
+        : 'Simpan Sesi Latihan';
+    }
+  }
+
+  document.getElementById('log-date').value = editingSes
+    ? (entity.draft.date || editingSes.date || TODAY_ISO)
+    : (entity.draft.date || TODAY_ISO);
+  document.getElementById('log-weight').value = editingSes
+    ? (entity.draft.weight ?? editingSes.weight ?? entity.currentWeight)
+    : entity.currentWeight;
+  document.getElementById('log-level').value = entity.draft.level || 'Pemula';
+  document.getElementById('log-focus').value = entity.draft.focus || 'PUSH';
+  document.getElementById('log-notes').value = entity.draft.notes || '';
+
+  renderEditSessionBanner();
+  renderGymPlanPlannerPanel();
+  updateUlfPresetButtons(entity.draft.focus, entity.draft.presetMode);
   renderLogExercises();
-  updateLiveVolume();
+}
+
+function calculateDraftVolume() {
+  const entity = getActiveEntity();
+  let vol = 0;
+  (entity.draft.exercises || []).forEach(ex => {
+    ex.sets.forEach(st => {
+      const w = parseFloat(st.weight) || 0;
+      const m = String(st.reps).match(/\d+/);
+      const r = m ? parseInt(m[0], 10) : 0;
+      vol += w * r;
+    });
+  });
+  const badge = document.getElementById('log-live-volume');
+  if (badge) badge.textContent = `Volume: ${vol.toLocaleString('id-ID')} kg`;
+  return vol;
 }
 
 function renderLogExercises() {
   const container = document.getElementById('log-exercises-container');
   if (!container) return;
   const entity = getActiveEntity();
-  if (!entity) return;
-  ensureDraftStructure(entity);
-
-  const exercises = entity.draft.exercises;
+  const exercises = entity.draft.exercises || [];
   container.innerHTML = '';
 
   exercises.forEach((ex, exIdx) => {
-    if (!Array.isArray(ex.sets)) ex.sets = [{ weight: 0, reps: '10-15' }];
+    const card = document.createElement('div');
+    card.className = 'rounded-2xl bg-[#F6F2EC] dark:bg-[#161817] border border-[#D5C9BA] dark:border-[#2D3330] p-4 sm:p-5 space-y-4';
 
-    const setsHTML = ex.sets.map((s, sIdx) => `
-      <div class="grid grid-cols-12 gap-2 items-center text-xs">
-        <div class="col-span-2 font-bold text-slate-400">Set ${sIdx + 1}</div>
-        <div class="col-span-5">
-          <input type="number" step="0.5" min="0" value="${s.weight ?? 0}"
-            oninput="updateSetField(${exIdx}, ${sIdx}, 'weight', this.value)"
-            placeholder="Beban (kg)"
-            class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold" />
+    const setsRows = ex.sets.map((st, setIdx) => `
+      <div class="grid grid-cols-12 gap-2 sm:gap-3 items-center">
+        <div class="col-span-3">
+          <div class="w-full py-2 px-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-center text-xs font-bold text-slate-600 dark:text-slate-300">
+            Set ${setIdx + 1}
+          </div>
+        </div>
+        <div class="col-span-4 relative">
+          <input type="number" step="0.5" value="${st.weight}" placeholder="0 kg"
+            onchange="updateDraftSet(${exIdx}, ${setIdx}, 'weight', this.value)"
+            class="w-full py-2 px-3 pr-8 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-center text-xs font-bold focus:outline-none focus:border-[#F5B942]" />
+          <span class="absolute right-2.5 top-2 text-[11px] text-slate-400 pointer-events-none">kg</span>
         </div>
         <div class="col-span-4">
-          <input type="text" value="${s.reps ?? ''}"
-            oninput="updateSetField(${exIdx}, ${sIdx}, 'reps', this.value)"
-            placeholder="Reps (mis. 12)"
-            class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold" />
+          <input type="text" value="${st.reps}" placeholder="10-15"
+            onchange="updateDraftSet(${exIdx}, ${setIdx}, 'reps', this.value)"
+            class="w-full py-2 px-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-center text-xs font-bold focus:outline-none focus:border-[#F5B942]" />
         </div>
-        <div class="col-span-1 text-right">
-          ${ex.sets.length > 1 ? `
-            <button type="button" onclick="removeSetFromExercise(${exIdx}, ${sIdx})"
-              class="p-1.5 rounded-lg text-slate-400 hover:text-[#DF6D53]" title="Hapus Set">✕</button>
-          ` : ''}
+        <div class="col-span-1 flex justify-end">
+          <button type="button" onclick="removeDraftSet(${exIdx}, ${setIdx})" title="Hapus Set"
+            class="p-2 rounded-xl text-slate-400 hover:text-[#DF6D53] dark:hover:text-[#F28B72] transition">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
         </div>
       </div>
     `).join('');
 
-    const card = document.createElement('div');
-    card.className = 'rounded-2xl bg-[#F6F2EC] dark:bg-[#161817] border border-[#D5C9BA] dark:border-[#2D3330] p-4 space-y-3';
+    const safeName = (ex.name || '').replace(/'/g, "\\'");
     card.innerHTML = `
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex-1 min-w-[200px]">
-          <input type="text" list="exercise-guide-datalist" value="${ex.name || ''}"
-            oninput="updateExerciseName(${exIdx}, this.value)"
-            placeholder="Nama Gerakan (mis. Machine Chest Press)"
-            class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-extrabold" />
-          <div class="text-[11px] text-slate-400 mt-1">${ex.targetText || 'Target: 3 set × 10–15 repetisi'}</div>
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex-1">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#DF6D53] dark:bg-[#F28B72] text-white dark:text-[#121413] text-xs font-extrabold shadow-sm">#${exIdx + 1}</span>
+            <input type="text" list="exercise-guide-datalist" value="${ex.name}" placeholder="Ketik atau pilih gerakan latihan..."
+              onchange="updateDraftExerciseName(${exIdx}, this.value)"
+              class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-sm font-bold focus:outline-none focus:border-[#3B5945]" />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2 ml-1">
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-[#C88312] dark:text-[#F5B942]">
+              <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>${ex.targetText || 'Target: 3 set × 10–15 repetisi (Istirahat 90 dtk)'}</span>
+            </div>
+            <button type="button" onclick="previewExerciseTutorialByName('${safeName}')"
+              class="inline-flex items-center gap-1 text-[11px] font-bold text-[#3B5945] hover:text-[#2E4536] dark:text-[#7AA387] dark:hover:text-[#96B8A0] transition">
+              <i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Tutorial &amp; Video
+            </button>
+          </div>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button type="button" onclick="addSetToExercise(${exIdx})"
-            class="px-3 py-1.5 rounded-xl bg-[#3B5945]/15 text-[#3B5945] dark:text-[#7AA387] border border-[#3B5945]/30 text-xs font-bold">
-            + Set
-          </button>
-          <button type="button" onclick="removeExerciseCard(${exIdx})"
-            class="px-3 py-1.5 rounded-xl bg-[#DF6D53]/15 text-[#C85339] dark:text-[#F28B72] border border-[#DF6D53]/30 text-xs font-bold">
-            Hapus
-          </button>
-        </div>
+        <button type="button" onclick="removeDraftExercise(${exIdx})" title="Hapus Gerakan"
+          class="p-2 rounded-xl text-slate-400 hover:text-[#DF6D53] dark:hover:text-[#F28B72] hover:bg-[#DF6D53]/10 transition">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+        </button>
       </div>
-      <div class="space-y-2">${setsHTML}</div>
+
+      <div class="grid grid-cols-12 gap-2 sm:gap-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">
+        <div class="col-span-3">SET</div>
+        <div class="col-span-4 text-center">BEBAN (KG)</div>
+        <div class="col-span-4 text-center">REPS</div>
+        <div class="col-span-1"></div>
+      </div>
+
+      <div class="space-y-2">${setsRows}</div>
+
+      <div>
+        <button type="button" onclick="addDraftSet(${exIdx})"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#F5B942]/15 hover:bg-[#F5B942]/25 border border-[#F5B942]/45 text-[#C88312] dark:text-[#F5B942] text-xs font-bold transition">
+          + Tambah Set
+        </button>
+      </div>
     `;
     container.appendChild(card);
   });
+
+  calculateDraftVolume();
+  if (window.lucide) lucide.createIcons();
 }
 
-function updateExerciseName(exIdx, val) {
+function updateDraftExerciseName(exIdx, val) {
   const entity = getActiveEntity();
-  if (!entity?.draft?.exercises?.[exIdx]) return;
   entity.draft.exercises[exIdx].name = val;
-  if (typeof saveAppState === 'function') saveAppState();
-}
-
-function updateSetField(exIdx, sIdx, field, val) {
-  const entity = getActiveEntity();
-  const setObj = entity?.draft?.exercises?.[exIdx]?.sets?.[sIdx];
-  if (!setObj) return;
-  setObj[field] = field === 'weight' ? (parseFloat(val) || 0) : val;
-  if (typeof saveAppState === 'function') saveAppState();
-  updateLiveVolume();
-}
-
-function addSetToExercise(exIdx) {
-  const entity = getActiveEntity();
-  const ex = entity?.draft?.exercises?.[exIdx];
-  if (!ex) return;
-  const last = ex.sets[ex.sets.length - 1] || { weight: 0, reps: '10-15' };
-  ex.sets.push({ weight: last.weight || 0, reps: last.reps || '10-15' });
-  if (typeof saveAppState === 'function') saveAppState();
+  const found = EXERCISE_GUIDES.find(e => e.name.toLowerCase() === val.toLowerCase());
+  if (found) {
+    entity.draft.exercises[exIdx].targetText = `Target: ${found.sets} set × ${found.reps} repetisi (Istirahat ${found.rest})`;
+  }
+  saveAppState();
   renderLogExercises();
-  updateLiveVolume();
 }
 
-function removeSetFromExercise(exIdx, sIdx) {
+function updateDraftSet(exIdx, setIdx, field, val) {
   const entity = getActiveEntity();
-  const ex = entity?.draft?.exercises?.[exIdx];
-  if (!ex || ex.sets.length <= 1) return;
-  ex.sets.splice(sIdx, 1);
-  if (typeof saveAppState === 'function') saveAppState();
+  entity.draft.exercises[exIdx].sets[setIdx][field] = field === 'weight' ? (parseFloat(val) || 0) : val;
+  calculateDraftVolume();
+  saveAppState();
+}
+
+function addDraftSet(exIdx) {
+  const sets = getActiveEntity().draft.exercises[exIdx].sets;
+  const last = sets[sets.length - 1] || { weight: 0, reps: '10-12' };
+  sets.push({ weight: last.weight, reps: last.reps });
   renderLogExercises();
-  updateLiveVolume();
+  saveAppState();
+}
+
+function removeDraftSet(exIdx, setIdx) {
+  const sets = getActiveEntity().draft.exercises[exIdx].sets;
+  if (sets.length <= 1) {
+    showToast('Minimal 1 set per gerakan.', 'error');
+    return;
+  }
+  sets.splice(setIdx, 1);
+  renderLogExercises();
+  saveAppState();
 }
 
 function addNewExerciseCard() {
-  const entity = getActiveEntity();
-  if (!entity) return;
-  ensureDraftStructure(entity);
-  entity.draft.exercises.push({
+  getActiveEntity().draft.exercises.push({
     name: '',
-    targetText: 'Target: 3 set × 10–15 repetisi (Istirahat 90 dtk)',
+    targetText: 'Target: 3 set × 10–12 repetisi (Istirahat 90 dtk)',
     sets: [
-      { weight: 0, reps: '10-15' },
-      { weight: 0, reps: '10-15' },
-      { weight: 0, reps: '10-15' }
+      { weight: 0, reps: '10-12' },
+      { weight: 0, reps: '10-12' },
+      { weight: 0, reps: '10-12' }
     ]
   });
-  if (typeof saveAppState === 'function') saveAppState();
   renderLogExercises();
+  saveAppState();
 }
 
-function removeExerciseCard(exIdx) {
-  const entity = getActiveEntity();
-  if (!entity?.draft?.exercises) return;
-  entity.draft.exercises.splice(exIdx, 1);
-  if (typeof saveAppState === 'function') saveAppState();
+function removeDraftExercise(exIdx) {
+  const list = getActiveEntity().draft.exercises;
+  if (list.length <= 1) {
+    showToast('Minimal harus ada 1 gerakan latihan.', 'error');
+    return;
+  }
+  list.splice(exIdx, 1);
   renderLogExercises();
-  updateLiveVolume();
+  saveAppState();
 }
 
-function computeDraftMetrics(exercises) {
-  let totalSets = 0;
-  let totalVolume = 0;
-  (exercises || []).forEach(ex => {
-    (ex.sets || []).forEach(s => {
-      totalSets += 1;
-      const w = parseFloat(s.weight) || 0;
-      const repMatch = String(s.reps || '').match(/\d+/);
-      const r = repMatch ? parseInt(repMatch[0], 10) : 0;
-      totalVolume += w * r;
-    });
-  });
-  return { totalSets, totalVolume: Math.round(totalVolume) };
-}
-
-function updateLiveVolume() {
+function fillAutomaticGuideTemplate() {
+  const focus = document.getElementById('log-focus').value;
+  const level = document.getElementById('log-level').value;
+  const mappedLevel = level === 'Lanjutan' ? 'advance' : 'beginner';
   const entity = getActiveEntity();
-  const metrics = computeDraftMetrics(entity?.draft?.exercises || []);
-  setTextById('log-live-volume', `Volume: ${metrics.totalVolume.toLocaleString('id-ID')} kg`);
-}
-
-function fillAutomaticGuideTemplate(setCountOverride = null) {
-  const entity = getActiveEntity();
-  if (!entity) return;
-  ensureDraftStructure(entity);
-
-  const levelEl = document.getElementById('log-level');
-  const focusEl = document.getElementById('log-focus');
-  const level = levelEl ? levelEl.value : (entity.draft.level || 'Pemula');
-  const focus = focusEl ? focusEl.value : (entity.draft.focus || 'PUSH');
-
-  entity.draft.level = level;
   entity.draft.focus = focus;
+  entity.draft.level = level;
 
-  const guides = getExerciseGuidesList();
-  const matched = guides.filter(g => {
-    const fMatch = focus === 'FULL BODY' || g.focus === focus || (focus === 'UPPER BODY' && (g.focus === 'PUSH' || g.focus === 'PULL')) || (focus === 'LOWER BODY' && g.focus === 'LEG');
-    return fMatch;
-  });
+  const mode = entity.draft.presetMode || '';
 
-  const chosen = (matched.length > 0 ? matched : guides).slice(0, 4);
-  entity.draft.exercises = chosen.map(g => {
-    const setsNum = setCountOverride || g.sets || 3;
-    return {
-      name: g.name,
-      targetText: `Target: ${setsNum} set × ${g.reps} repetisi (Istirahat ${g.rest})`,
-      sets: Array.from({ length: setsNum }, () => ({ weight: 0, reps: g.reps }))
-    };
-  });
+  if (mode === 'pplul' && PPLUL_FAILURE_SCHEDULES[focus]) {
+    applyQuickPplulPreset(focus);
+    return;
+  }
 
-  if (typeof saveAppState === 'function') saveAppState();
+  if (mode === 'ppl' && PPL_SCHEDULES[mappedLevel] && PPL_SCHEDULES[mappedLevel][focus]) {
+    entity.draft.exercises = PPL_SCHEDULES[mappedLevel][focus].map(item => ({
+      name: item.name,
+      targetText: `Target PPL (${mappedLevel === 'advance' ? 'Advance' : 'Beginner'}): ${item.note}`,
+      sets: Array.from({ length: item.sets }, () => ({ weight: 0, reps: item.reps }))
+    }));
+    renderLogExercises();
+    saveAppState();
+    updateUlfPresetButtons(focus, 'ppl');
+    showToast(`Template PPL (${focus}) dimuat!`, 'success');
+    return;
+  }
+
+  if (ULF_SCHEDULES[mappedLevel] && ULF_SCHEDULES[mappedLevel][focus]) {
+    entity.draft.exercises = ULF_SCHEDULES[mappedLevel][focus].map(item => ({
+      name: item.name,
+      targetText: `Target ULF (${mappedLevel === 'advance' ? 'Advance' : 'Beginner'}): ${item.note}`,
+      sets: Array.from({ length: item.sets }, () => ({ weight: 0, reps: item.reps }))
+    }));
+
+    const notesEl = document.getElementById('log-notes');
+    if (notesEl) {
+      if (mappedLevel === 'beginner' && !notesEl.value.trim()) {
+        notesEl.value = 'Target ULF Beginner: RIR 2–3 (sisakan 2–3 repetisi sebelum gagal, fokus kontrol gerakan).';
+      } else if (mappedLevel === 'advance' && notesEl.value.includes('Target ULF Beginner')) {
+        notesEl.value = '';
+      }
+      entity.draft.notes = notesEl.value;
+    }
+
+    renderLogExercises();
+    saveAppState();
+    updateUlfPresetButtons(focus, 'ulf');
+    showToast(`Template ULF (${focus} • ${mappedLevel === 'advance' ? 'Advance' : 'Beginner'}) berhasil dimuat!`, 'success');
+    return;
+  }
+
+  const guideLevel = level === 'Lanjutan' ? 'Lanjutan' : 'Pemula';
+  let matches = EXERCISE_GUIDES.filter(e => e.focus === focus && e.level === guideLevel);
+  if (matches.length < 5) {
+    matches = EXERCISE_GUIDES.filter(e => e.focus === focus);
+  }
+
+  entity.draft.exercises = matches.slice(0, 5).map(e => ({
+    name: e.name,
+    targetText: `Target: ${e.sets} set × ${e.reps} repetisi (Istirahat ${e.rest})`,
+    sets: Array.from({ length: e.sets }, () => ({ weight: 0, reps: e.reps }))
+  }));
+
   renderLogExercises();
-  updateLiveVolume();
-}
-
-function applyQuickPplulPreset(focusName) {
-  const focusEl = document.getElementById('log-focus');
-  if (focusEl) focusEl.value = focusName;
-  fillAutomaticGuideTemplate(2);
-  showToast(`Template PPLUL (2 Set Failure) ${focusName} dimuat!`, 'info');
-}
-
-function applyQuickPplPreset(focusName) {
-  const focusEl = document.getElementById('log-focus');
-  if (focusEl) focusEl.value = focusName;
-  fillAutomaticGuideTemplate(3);
-  showToast(`Template PPL ${focusName} dimuat!`, 'info');
-}
-
-function applyQuickUlfPreset(focusName) {
-  const focusEl = document.getElementById('log-focus');
-  if (focusEl) focusEl.value = focusName;
-  fillAutomaticGuideTemplate(3);
-  showToast(`Template ULF ${focusName} dimuat!`, 'info');
+  saveAppState();
+  updateUlfPresetButtons(focus, '');
+  showToast(`${entity.draft.exercises.length} gerakan otomatis (${focus} • ${guideLevel}) berhasil dimuat!`, 'success');
 }
 
 function saveCurrentSession() {
   const entity = getActiveEntity();
-  if (!entity) return;
-  ensureDraftStructure(entity);
+  const date = document.getElementById('log-date').value || TODAY_ISO;
+  const weight = parseFloat(document.getElementById('log-weight').value) || entity.currentWeight;
+  const level = document.getElementById('log-level').value;
+  const focus = document.getElementById('log-focus').value;
+  const notes = document.getElementById('log-notes').value.trim();
 
-  const dateVal = document.getElementById('log-date')?.value || APP_TODAY_ISO;
-  const weightVal = parseFloat(document.getElementById('log-weight')?.value) || parseFloat(entity.currentWeight) || 50.0;
-  const levelVal = document.getElementById('log-level')?.value || 'Pemula';
-  const focusVal = document.getElementById('log-focus')?.value || 'PUSH';
-  const notesVal = (document.getElementById('log-notes')?.value || '').trim();
+  const validExercises = entity.draft.exercises.filter(ex => ex.name && ex.name.trim() !== '');
+  if (validExercises.length === 0) {
+    showToast('Isi minimal satu nama gerakan latihan terlebih dahulu.', 'error');
+    return;
+  }
 
-  const cleanedExercises = (entity.draft.exercises || [])
-    .filter(ex => (ex.name || '').trim().length > 0)
-    .map(ex => ({
-      name: ex.name.trim(),
-      targetText: ex.targetText || 'Target: 3 set × 10–15 repetisi',
-      sets: (ex.sets || []).map(s => ({
-        weight: parseFloat(s.weight) || 0,
-        reps: String(s.reps || '0')
-      }))
-    }));
-
-  const metrics = computeDraftMetrics(cleanedExercises);
-  if (!Array.isArray(entity.sessions)) entity.sessions = [];
+  const totalVolume = calculateDraftVolume();
+  const totalSets = validExercises.reduce((sum, ex) => sum + ex.sets.length, 0);
+  const clonedExercises = JSON.parse(JSON.stringify(validExercises));
 
   if (editingSessionId) {
     const idx = entity.sessions.findIndex(s => s.id === editingSessionId);
-    if (idx > -1) {
-      const oldNum = entity.sessions[idx].sessionNumber || (idx + 1);
-      entity.sessions[idx] = {
-        id: editingSessionId,
-        sessionNumber: oldNum,
-        date: dateVal,
-        weight: weightVal,
-        level: levelVal,
-        focus: focusVal,
-        notes: notesVal,
-        exercises: cleanedExercises,
-        totalSets: metrics.totalSets,
-        totalVolume: metrics.totalVolume
-      };
+    if (idx !== -1) {
+      const existing = entity.sessions[idx];
+      entity.sessions[idx] = Object.assign({}, existing, {
+        date,
+        weight,
+        level,
+        focus,
+        notes,
+        totalVolume,
+        totalSets,
+        exercises: clonedExercises
+      });
+
+      const updatedNum = entity.sessions[idx].sessionNumber;
+      editingSessionId = null;
+      entity.currentWeight = weight;
+      entity.draft.notes = '';
+      document.getElementById('log-notes').value = '';
+
+      saveAppState();
+      refreshActiveContextUI();
+      showToast(`Perubahan Sesi #${updatedNum} (${entity.name}) berhasil disimpan!`, 'success');
+      return;
     }
     editingSessionId = null;
-    showToast('Sesi latihan berhasil diperbarui!', 'success');
-  } else {
-    const newSession = {
-      id: 'ses-' + Date.now(),
-      sessionNumber: entity.sessions.length + 1,
-      date: dateVal,
-      weight: weightVal,
-      level: levelVal,
-      focus: focusVal,
-      notes: notesVal,
-      exercises: cleanedExercises,
-      totalSets: metrics.totalSets,
-      totalVolume: metrics.totalVolume
-    };
-    entity.sessions.unshift(newSession);
-    showToast(`Sesi #${newSession.sessionNumber} berhasil disimpan!`, 'success');
   }
 
-  entity.currentWeight = weightVal;
-  if (!entity.startWeight) entity.startWeight = weightVal;
-  entity.draft.date = APP_TODAY_ISO;
-  entity.draft.weight = weightVal;
+  const sessionNumber = entity.sessions.length + 1;
+  const newSession = {
+    id: 'ses-' + Date.now(),
+    sessionNumber,
+    date,
+    weight,
+    level,
+    focus,
+    notes,
+    totalVolume,
+    totalSets,
+    exercises: clonedExercises
+  };
+
+  entity.sessions.unshift(newSession);
+  entity.currentWeight = weight;
+  if (appState.appMode === 'personal' && entity.sessions.length === 1) {
+    entity.startWeight = weight;
+  }
+
+  if (entity.photoFolders.length > 0 && entity.sessions.length === 1) {
+    entity.photoFolders[0].weight = weight;
+  }
+
   entity.draft.notes = '';
+  document.getElementById('log-notes').value = '';
 
-  if (typeof saveAppState === 'function') saveAppState();
+  saveAppState();
   refreshActiveContextUI();
+
+  if (appState.appMode === 'pt') {
+    const rem = Math.max(0, (parseInt(entity.totalQuota, 10) || 10) - entity.sessions.length);
+    showToast(`Sesi #${sessionNumber} (${entity.name}) tersimpan! Sisa kuota: ${rem}x.`, 'success');
+  } else {
+    showToast(`Sesi Pribadi #${sessionNumber} berhasil disimpan!`, 'success');
+  }
 }
 
 // =========================================================================
-// 6. EXERCISE GUIDES & MODAL
+// 6. TAB 2: PANDUAN GERAKAN
 // =========================================================================
-function populateExerciseDatalist() {
-  const dl = document.getElementById('exercise-guide-datalist');
-  if (!dl) return;
-  const guides = getExerciseGuidesList();
-  dl.innerHTML = guides.map(e => `<option value="${e.name}">${e.focus} • ${e.level}</option>`).join('');
-}
+let guideLevelFilter = 'ALL';
+let guideFocusFilter = 'ALL';
+let activeGuideModalId = null;
 
 function setGuideLevelFilter(lvl) {
   guideLevelFilter = lvl;
-  ['ALL', 'Pemula', 'Lanjutan'].forEach(k => {
-    const btn = document.getElementById(`guide-lvl-${k}`);
+  ['ALL', 'Pemula', 'Lanjutan'].forEach(l => {
+    const btn = document.getElementById(`guide-lvl-${l}`);
     if (!btn) return;
-    btn.className = k === lvl
+    btn.className = l === lvl
       ? 'px-3 py-1.5 rounded-lg bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] shadow-sm font-bold transition'
-      : 'px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 transition';
+      : 'px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
   });
   renderExerciseGuides();
 }
@@ -1001,135 +1342,142 @@ function setGuideFocusFilter(foc) {
 }
 
 function renderExerciseGuides() {
-  const grid = document.getElementById('exercise-guides-grid');
-  const pillsEl = document.getElementById('guide-focus-pills');
-  if (!grid) return;
-
-  const guides = getExerciseGuidesList();
-  const entity = getActiveEntity();
-  const mastered = entity?.masteredIds || [];
-  setTextById('guide-mastered-badge', `${mastered.length}/${guides.length} Dipahami`);
-
-  const focuses = ['ALL', ...Array.from(new Set(guides.map(g => g.focus).filter(Boolean)))];
-  if (pillsEl) {
-    pillsEl.innerHTML = focuses.map(f => {
-      const active = f === guideFocusFilter;
+  const pillsBox = document.getElementById('guide-focus-pills');
+  if (pillsBox) {
+    pillsBox.innerHTML = FOCUS_CATEGORIES.map(cat => {
+      const active = guideFocusFilter === cat.id;
       return `
-        <button type="button" onclick="setGuideFocusFilter('${f}')"
-          class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+        <button type="button" onclick="setGuideFocusFilter('${cat.id}')"
+          class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
             active
-              ? 'bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] border-[#3B5945]'
-              : 'bg-[#F4F0EA] dark:bg-[#151716] text-slate-600 dark:text-slate-300 border-[#D5C9BA] dark:border-[#2D3330]'
+              ? 'bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] border border-[#2E4536] dark:border-[#96B8A0] shadow-md'
+              : 'bg-[#F4F0EA] dark:bg-[#151716] text-slate-600 dark:text-slate-300 border border-[#D5C9BA] dark:border-[#2D3330] hover:border-[#3B5945]'
           }">
-          ${f === 'ALL' ? 'Semua Fokus' : f}
+          ${cat.label}
         </button>
       `;
     }).join('');
   }
 
-  const query = (document.getElementById('guide-search-input')?.value || '').trim().toLowerCase();
-  const filtered = guides.filter(g => {
-    if (guideLevelFilter !== 'ALL' && g.level !== guideLevelFilter) return false;
-    if (guideFocusFilter !== 'ALL' && g.focus !== guideFocusFilter) return false;
-    if (query) {
-      const hay = `${g.name || ''} ${g.muscles || ''} ${g.focus || ''}`.toLowerCase();
-      if (!hay.includes(query)) return false;
-    }
-    return true;
+  const entity = getActiveEntity();
+  const mastered = entity.masteredIds || [];
+  const counterBadge = document.getElementById('guide-mastered-badge');
+  if (counterBadge) {
+    counterBadge.textContent = `${mastered.length}/${EXERCISE_GUIDES.length} Dipahami`;
+  }
+
+  const grid = document.getElementById('exercise-guides-grid');
+  if (!grid) return;
+
+  const query = (document.getElementById('guide-search-input')?.value || '').toLowerCase().trim();
+  const filtered = EXERCISE_GUIDES.filter(ex => {
+    const matchLvl = guideLevelFilter === 'ALL' || ex.level === guideLevelFilter;
+    const matchFoc = guideFocusFilter === 'ALL' || ex.focus === guideFocusFilter;
+    const matchQ = !query || ex.name.toLowerCase().includes(query) || ex.muscles.toLowerCase().includes(query);
+    return matchLvl && matchFoc && matchQ;
   });
 
   if (filtered.length === 0) {
-    grid.innerHTML = `<div class="col-span-full py-10 text-center text-xs text-slate-400">Tidak ada gerakan yang cocok dengan filter.</div>`;
+    grid.innerHTML = `<div class="col-span-full py-10 text-center text-xs text-slate-400">Tidak ada gerakan yang sesuai dengan pencarian Anda.</div>`;
     return;
   }
 
   grid.innerHTML = filtered.map(ex => {
-    const isDone = mastered.includes(ex.id);
+    const isMastered = mastered.includes(ex.id);
+    const lvlBadge = ex.level === 'Pemula'
+      ? 'bg-[#F5B942]/15 text-[#C88312] dark:text-[#F5B942] border border-[#F5B942]/40'
+      : 'bg-[#DF6D53]/15 text-[#C85339] dark:text-[#F28B72] border border-[#DF6D53]/40';
+
     return `
-      <div class="rounded-2xl bg-[#F6F2EC] dark:bg-[#161817] border border-[#D5C9BA] dark:border-[#2D3330] p-4 flex flex-col justify-between gap-3">
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2 py-0.5 rounded-md bg-[#3B5945]/15 text-[#3B5945] dark:text-[#7AA387] text-[10px] font-bold uppercase">${ex.focus || '-'}</span>
-            <span class="text-[10px] font-bold text-slate-400">${ex.level || '-'}</span>
-          </div>
-          <h3 class="font-extrabold text-sm">${ex.name}</h3>
-          <p class="text-[11px] font-mono font-bold text-[#C88312] dark:text-[#F5B942]">${ex.sets || 3} set × ${ex.reps || '10-15'} reps (${ex.rest || '90 dtk'})</p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">Otot: ${ex.muscles || '-'}</p>
-        </div>
-        <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-[#D5C9BA]/60 dark:border-[#2D3330]">
-          <button type="button" onclick="openGuideTutorialModal('${ex.id}')"
-            class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] text-[11px] font-bold">
-            Panduan
-          </button>
-          <div class="flex items-center gap-1">
+      <div class="rounded-2xl bg-[#F6F2EC] dark:bg-[#161817] border ${isMastered ? 'border-[#3B5945] dark:border-[#7AA387]' : 'border-[#D5C9BA] dark:border-[#2D3330]'} p-5 flex flex-col justify-between transition hover:border-[#3B5945] dark:hover:border-[#7AA387]">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-[#3B5945]/15 text-[#2E4536] dark:text-[#7AA387] border border-[#3B5945]/30 text-[10px] font-bold uppercase">${ex.focus}</span>
+              <span class="px-2.5 py-0.5 rounded-md border text-[10px] font-bold ${lvlBadge}">${ex.level}</span>
+            </div>
             <button type="button" onclick="toggleExerciseMastered('${ex.id}')"
-              class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold ${
-                isDone
-                  ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/40'
-                  : 'bg-[#F4F0EA] dark:bg-[#252826] text-slate-500'
-              }">
-              ${isDone ? 'Paham' : 'Tandai'}
-            </button>
-            <button type="button" onclick="addExerciseToSessionForm('${ex.id}')"
-              class="px-2.5 py-1.5 rounded-xl bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] text-[11px] font-bold">
-              + Form
+              class="inline-flex items-center gap-1.5 text-xs font-semibold transition ${isMastered ? 'text-[#3B5945] dark:text-[#7AA387] font-bold' : 'text-slate-400 hover:text-[#3B5945] dark:hover:text-slate-200'}">
+              <span class="w-2.5 h-2.5 rounded-full ${isMastered ? 'bg-[#3B5945] dark:bg-[#7AA387]' : 'bg-slate-400'}"></span>
+              ${isMastered ? 'Sudah Paham' : 'Tandai Paham'}
             </button>
           </div>
+
+          <h3 class="text-base font-bold mb-1">${ex.name}</h3>
+          <div class="text-xs font-mono font-bold text-[#C88312] dark:text-[#F5B942] mb-3">
+            ${ex.sets} set × ${ex.reps} repetisi (Istirahat ${ex.rest})
+          </div>
+
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+            ${ex.steps}
+          </p>
+        </div>
+
+        <div class="pt-3 border-t border-[#D5C9BA] dark:border-[#2D3330] flex items-center justify-between">
+          <button type="button" onclick="openGuideTutorialModal('${ex.id}')"
+            class="inline-flex items-center gap-2 text-xs font-bold text-[#3B5945] dark:text-[#7AA387] hover:underline transition">
+            <span class="w-5 h-5 rounded-full bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] inline-flex items-center justify-center">
+              <i data-lucide="play" class="w-2.5 h-2.5 fill-current ml-0.5"></i>
+            </span>
+            Lihat Video Gerakan
+          </button>
+          <button type="button" onclick="addExerciseToSessionForm('${ex.id}')"
+            class="text-[11px] font-bold text-[#C88312] dark:text-[#F5B942] hover:underline transition">
+            + Tambahkan ke Form
+          </button>
         </div>
       </div>
     `;
   }).join('');
+
+  if (window.lucide) lucide.createIcons();
 }
 
 function toggleExerciseMastered(exId) {
   const entity = getActiveEntity();
-  if (!entity) return;
-  if (!Array.isArray(entity.masteredIds)) entity.masteredIds = [];
+  if (!entity.masteredIds) entity.masteredIds = [];
   const idx = entity.masteredIds.indexOf(exId);
   if (idx > -1) entity.masteredIds.splice(idx, 1);
   else {
     entity.masteredIds.push(exId);
     showToast('Gerakan ditandai sudah dipahami!', 'success');
   }
-  if (typeof saveAppState === 'function') saveAppState();
+  saveAppState();
   renderExerciseGuides();
 }
 
 function openGuideTutorialModal(exId) {
-  const ex = getExerciseGuidesList().find(i => i.id === exId);
+  const ex = EXERCISE_GUIDES.find(i => i.id === exId);
   if (!ex) return;
   activeGuideModalId = ex.id;
 
-  const badgesEl = document.getElementById('modal-guide-badges');
-  if (badgesEl) {
-    badgesEl.innerHTML = `
-      <span class="px-2.5 py-0.5 rounded-md bg-[#3B5945]/15 text-[#3B5945] dark:text-[#7AA387] text-[10px] font-bold uppercase">${ex.focus || '-'}</span>
-      <span class="px-2.5 py-0.5 rounded-md bg-[#F5B942]/15 text-[#C88312] dark:text-[#F5B942] text-[10px] font-bold">${ex.level || '-'}</span>
-    `;
-  }
-  setTextById('modal-guide-title', ex.name);
-  setTextById('modal-guide-prescription', `${ex.sets || 3} set × ${ex.reps || '10-15'} repetisi (Istirahat ${ex.rest || '90 dtk'})`);
-  setTextById('modal-guide-muscles', ex.muscles || '-');
-  setTextById('modal-guide-steps', ex.steps || '-');
-  setTextById('modal-guide-mistakes', ex.mistakes || '-');
+  document.getElementById('modal-guide-badges').innerHTML = `
+    <span class="px-2.5 py-0.5 rounded-md bg-[#3B5945]/15 text-[#2E4536] dark:text-[#7AA387] border border-[#3B5945]/30 text-[10px] font-bold uppercase">${ex.focus}</span>
+    <span class="px-2.5 py-0.5 rounded-md bg-[#F5B942]/15 text-[#C88312] dark:text-[#F5B942] border border-[#F5B942]/40 text-[10px] font-bold">${ex.level}</span>
+  `;
+  document.getElementById('modal-guide-title').textContent = ex.name;
+  document.getElementById('modal-guide-prescription').textContent = `${ex.sets} set × ${ex.reps} repetisi (Istirahat ${ex.rest})`;
+  document.getElementById('modal-guide-muscles').textContent = ex.muscles;
+  document.getElementById('modal-guide-mistakes').textContent = ex.mistakes;
+  document.getElementById('modal-guide-steps').textContent = ex.steps;
 
-  const videoEl = document.getElementById('modal-guide-video-url');
-  if (videoEl) {
-    const q = encodeURIComponent(`${ex.name} exercise form`);
-    videoEl.setAttribute('href', `https://www.youtube.com/results?search_query=${q}`);
+  const query = encodeURIComponent(`${ex.name} exercise form`);
+  const videoLinkEl = document.getElementById('modal-guide-video-url');
+  if (videoLinkEl) {
+    videoLinkEl.setAttribute('href', `https://www.youtube.com/results?search_query=${query}`);
   }
 
-  const isMastered = (getActiveEntity()?.masteredIds || []).includes(ex.id);
-  setTextById('modal-guide-mastered-btn', isMastered ? 'Sudah Paham' : 'Tandai Paham');
+  const isMastered = (getActiveEntity().masteredIds || []).includes(ex.id);
+  document.getElementById('modal-guide-mastered-btn').innerHTML = isMastered
+    ? '<i data-lucide="check-circle" class="w-4 h-4 text-[#3B5945] dark:text-[#7AA387]"></i> Sudah Paham'
+    : '<i data-lucide="check-circle" class="w-4 h-4"></i> Tandai Paham';
 
-  const modal = document.getElementById('guide-tutorial-modal');
-  if (modal) modal.classList.remove('hidden');
+  document.getElementById('guide-tutorial-modal').classList.remove('hidden');
   if (window.lucide) lucide.createIcons();
 }
 
 function closeGuideModal() {
-  const modal = document.getElementById('guide-tutorial-modal');
-  if (modal) modal.classList.add('hidden');
+  document.getElementById('guide-tutorial-modal').classList.add('hidden');
 }
 
 function toggleMasteredFromModal() {
@@ -1139,32 +1487,136 @@ function toggleMasteredFromModal() {
 }
 
 function addExerciseToSessionForm(exId) {
-  const ex = getExerciseGuidesList().find(i => i.id === exId);
-  const entity = getActiveEntity();
-  if (!ex || !entity) return;
-  ensureDraftStructure(entity);
-  const setsNum = ex.sets || 3;
-  entity.draft.exercises.push({
+  const ex = EXERCISE_GUIDES.find(i => i.id === exId);
+  if (!ex) return;
+  getActiveEntity().draft.exercises.push({
     name: ex.name,
-    targetText: `Target: ${setsNum} set × ${ex.reps || '10-15'} repetisi (Istirahat ${ex.rest || '90 dtk'})`,
-    sets: Array.from({ length: setsNum }, () => ({ weight: 0, reps: ex.reps || '10-15' }))
+    targetText: `Target: ${ex.sets} set × ${ex.reps} repetisi (Istirahat ${ex.rest})`,
+    sets: Array.from({ length: ex.sets }, () => ({ weight: 0, reps: ex.reps }))
   });
-  if (typeof saveAppState === 'function') saveAppState();
-  syncLogFormFromEntity();
+  saveAppState();
+  renderLogExercises();
   switchTab('log');
   showToast(`${ex.name} ditambahkan ke Form Sesi!`, 'success');
 }
 
 function addModalExerciseToForm() {
   if (!activeGuideModalId) return;
-  const id = activeGuideModalId;
   closeGuideModal();
-  addExerciseToSessionForm(id);
+  addExerciseToSessionForm(activeGuideModalId);
+}
+
+function previewExerciseTutorialByName(name) {
+  const found = EXERCISE_GUIDES.find(e => e.name.toLowerCase() === (name || '').toLowerCase());
+  if (found) openGuideTutorialModal(found.id);
+  else {
+    const q = encodeURIComponent(`${name || 'gym'} exercise form`);
+    window.open(`https://www.youtube.com/results?search_query=${q}`, '_blank', 'noopener,noreferrer');
+  }
 }
 
 // =========================================================================
-// 7. PHOTO COMPRESSION & ALIGNMENT (GARIS KEPALA & KAKI + ZOOM/PAN)
+// 7. TAB 3 & 4: FOLDER GALLERY & BEFORE VS AFTER
 // =========================================================================
+function getSilhouetteSVG(angle) {
+  if (angle === 'side') {
+    return `
+      <svg viewBox="0 0 64 110" class="w-14 h-24 text-slate-300 dark:text-slate-200 mx-auto" fill="currentColor">
+        <circle cx="33" cy="14" r="7.5" />
+        <path d="M27 25 C27 23 38 23 39 27 L41 56 L38 56 L38 104 H32 L31 64 L29 104 H24 L25 56 Z" />
+      </svg>
+    `;
+  }
+  return `
+    <svg viewBox="0 0 80 110" class="w-16 h-24 text-slate-300 dark:text-slate-200 mx-auto" fill="currentColor">
+      <circle cx="40" cy="14" r="7.5" />
+      <path d="M24 27 C24 24 56 24 56 27 L60 58 H54 L52 34 L50 62 L52 104 H45 L40 68 L35 104 H28 L30 62 L28 34 L26 58 H20 Z" />
+    </svg>
+  `;
+}
+
+function renderGalleryFolders() {
+  const container = document.getElementById('gallery-folders-container');
+  if (!container) return;
+  const entity = getActiveEntity();
+  container.innerHTML = '';
+
+  const neutralAngleBadge = 'bg-[#3B5945]/85 dark:bg-[#1C1E1D]/90 text-[#EDF2EE] border-[#7AA387]/35';
+
+  entity.photoFolders.forEach((folder, idx) => {
+    const angles = [
+      { key: 'front', label: '1. Sisi Depan (Front)', badge: neutralAngleBadge, btn: '+ Unggah Front' },
+      { key: 'side', label: '2. Sisi Samping (Side)', badge: neutralAngleBadge, btn: '+ Unggah Side' },
+      { key: 'back', label: '3. Sisi Belakang (Back)', badge: neutralAngleBadge, btn: '+ Unggah Back' }
+    ];
+
+    const slotsHTML = angles.map(a => {
+      const img = folder[a.key];
+      if (img) {
+        return `
+          <div class="relative group rounded-2xl border border-[#D5C9BA] dark:border-[#2D3330] bg-[#F6F2EC] dark:bg-[#161817] overflow-hidden aspect-[3/4]">
+            <div class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-[11px] font-bold border backdrop-blur-md ${a.badge}">
+              ${a.label}
+            </div>
+            <img src="${img}" alt="${a.label}" onclick="openPhotoPreviewModal('${folder.id}', '${a.key}')"
+              class="w-full h-full object-cover cursor-zoom-in transition duration-300 group-hover:scale-105" />
+            <div class="absolute bottom-3 inset-x-3 flex items-center justify-center gap-2">
+              <label class="px-3 py-1.5 rounded-xl bg-[#1C1E1D]/90 hover:bg-[#3B5945] text-white text-[11px] font-bold cursor-pointer backdrop-blur-md border border-[#7AA387]/20 transition">
+                Ganti Foto
+                <input type="file" accept="image/*" onchange="uploadPosturePhoto(event, '${folder.id}', '${a.key}')" class="hidden" />
+              </label>
+              <button type="button" onclick="deletePosturePhoto('${folder.id}', '${a.key}')"
+                class="p-1.5 rounded-xl bg-[#1C1E1D]/90 hover:bg-[#DF6D53] text-white backdrop-blur-md border border-[#D5C9BA]/20 transition" title="Hapus Foto">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="rounded-2xl border-2 border-dashed border-[#D5C9BA] dark:border-[#2D3330] bg-[#F6F2EC]/70 dark:bg-[#161817]/90 aspect-[3/4] p-4 flex flex-col items-center justify-center text-center hover:border-[#F5B942] transition">
+          <span class="px-3 py-1 rounded-full text-[11px] font-bold border mb-5 bg-[#F5B942]/15 dark:bg-[#F5B942]/10 text-[#C88312] dark:text-[#F5B942] border-[#F5B942]/40">
+            ${a.label}
+          </span>
+          ${getSilhouetteSVG(a.key)}
+          <p class="text-xs text-slate-400 mt-4 mb-3">Belum ada foto</p>
+          <label class="px-4 py-2 rounded-xl bg-white dark:bg-[#1C1E1D] hover:bg-[#3B5945] hover:text-white dark:hover:bg-[#7AA387] dark:hover:text-[#121413] border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold cursor-pointer shadow-sm transition">
+            ${a.btn}
+            <input type="file" accept="image/*" onchange="uploadPosturePhoto(event, '${folder.id}', '${a.key}')" class="hidden" />
+          </label>
+        </div>
+      `;
+    }).join('');
+
+    const folderBox = document.createElement('div');
+    folderBox.className = 'rounded-2xl bg-[#F6F2EC]/50 dark:bg-[#161817]/60 border border-[#D5C9BA] dark:border-[#2D3330] p-4 sm:p-5 space-y-4';
+    folderBox.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="px-3 py-1 rounded-full bg-[#DF6D53] dark:bg-[#F28B72] text-white dark:text-[#121413] text-xs font-extrabold">Sesi #${idx + 1}</span>
+          <span class="text-sm sm:text-base font-bold">${folder.title}</span>
+          <span class="text-xs font-semibold text-[#C88312] dark:text-[#F5B942]">• ${parseFloat(folder.weight).toFixed(1)} kg</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#3B5945]/10 hover:bg-[#3B5945]/20 border border-[#3B5945]/30 text-[#3B5945] dark:text-[#7AA387] text-xs font-semibold cursor-pointer transition">
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i> Unggah / Perbarui Foto Sesi #${idx + 1}
+            <input type="file" accept="image/*" onchange="uploadPosturePhoto(event, '${folder.id}', 'front')" class="hidden" />
+          </label>
+          ${idx > 0 ? `
+            <button type="button" onclick="deletePhotoFolder('${folder.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-[#DF6D53] dark:hover:text-[#F28B72] transition" title="Hapus Folder">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          ` : ''}
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">${slotsHTML}</div>
+    `;
+    container.appendChild(folderBox);
+  });
+
+  if (window.lucide) lucide.createIcons();
+}
+
 function compressPhoto(file, maxWidth = 720, quality = 0.78) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -1187,176 +1639,19 @@ function compressPhoto(file, maxWidth = 720, quality = 0.78) {
   });
 }
 
-let alignState = {
-  folderId: null,
-  angleKey: 'front',
-  scale: 1,
-  x: 0,
-  y: 0,
-  showGuides: true,
-  dragging: false,
-  startX: 0,
-  startY: 0,
-  baseX: 0,
-  baseY: 0
-};
-
-function getPhotoTransform(folder, angleKey) {
-  if (!folder) return { scale: 1, x: 0, y: 0 };
-  if (!folder.photoTransforms) folder.photoTransforms = {};
-  const t = folder.photoTransforms[angleKey] || {};
-  return {
-    scale: typeof t.scale === 'number' ? t.scale : 1,
-    x: typeof t.x === 'number' ? t.x : 0,
-    y: typeof t.y === 'number' ? t.y : 0
-  };
-}
-
-function getTransformCSS(t) {
-  const scale = t && typeof t.scale === 'number' ? t.scale : 1;
-  const x = t && typeof t.x === 'number' ? t.x : 0;
-  const y = t && typeof t.y === 'number' ? t.y : 0;
-  return `translate(${x}px, ${y}px) scale(${scale})`;
-}
-
-function openPhotoAlignModal(folderId, angleKey) {
-  const folder = (getActiveEntity()?.photoFolders || []).find(f => f.id === folderId);
-  if (!folder || !folder[angleKey]) return;
-
-  const t = getPhotoTransform(folder, angleKey);
-  alignState = {
-    folderId,
-    angleKey,
-    scale: t.scale,
-    x: t.x,
-    y: t.y,
-    showGuides: true,
-    dragging: false,
-    startX: 0,
-    startY: 0,
-    baseX: t.x,
-    baseY: t.y
-  };
-
-  setTextById('align-modal-title', `Sejajarkan Foto • ${folder.title} (${angleKey.toUpperCase()})`);
-  const imgEl = document.getElementById('align-target-img');
-  const sliderEl = document.getElementById('align-zoom-slider');
-  if (imgEl) imgEl.src = folder[angleKey];
-  if (sliderEl) sliderEl.value = alignState.scale;
-
-  updateAlignGuideVisibility();
-  applyAlignPreviewStyle();
-
-  const modal = document.getElementById('photo-align-modal');
-  if (modal) modal.classList.remove('hidden');
-  if (window.lucide) lucide.createIcons();
-}
-
-function closePhotoAlignModal() {
-  alignState.dragging = false;
-  const modal = document.getElementById('photo-align-modal');
-  if (modal) modal.classList.add('hidden');
-}
-
-function applyAlignPreviewStyle() {
-  const imgEl = document.getElementById('align-target-img');
-  const sliderEl = document.getElementById('align-zoom-slider');
-  if (imgEl) imgEl.style.transform = getTransformCSS(alignState);
-  setTextById('align-zoom-label', `${Number(alignState.scale).toFixed(2)}x`);
-  if (sliderEl && document.activeElement !== sliderEl) sliderEl.value = alignState.scale;
-}
-
-function setAlignZoom(val) {
-  const parsed = parseFloat(val);
-  if (Number.isNaN(parsed)) return;
-  alignState.scale = Math.min(3, Math.max(0.5, parsed));
-  applyAlignPreviewStyle();
-}
-
-function stepAlignZoom(delta) {
-  setAlignZoom((alignState.scale || 1) + delta);
-}
-
-function nudgeAlignPos(dx, dy) {
-  alignState.x = (alignState.x || 0) + dx;
-  alignState.y = (alignState.y || 0) + dy;
-  applyAlignPreviewStyle();
-}
-
-function resetAlignTransform() {
-  alignState.scale = 1;
-  alignState.x = 0;
-  alignState.y = 0;
-  applyAlignPreviewStyle();
-}
-
-function toggleAlignGuides() {
-  alignState.showGuides = !alignState.showGuides;
-  updateAlignGuideVisibility();
-}
-
-function updateAlignGuideVisibility() {
-  const layer = document.getElementById('align-guides-layer');
-  if (layer) layer.classList.toggle('hidden', !alignState.showGuides);
-  setTextById('align-guide-toggle-btn', alignState.showGuides ? 'Garis Pandu: ON' : 'Garis Pandu: OFF');
-}
-
-function startAlignDrag(evt) {
-  alignState.dragging = true;
-  alignState.startX = evt.clientX;
-  alignState.startY = evt.clientY;
-  alignState.baseX = alignState.x || 0;
-  alignState.baseY = alignState.y || 0;
-}
-
-function moveAlignDrag(evt) {
-  if (!alignState.dragging) return;
-  alignState.x = alignState.baseX + (evt.clientX - alignState.startX);
-  alignState.y = alignState.baseY + (evt.clientY - alignState.startY);
-  applyAlignPreviewStyle();
-}
-
-function endAlignDrag() {
-  alignState.dragging = false;
-}
-
-function savePhotoAlignment() {
-  const folder = (getActiveEntity()?.photoFolders || []).find(f => f.id === alignState.folderId);
-  if (!folder) return;
-
-  if (!folder.photoTransforms) folder.photoTransforms = {};
-  folder.photoTransforms[alignState.angleKey] = {
-    scale: Number(alignState.scale.toFixed(3)),
-    x: Math.round(alignState.x),
-    y: Math.round(alignState.y)
-  };
-
-  if (typeof saveAppState === 'function') saveAppState();
-  closePhotoAlignModal();
-  renderGalleryFolders();
-  renderBeforeAfterView();
-  showToast('Penyejajaran foto (zoom & posisi) tersimpan!', 'success');
-}
-
-// =========================================================================
-// 8. TAB 3: FOLDER GALLERY & TAB 4: BEFORE VS AFTER
-// =========================================================================
 async function uploadPosturePhoto(event, folderId, angleKey) {
   const file = event.target.files[0];
   if (!file) return;
   try {
     showToast('Mengompresi & menyimpan foto postur...', 'info');
     const dataUrl = await compressPhoto(file);
-    const folder = (getActiveEntity()?.photoFolders || []).find(f => f.id === folderId);
+    const folder = getActiveEntity().photoFolders.find(f => f.id === folderId);
     if (folder) {
       folder[angleKey] = dataUrl;
-      if (!folder.photoTransforms) folder.photoTransforms = {};
-      folder.photoTransforms[angleKey] = { scale: 1, x: 0, y: 0 };
-      if (typeof saveAppState === 'function') saveAppState();
+      saveAppState();
       renderGalleryFolders();
       renderBeforeAfterView();
-      showToast('Foto berhasil diunggah! Silakan sejajarkan kepala & kaki.', 'success');
-      openPhotoAlignModal(folderId, angleKey);
+      showToast('Foto postur berhasil diunggah!', 'success');
     }
   } catch (e) {
     showToast('Gagal memproses gambar.', 'error');
@@ -1364,11 +1659,10 @@ async function uploadPosturePhoto(event, folderId, angleKey) {
 }
 
 function deletePosturePhoto(folderId, angleKey) {
-  const folder = (getActiveEntity()?.photoFolders || []).find(f => f.id === folderId);
+  const folder = getActiveEntity().photoFolders.find(f => f.id === folderId);
   if (folder) {
     folder[angleKey] = null;
-    if (folder.photoTransforms) delete folder.photoTransforms[angleKey];
-    if (typeof saveAppState === 'function') saveAppState();
+    saveAppState();
     renderGalleryFolders();
     renderBeforeAfterView();
     showToast('Foto dihapus.', 'info');
@@ -1377,21 +1671,18 @@ function deletePosturePhoto(folderId, angleKey) {
 
 function createNewPhotoFolder() {
   const entity = getActiveEntity();
-  if (!entity) return;
-  if (!Array.isArray(entity.photoFolders)) entity.photoFolders = [];
   const num = entity.photoFolders.length + 1;
   entity.photoFolders.push({
     id: 'pf-' + Date.now(),
     sessionNumber: num,
     title: `Evaluasi Sesi #${num}`,
-    date: APP_TODAY_ISO,
-    weight: entity.currentWeight || 0,
+    date: TODAY_ISO,
+    weight: entity.currentWeight,
     front: null,
     side: null,
-    back: null,
-    photoTransforms: {}
+    back: null
   });
-  if (typeof saveAppState === 'function') saveAppState();
+  saveAppState();
   renderGalleryFolders();
   renderBeforeAfterView();
   showToast(`Folder Foto Sesi #${num} ditambahkan!`, 'success');
@@ -1399,115 +1690,26 @@ function createNewPhotoFolder() {
 
 function deletePhotoFolder(folderId) {
   const entity = getActiveEntity();
-  if (!entity) return;
-  entity.photoFolders = (entity.photoFolders || []).filter(f => f.id !== folderId);
-  if (typeof saveAppState === 'function') saveAppState();
+  entity.photoFolders = entity.photoFolders.filter(f => f.id !== folderId);
+  saveAppState();
   renderGalleryFolders();
   renderBeforeAfterView();
   showToast('Folder foto dihapus.', 'info');
 }
 
 function openPhotoPreviewModal(folderId, angleKey) {
-  const folder = (getActiveEntity()?.photoFolders || []).find(f => f.id === folderId);
+  const folder = getActiveEntity().photoFolders.find(f => f.id === folderId);
   if (!folder || !folder[angleKey]) return;
-  const imgEl = document.getElementById('photo-preview-img');
-  if (imgEl) imgEl.src = folder[angleKey];
-  setTextById('photo-preview-caption', `${folder.title} (${parseFloat(folder.weight || 0).toFixed(1)} kg) — ${angleKey.toUpperCase()}`);
-  const modal = document.getElementById('photo-preview-modal');
-  if (modal) modal.classList.remove('hidden');
+  document.getElementById('photo-preview-img').src = folder[angleKey];
+  document.getElementById('photo-preview-caption').textContent = `${folder.title} (${parseFloat(folder.weight).toFixed(1)} kg) — ${angleKey.toUpperCase()}`;
+  document.getElementById('photo-preview-modal').classList.remove('hidden');
 }
 
 function closePhotoPreviewModal() {
-  const modal = document.getElementById('photo-preview-modal');
-  if (modal) modal.classList.add('hidden');
+  document.getElementById('photo-preview-modal').classList.add('hidden');
 }
 
-function renderGalleryFolders() {
-  const container = document.getElementById('gallery-folders-container');
-  if (!container) return;
-  const entity = getActiveEntity();
-  const folders = entity?.photoFolders || [];
-  container.innerHTML = '';
-
-  const angles = [
-    { key: 'front', label: 'Tampak Depan', btn: 'Unggah Depan', badge: 'bg-[#3B5945]/20 text-[#3B5945] dark:text-[#7AA387] border-[#3B5945]/40' },
-    { key: 'side', label: 'Tampak Samping', btn: 'Unggah Samping', badge: 'bg-[#F5B942]/20 text-[#C88312] dark:text-[#F5B942] border-[#F5B942]/40' },
-    { key: 'back', label: 'Tampak Belakang', btn: 'Unggah Belakang', badge: 'bg-[#DF6D53]/20 text-[#C85339] dark:text-[#F28B72] border-[#DF6D53]/40' }
-  ];
-
-  folders.forEach((folder, idx) => {
-    const slotsHTML = angles.map(a => {
-      const img = folder[a.key];
-      if (img) {
-        const transformCSS = getTransformCSS(getPhotoTransform(folder, a.key));
-        return `
-          <div class="relative group rounded-2xl border border-[#D5C9BA] dark:border-[#2D3330] bg-[#F6F2EC] dark:bg-[#151716] overflow-hidden aspect-[3/4]">
-            <div class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-[11px] font-bold border backdrop-blur-md ${a.badge}">
-              ${a.label}
-            </div>
-            <img src="${img}" alt="${a.label}" onclick="openPhotoPreviewModal('${folder.id}', '${a.key}')"
-              style="transform: ${transformCSS}; transform-origin: center center;"
-              class="w-full h-full object-contain cursor-zoom-in transition duration-200" />
-            <div class="absolute bottom-3 inset-x-3 flex items-center justify-center gap-1.5 z-10">
-              <button type="button" onclick="openPhotoAlignModal('${folder.id}', '${a.key}')"
-                class="px-2.5 py-1.5 rounded-xl bg-[#F5B942] hover:bg-[#E5A932] text-[#121413] text-[11px] font-bold shadow transition">
-                Sejajarkan
-              </button>
-              <label class="px-2.5 py-1.5 rounded-xl bg-[#1C1E1D]/90 hover:bg-[#3B5945] text-white text-[11px] font-bold cursor-pointer backdrop-blur-md transition">
-                Ganti
-                <input type="file" accept="image/*" onchange="uploadPosturePhoto(event, '${folder.id}', '${a.key}')" class="hidden" />
-              </label>
-              <button type="button" onclick="deletePosturePhoto('${folder.id}', '${a.key}')"
-                class="p-1.5 rounded-xl bg-[#1C1E1D]/90 hover:bg-[#DF6D53] text-white backdrop-blur-md transition" title="Hapus Foto">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }
-      return `
-        <div class="rounded-2xl border-2 border-dashed border-[#D5C9BA] dark:border-[#2D3330] bg-[#F6F2EC]/70 dark:bg-[#151716]/80 aspect-[3/4] p-4 flex flex-col items-center justify-center text-center transition">
-          <span class="px-3 py-1 rounded-full text-[11px] font-bold border mb-5 ${a.badge}">
-            ${a.label}
-          </span>
-          ${getSilhouetteSVG(a.key)}
-          <p class="text-xs text-slate-400 mt-4 mb-3">Belum ada foto</p>
-          <label class="px-4 py-2 rounded-xl bg-white dark:bg-[#1C1E1D] hover:bg-[#3B5945] hover:text-white border border-[#D5C9BA] dark:border-[#2D3330] text-xs font-bold cursor-pointer shadow-sm transition">
-            ${a.btn}
-            <input type="file" accept="image/*" onchange="uploadPosturePhoto(event, '${folder.id}', '${a.key}')" class="hidden" />
-          </label>
-        </div>
-      `;
-    }).join('');
-
-    const folderBox = document.createElement('div');
-    folderBox.className = 'rounded-2xl bg-[#F6F2EC]/60 dark:bg-[#151716]/70 border border-[#D5C9BA] dark:border-[#2D3330] p-4 sm:p-5 space-y-4';
-    folderBox.innerHTML = `
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <span class="px-3 py-1 rounded-full bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] text-xs font-extrabold">Sesi #${idx + 1}</span>
-          <span class="text-sm sm:text-base font-bold">${folder.title}</span>
-          <span class="text-xs text-slate-400">• ${parseFloat(folder.weight || 0).toFixed(1)} kg</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#3B5945]/15 hover:bg-[#3B5945]/25 border border-[#3B5945]/30 text-[#3B5945] dark:text-[#7AA387] text-xs font-semibold cursor-pointer transition">
-            <i data-lucide="camera" class="w-3.5 h-3.5"></i> Unggah Foto Sesi #${idx + 1}
-            <input type="file" accept="image/*" onchange="uploadPosturePhoto(event, '${folder.id}', 'front')" class="hidden" />
-          </label>
-          ${idx > 0 ? `
-            <button type="button" onclick="deletePhotoFolder('${folder.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-[#DF6D53] transition" title="Hapus Folder">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          ` : ''}
-        </div>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">${slotsHTML}</div>
-    `;
-    container.appendChild(folderBox);
-  });
-
-  if (window.lucide) lucide.createIcons();
-}
+let compareAngle = 'front';
 
 function setCompareAngle(angle) {
   compareAngle = angle;
@@ -1516,58 +1718,60 @@ function setCompareAngle(angle) {
     if (!btn) return;
     btn.className = a === angle
       ? 'px-3 py-1.5 rounded-lg bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] shadow-sm font-bold transition'
-      : 'px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 transition';
+      : 'px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
   });
   renderBeforeAfterView();
 }
 
 function renderBeforeAfterView() {
-  const grid = document.getElementById('compare-cards-grid');
-  if (!grid) return;
   const entity = getActiveEntity();
-  if (!entity) return;
+  const totalQuota = appState.appMode === 'pt' ? (parseInt(entity.totalQuota, 10) || 10) : Math.max(1, entity.sessions.length);
 
-  const sessions = entity.sessions || [];
-  const totalQuota = appState.appMode === 'pt' ? (parseInt(entity.totalQuota, 10) || 10) : Math.max(1, sessions.length);
-
-  setTextById('compare-heading', appState.appMode === 'pt'
-    ? `Evaluasi Transformasi: Before vs After (${totalQuota} Sesi)`
-    : 'Evaluasi Transformasi Pribadi: Before vs After');
+  document.getElementById('compare-heading').textContent =
+    appState.appMode === 'pt'
+      ? `Evaluasi Transformasi: Before vs After (${totalQuota} Sesi)`
+      : 'Evaluasi Transformasi Pribadi: Before vs After';
 
   const startW = parseFloat(entity.startWeight) || 48.0;
   const curW = parseFloat(entity.currentWeight) || startW;
   const diffW = curW - startW;
   const signW = diffW > 0 ? '+' : '';
+
   const startBmi = calculateBMI(startW, entity.height).score;
   const curBmi = calculateBMI(curW, entity.height).score;
 
-  setTextById('cmp-start-weight', `${startW.toFixed(1)} kg`);
-  setTextById('cmp-current-weight', `${curW.toFixed(1)} kg`);
-  setTextById('cmp-current-sub', sessions.length > 0 ? sessions[0].date : 'Belum ada sesi');
-  setTextById('cmp-weight-diff', `${signW}${diffW.toFixed(1)} kg`);
-  setTextById('cmp-bmi-progress', `${startBmi} → ${curBmi}`);
-  setTextById('cmp-session-progress', appState.appMode === 'pt'
-    ? `${sessions.length} / ${totalQuota} Sesi Selesai`
-    : `${sessions.length} Sesi Selesai`);
+  document.getElementById('cmp-start-weight').textContent = `${startW.toFixed(1)} kg`;
+  document.getElementById('cmp-current-weight').textContent = `${curW.toFixed(1)} kg`;
+  document.getElementById('cmp-current-sub').textContent = entity.sessions.length > 0 ? entity.sessions[0].date : 'Belum ada sesi';
+  document.getElementById('cmp-weight-diff').textContent = `${signW}${diffW.toFixed(1)} kg`;
+  document.getElementById('cmp-bmi-progress').textContent = `${startBmi} → ${curBmi}`;
+  document.getElementById('cmp-session-progress').textContent =
+    appState.appMode === 'pt' ? `${entity.sessions.length} / ${totalQuota} Sesi Selesai` : `${entity.sessions.length} Sesi Selesai`;
 
   const leftSel = document.getElementById('compare-left-select');
   const rightSel = document.getElementById('compare-right-select');
   const folders = entity.photoFolders || [];
 
-  if (leftSel && rightSel) {
-    const prevLeft = leftSel.value;
-    const prevRight = rightSel.value;
-    const optionsHTML = folders.map((f, idx) => `<option value="${f.id}">Sesi #${idx + 1} (${f.title})</option>`).join('');
-    leftSel.innerHTML = optionsHTML;
-    rightSel.innerHTML = optionsHTML;
+  const prevLeft = leftSel.value;
+  const prevRight = rightSel.value;
 
-    if (folders.some(f => f.id === prevLeft)) leftSel.value = prevLeft; else if (folders[0]) leftSel.value = folders[0].id;
-    if (folders.some(f => f.id === prevRight)) rightSel.value = prevRight; else if (folders[folders.length - 1]) rightSel.value = folders[folders.length - 1].id;
-  }
+  leftSel.innerHTML = folders.map((f, idx) =>
+    `<option value="${f.id}">Sesi #${idx + 1} (${f.title})</option>`
+  ).join('');
+  rightSel.innerHTML = folders.map((f, idx) =>
+    `<option value="${f.id}">Sesi #${idx + 1} (${f.title})</option>`
+  ).join('');
 
-  const leftIdx = leftSel ? folders.findIndex(f => f.id === leftSel.value) : 0;
-  const rightIdx = rightSel ? folders.findIndex(f => f.id === rightSel.value) : Math.max(0, folders.length - 1);
-  setTextById('compare-badge-label', `Baseline Awal vs Sesi #${rightIdx >= 0 ? rightIdx + 1 : 1}`);
+  if (folders.some(f => f.id === prevLeft)) leftSel.value = prevLeft;
+  else if (folders[0]) leftSel.value = folders[0].id;
+
+  if (folders.some(f => f.id === prevRight)) rightSel.value = prevRight;
+  else if (folders[folders.length - 1]) rightSel.value = folders[folders.length - 1].id;
+
+  const leftIdx = folders.findIndex(f => f.id === leftSel.value);
+  const rightIdx = folders.findIndex(f => f.id === rightSel.value);
+  document.getElementById('compare-badge-label').textContent =
+    `Baseline Awal vs Sesi #${rightIdx >= 0 ? rightIdx + 1 : 1}`;
 
   const leftF = folders[leftIdx] || folders[0];
   const rightF = folders[rightIdx] || folders[folders.length - 1];
@@ -1575,80 +1779,40 @@ function renderBeforeAfterView() {
 
   const buildPortraitCard = (folder, isBefore) => {
     const photo = folder ? folder[compareAngle] : null;
-    const photoTransformCSS = folder ? getTransformCSS(getPhotoTransform(folder, compareAngle)) : 'translate(0px, 0px) scale(1)';
     const badgeClass = isBefore
-      ? 'bg-[#DF6D53]/20 text-[#C85339] dark:text-[#F28B72] border-[#DF6D53]/40'
-      : 'bg-[#3B5945]/20 text-[#3B5945] dark:text-[#7AA387] border-[#3B5945]/40';
+      ? 'bg-[#DF6D53]/15 text-[#C85339] dark:text-[#F28B72] border-[#DF6D53]/40'
+      : 'bg-[#3B5945]/15 text-[#2E4536] dark:text-[#7AA387] border-[#3B5945]/35';
     const badgeText = isBefore ? 'BEFORE (Baseline)' : 'AFTER (Terkini)';
-    const helperSub = isBefore ? 'Unggah foto Sesi #1 di tab Folder Gallery' : 'Unggah foto sesi lanjutan di tab Folder Gallery';
+    const helperSub = isBefore
+      ? 'Unggah foto Sesi #1 di tab Folder Gallery'
+      : 'Unggah foto sesi lanjutan di tab Folder Gallery';
 
     return `
-      <div class="rounded-2xl border-2 border-dashed border-[#D5C9BA] dark:border-[#2D3330] bg-[#F6F2EC]/70 dark:bg-[#151716]/80 aspect-[3/4] p-5 flex flex-col items-center justify-center text-center overflow-hidden relative">
+      <div class="rounded-2xl border-2 border-dashed border-[#D5C9BA] dark:border-[#2D3330] bg-[#F6F2EC]/70 dark:bg-[#161817]/90 aspect-[3/4] p-5 flex flex-col items-center justify-center text-center overflow-hidden relative">
         ${photo
           ? `<span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-[11px] font-bold border backdrop-blur-md ${badgeClass}">${badgeText}</span>
-             <button type="button" onclick="openPhotoAlignModal('${folder.id}', '${compareAngle}')"
-               class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full bg-[#F5B942] hover:bg-[#E5A932] text-[#121413] text-[10px] font-bold shadow transition">
-               Sejajarkan
-             </button>
-             <img src="${photo}" style="transform: ${photoTransformCSS}; transform-origin: center center;"
-               class="w-full h-full object-contain rounded-xl transition-transform duration-200" />`
+             <img src="${photo}" class="w-full h-full object-cover rounded-xl" />`
           : `<span class="px-3.5 py-1 rounded-full text-[11px] font-bold border mb-5 ${badgeClass}">${badgeText}</span>
              ${getSilhouetteSVG(compareAngle)}
-             <div class="text-xs font-bold text-slate-400 mt-4">Foto ${angleTitle} belum tersedia</div>
+             <div class="text-xs font-bold text-slate-300 mt-4">Foto ${angleTitle} belum tersedia</div>
              <p class="text-[11px] text-slate-400 mt-1 max-w-[220px]">${helperSub}</p>`
         }
       </div>
     `;
   };
 
-  grid.innerHTML = buildPortraitCard(leftF, true) + buildPortraitCard(rightF, false);
+  document.getElementById('compare-cards-grid').innerHTML =
+    buildPortraitCard(leftF, true) + buildPortraitCard(rightF, false);
 }
 
 // =========================================================================
-// 9. TAB 5: FOLDER RIWAYAT SESI
+// 8. TAB 5: FOLDER RIWAYAT SESI
 // =========================================================================
+const expandedHistoryIds = new Set();
+
 function openSpecificHistorySession(sessionId) {
   expandedHistoryIds.add(sessionId);
   switchTab('history');
-}
-
-function toggleAllHistoryFolders(openAll) {
-  const sessions = getActiveEntity()?.sessions || [];
-  if (openAll) sessions.forEach(s => expandedHistoryIds.add(s.id));
-  else expandedHistoryIds.clear();
-  renderHistoryFolders();
-}
-
-function toggleHistoryCard(sessionId) {
-  if (expandedHistoryIds.has(sessionId)) expandedHistoryIds.delete(sessionId);
-  else expandedHistoryIds.add(sessionId);
-  renderHistoryFolders();
-}
-
-function repeatSessionIntoForm(id) {
-  const entity = getActiveEntity();
-  const ses = (entity?.sessions || []).find(s => s.id === id);
-  if (!ses) return;
-  ensureDraftStructure(entity);
-  entity.draft.focus = ses.focus || 'PUSH';
-  entity.draft.level = ses.level || 'Pemula';
-  entity.draft.exercises = JSON.parse(JSON.stringify(ses.exercises || []));
-  if (typeof saveAppState === 'function') saveAppState();
-  switchTab('log');
-  showToast(`Program Sesi #${ses.sessionNumber} disalin ke form!`, 'success');
-}
-
-function deleteSessionRecord(id) {
-  const entity = getActiveEntity();
-  if (!entity) return;
-  entity.sessions = (entity.sessions || []).filter(s => s.id !== id);
-  const asc = [...entity.sessions].reverse();
-  asc.forEach((s, i) => { s.sessionNumber = i + 1; });
-  entity.sessions = asc.reverse();
-  expandedHistoryIds.delete(id);
-  if (typeof saveAppState === 'function') saveAppState();
-  refreshActiveContextUI();
-  showToast('Sesi dihapus dan nomor urut disesuaikan.', 'info');
 }
 
 function renderHistoryFolders() {
@@ -1656,188 +1820,297 @@ function renderHistoryFolders() {
   const countBadge = document.getElementById('history-folder-count');
   if (!container || !countBadge) return;
 
-  const sessions = getActiveEntity()?.sessions || [];
+  const entity = getActiveEntity();
+  const sessions = entity.sessions || [];
   countBadge.textContent = `${sessions.length} Folder`;
 
   if (sessions.length === 0) {
-    container.innerHTML = `<div class="rounded-2xl border border-dashed border-[#D5C9BA] dark:border-[#2D3330] p-8 text-center text-xs text-slate-400">Belum ada sesi tersimpan.</div>`;
+    container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">${
+      appState.appMode === 'pt'
+        ? 'Belum ada folder riwayat sesi pertemuan PT untuk klien ini.'
+        : 'Belum ada folder riwayat sesi latihan pribadi.'
+    }</div>`;
     return;
   }
 
-  container.innerHTML = sessions.map(s => {
-    const isOpen = expandedHistoryIds.has(s.id);
-    const exListHTML = (s.exercises || []).map(ex => {
-      const setsStr = (ex.sets || []).map((st, idx) => `S${idx + 1}: ${st.weight || 0}kg×${st.reps || 0}`).join(' • ');
-      return `<div class="text-xs"><strong class="font-bold">${ex.name}</strong> <span class="text-slate-400">(${setsStr || '-'})</span></div>`;
-    }).join('');
+  container.innerHTML = '';
+  sessions.forEach(ses => {
+    const isOpen = expandedHistoryIds.has(ses.id);
+    const card = document.createElement('div');
+    card.className = 'rounded-2xl bg-[#F6F2EC] dark:bg-[#161817] border border-[#D5C9BA] dark:border-[#2D3330] overflow-hidden transition';
 
-    return `
-      <div class="rounded-2xl bg-[#F6F2EC] dark:bg-[#161817] border border-[#D5C9BA] dark:border-[#2D3330] p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <button type="button" onclick="toggleHistoryCard('${s.id}')" class="flex items-center gap-2.5 text-left">
-            <span class="px-2.5 py-1 rounded-full bg-[#3B5945] dark:bg-[#7AA387] text-white dark:text-[#121413] text-xs font-extrabold">#${s.sessionNumber}</span>
-            <div>
-              <div class="text-xs sm:text-sm font-extrabold">${s.focus || 'LATIHAN'} <span class="text-slate-400 font-semibold">• ${s.date || '-'}</span></div>
-              <div class="text-[11px] text-slate-400">BB: ${parseFloat(s.weight || 0).toFixed(1)} kg • ${s.totalSets || 0} set • Vol: ${Number(s.totalVolume || 0).toLocaleString('id-ID')} kg</div>
-            </div>
-          </button>
-          <div class="flex items-center gap-1.5 text-xs">
-            <button type="button" onclick="repeatSessionIntoForm('${s.id}')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-[#151716] border border-[#D5C9BA] dark:border-[#2D3330] font-bold">Ulangi</button>
-            <button type="button" onclick="deleteSessionRecord('${s.id}')" class="px-3 py-1.5 rounded-xl bg-[#DF6D53]/15 text-[#C85339] dark:text-[#F28B72] font-bold">Hapus</button>
+    let bodyHTML = '';
+    if (isOpen) {
+      const rowsHTML = ses.exercises.map((ex, idx) => {
+        const setPills = ex.sets.map((s, sIdx) =>
+          `<span class="inline-block px-2 py-0.5 rounded-md bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] text-[11px] mr-1.5 mb-1">Set ${sIdx + 1}: <strong class="text-[#C88312] dark:text-[#F5B942]">${s.weight} kg</strong> × ${s.reps}</span>`
+        ).join('');
+        return `
+          <div class="p-3 rounded-xl bg-white dark:bg-[#1C1E1D] border border-[#D5C9BA] dark:border-[#2D3330] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-xs sm:text-sm font-bold"><span class="text-[#DF6D53] dark:text-[#F28B72] mr-1.5">#${idx + 1}</span>${ex.name}</div>
+            <div class="flex flex-wrap">${setPills}</div>
+          </div>
+        `;
+      }).join('');
+
+      bodyHTML = `
+        <div class="p-4 pt-0 border-t border-[#D5C9BA] dark:border-[#2D3330] space-y-3 mt-2">
+          ${ses.notes ? `<div class="text-xs text-[#2E4536] dark:text-[#EDF2EE] bg-[#3B5945]/10 border border-[#3B5945]/25 px-3.5 py-2.5 rounded-xl"><strong>Evaluasi Coach:</strong> "${ses.notes}"</div>` : ''}
+          <div class="space-y-2 pt-2">${rowsHTML}</div>
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+            <button type="button" onclick="startEditingHistorySession('${ses.id}')"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F5B942]/15 hover:bg-[#F5B942]/25 text-[#C88312] dark:text-[#F5B942] border border-[#F5B942]/40 text-xs font-bold transition">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Sesi
+            </button>
+            <button type="button" onclick="repeatSessionIntoForm('${ses.id}')"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#3B5945]/10 hover:bg-[#3B5945]/20 text-[#3B5945] dark:text-[#7AA387] border border-[#3B5945]/30 text-xs font-bold transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Program ke Form
+            </button>
+            <button type="button" onclick="deleteSessionRecord('${ses.id}')"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#DF6D53]/10 hover:bg-[#DF6D53]/20 text-[#C85339] dark:text-[#F28B72] border border-[#DF6D53]/35 text-xs font-bold transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Sesi
+            </button>
           </div>
         </div>
-        ${isOpen ? `
-          <div class="pt-3 border-t border-[#D5C9BA]/70 dark:border-[#2D3330] space-y-2 text-xs">
-            ${exListHTML || '<div class="text-slate-400">Tidak ada rincian gerakan.</div>'}
-            <div class="rounded-xl bg-white dark:bg-[#151716] p-2.5 text-slate-500 dark:text-slate-300">
-              <strong>Catatan:</strong> ${s.notes || '-'}
-            </div>
+      `;
+    }
+
+    card.innerHTML = `
+      <div onclick="toggleHistoryFolder('${ses.id}')" class="p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#F2ECE4]/70 dark:hover:bg-[#1E2120]/60 transition">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 rounded-xl bg-[#F5B942]/15 text-[#C88312] dark:text-[#F5B942]">
+            <i data-lucide="${isOpen ? 'folder-open' : 'folder'}" class="w-5 h-5"></i>
           </div>
-        ` : ''}
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md bg-[#DF6D53] dark:bg-[#F28B72] text-white dark:text-[#121413] text-[10px] font-extrabold">Sesi #${ses.sessionNumber}</span>
+              <span class="font-bold text-sm">${ses.focus}</span>
+              <span class="px-2 py-0.5 rounded-md bg-[#3B5945]/15 text-[#2E4536] dark:text-[#7AA387] border border-[#3B5945]/30 text-[10px] font-semibold">${ses.level}</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-0.5">${ses.date} • BB: <strong>${parseFloat(ses.weight).toFixed(1)} kg</strong> • ${ses.totalSets} Set • Volume: ${Number(ses.totalVolume || 0).toLocaleString('id-ID')} kg</div>
+          </div>
+        </div>
+        <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-400"></i>
       </div>
+      ${bodyHTML}
     `;
-  }).join('');
+    container.appendChild(card);
+  });
+
+  if (window.lucide) lucide.createIcons();
+}
+
+function toggleHistoryFolder(id) {
+  if (expandedHistoryIds.has(id)) expandedHistoryIds.delete(id);
+  else expandedHistoryIds.add(id);
+  renderHistoryFolders();
+}
+
+function toggleAllHistoryFolders(openAll) {
+  const entity = getActiveEntity();
+  if (openAll) entity.sessions.forEach(s => expandedHistoryIds.add(s.id));
+  else expandedHistoryIds.clear();
+  renderHistoryFolders();
+}
+
+function repeatSessionIntoForm(id) {
+  editingSessionId = null;
+  const entity = getActiveEntity();
+  const ses = entity.sessions.find(s => s.id === id);
+  if (!ses) return;
+  entity.draft.focus = ses.focus;
+  entity.draft.level = ses.level;
+  entity.draft.exercises = JSON.parse(JSON.stringify(ses.exercises));
+  saveAppState();
+  switchTab('log');
+  showToast(`Program Sesi #${ses.sessionNumber} disalin ke form!`, 'success');
+}
+
+function deleteSessionRecord(id) {
+  if (editingSessionId === id) editingSessionId = null;
+  const entity = getActiveEntity();
+  entity.sessions = entity.sessions.filter(s => s.id !== id);
+  entity.sessions.reverse().forEach((s, i) => { s.sessionNumber = i + 1; });
+  entity.sessions.reverse();
+  expandedHistoryIds.delete(id);
+  saveAppState();
+  refreshActiveContextUI();
+  showToast('Sesi dihapus dan nomor urut disesuaikan.', 'info');
 }
 
 // =========================================================================
-// 10. CSV EXPORT, PRINT REPORT & BACKUP JSON
+// 9. COACH ACCOUNT SETTINGS, LOCK SCREEN & RECOVERY
 // =========================================================================
-function exportActiveSessionsCSV() {
-  const entity = getActiveEntity();
-  const sessions = entity?.sessions || [];
-  if (sessions.length === 0) {
-    showToast('Belum ada data sesi untuk diekspor.', 'info');
-    return;
-  }
-  const rows = [
-    ['Sesi', 'Tanggal', 'Fokus', 'Berat_Kg', 'Total_Set', 'Total_Volume_Kg', 'Catatan'],
-    ...sessions.map(s => [
-      s.sessionNumber,
-      s.date,
-      `"${String(s.focus || '').replace(/"/g, '""')}"`,
-      s.weight,
-      s.totalSets || 0,
-      s.totalVolume || 0,
-      `"${String(s.notes || '').replace(/"/g, '""')}"`
-    ])
-  ];
-  const csvStr = rows.map(r => r.join(',')).join('\n');
-  const blob = new Blob([csvStr], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `tjen-sessions-${entity.name || 'journal'}-${APP_TODAY_ISO}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast('File CSV berhasil diunduh!', 'success');
+function toggleInputVisibility(inputId) {
+  const el = document.getElementById(inputId);
+  if (el) el.type = el.type === 'password' ? 'text' : 'password';
 }
 
-function printClientReport() {
-  const root = document.getElementById('print-report-root');
-  if (!root) {
-    showToast('Wadah cetak (#print-report-root) belum ditemukan.', 'error');
-    return;
-  }
-  const entity = getActiveEntity();
-  if (!entity) return;
-
-  const isPT = appState.appMode === 'pt';
-  const sessions = entity.sessions || [];
-  const totalQuota = isPT ? (parseInt(entity.totalQuota, 10) || 10) : Math.max(1, sessions.length);
-  const startW = parseFloat(entity.startWeight) || 0;
-  const curW = parseFloat(entity.currentWeight) || startW;
-  const diffW = curW - startW;
-  const signW = diffW > 0 ? '+' : '';
-  const startBmi = calculateBMI(startW, entity.height).score;
-  const curBmi = calculateBMI(curW, entity.height).score;
-
-  const ordered = [...sessions].sort((a, b) => a.sessionNumber - b.sessionNumber);
-  const dateRange = ordered.length > 0 ? `${ordered[0].date} s.d. ${ordered[ordered.length - 1].date}` : APP_TODAY_ISO;
-
-  const folders = entity.photoFolders || [];
-  const beforeFolder = folders[0] || null;
-  const afterFolder = folders.length > 1 ? folders[folders.length - 1] : beforeFolder;
-
-  const renderPhotoSlot = (folder, angleKey, label) => {
-    const src = folder ? folder[angleKey] : null;
-    if (src) return `<div class="pr-slot"><img src="${src}" alt="${label}" /></div>`;
-    return `<div class="pr-slot"><strong>${label}</strong><br/>Belum ada foto</div>`;
-  };
-
-  const rowsHTML = ordered.length > 0
-    ? ordered.map(s => `
-        <tr>
-          <td><strong>#${s.sessionNumber}</strong></td>
-          <td>${s.date || '-'}</td>
-          <td>${s.focus || '-'}</td>
-          <td>${parseFloat(s.weight || 0).toFixed(1)} kg</td>
-          <td>${s.totalSets || 0} set / ${Number(s.totalVolume || 0).toLocaleString('id-ID')} kg</td>
-          <td>${s.notes ? s.notes : '-'}</td>
-        </tr>
-      `).join('')
-    : `<tr><td colspan="6" style="text-align:center;color:#6b7280;">Belum ada sesi yang tercatat.</td></tr>`;
-
-  root.innerHTML = `
-    <div class="pr-header">
-      <div>
-        <div class="pr-brand">TJEN</div>
-        <div class="pr-brand-sub">Coaching &amp; Gym Journal</div>
-      </div>
-      <div class="pr-title">
-        <h1>Laporan Progress ${isPT ? 'Klien PT' : 'Pribadi'}</h1>
-        <p>${entity.name || '-'} • Periode: ${dateRange}</p>
-      </div>
-    </div>
-
-    <div class="pr-kpi-row">
-      <div class="pr-box"><div class="pr-box-label">Berat Awal</div><div class="pr-kpi-num">${startW.toFixed(1)} kg</div></div>
-      <div class="pr-box"><div class="pr-box-label">Berat Terkini</div><div class="pr-kpi-num">${curW.toFixed(1)} kg</div></div>
-      <div class="pr-box"><div class="pr-box-label">Perubahan BB</div><div class="pr-kpi-num">${signW}${diffW.toFixed(1)} kg</div></div>
-      <div class="pr-box"><div class="pr-box-label">Sesi &amp; BMI</div><div class="pr-kpi-num">${sessions.length}/${totalQuota} • ${startBmi}→${curBmi}</div></div>
-    </div>
-
-    <div class="pr-sec-title">Perbandingan Foto Postur (Before vs After)</div>
-    <div class="pr-photo-grid">
-      <div class="pr-photo-card">
-        <div class="pr-photo-angle">Sisi Depan (Front)</div>
-        <div class="pr-slots-2">${renderPhotoSlot(beforeFolder, 'front', 'Before')}${renderPhotoSlot(afterFolder, 'front', 'After')}</div>
-      </div>
-      <div class="pr-photo-card">
-        <div class="pr-photo-angle">Sisi Samping (Side)</div>
-        <div class="pr-slots-2">${renderPhotoSlot(beforeFolder, 'side', 'Before')}${renderPhotoSlot(afterFolder, 'side', 'After')}</div>
-      </div>
-      <div class="pr-photo-card">
-        <div class="pr-photo-angle">Sisi Belakang (Back)</div>
-        <div class="pr-slots-2">${renderPhotoSlot(beforeFolder, 'back', 'Before')}${renderPhotoSlot(afterFolder, 'back', 'After')}</div>
-      </div>
-    </div>
-
-    <div class="pr-sec-title">Ringkasan Riwayat Sesi</div>
-    <table class="pr-table">
-      <thead>
-        <tr>
-          <th>Sesi</th>
-          <th>Tanggal</th>
-          <th>Fokus</th>
-          <th>BB</th>
-          <th>Set / Volume</th>
-          <th>Catatan</th>
-        </tr>
-      </thead>
-      <tbody>${rowsHTML}</tbody>
-    </table>
-  `;
-
-  window.print();
+function lockApplication() {
+  appState.isLocked = true;
+  saveAppState();
+  document.getElementById('lock-coach-greeting').textContent = `Halo, ${appState.coach.name}`;
+  document.getElementById('lock-security-question-label').textContent = `Pertanyaan: ${appState.coach.securityQuestion}`;
+  document.getElementById('unlock-credential-input').value = '';
+  toggleLockRecoveryMode(false);
+  document.getElementById('lock-screen').classList.remove('hidden');
+  if (window.lucide) lucide.createIcons();
 }
 
+function handleUnlockSubmit(evt) {
+  evt.preventDefault();
+  const val = document.getElementById('unlock-credential-input').value.trim();
+  if (val === appState.coach.password || val === appState.coach.pin) {
+    appState.isLocked = false;
+    saveAppState();
+    document.getElementById('lock-screen').classList.add('hidden');
+    showToast(`Selamat datang kembali, ${appState.coach.name}!`, 'success');
+  } else {
+    showToast('Password atau PIN salah. Gunakan fitur pemulihan jika lupa.', 'error');
+  }
+}
+
+function toggleLockRecoveryMode(showRecovery) {
+  document.getElementById('unlock-form').classList.toggle('hidden', showRecovery);
+  document.getElementById('lock-recovery-form').classList.toggle('hidden', !showRecovery);
+}
+
+function switchLockRecoveryMethod() {
+  const method = document.getElementById('recovery-method-select').value;
+  document.getElementById('recovery-question-box').classList.toggle('hidden', method !== 'question');
+  document.getElementById('recovery-email-box').classList.toggle('hidden', method !== 'email');
+}
+
+function handleLockRecoverySubmit(evt) {
+  evt.preventDefault();
+  const method = document.getElementById('recovery-method-select').value;
+  const newPass = document.getElementById('lock-new-pass-input').value.trim();
+  const newPin = document.getElementById('lock-new-pin-input').value.trim();
+
+  if (method === 'question') {
+    const ans = document.getElementById('lock-security-answer-input').value.trim().toLowerCase();
+    if (!ans || ans !== (appState.coach.securityAnswer || '').toLowerCase()) {
+      showToast('Jawaban pertanyaan keamanan tidak cocok!', 'error');
+      return;
+    }
+  } else {
+    const em = document.getElementById('lock-recovery-email-input').value.trim().toLowerCase();
+    const cd = document.getElementById('lock-recovery-code-input').value.trim().toUpperCase();
+    if (em !== (appState.coach.recoveryEmail || '').toLowerCase() || cd !== (appState.coach.recoveryCode || '').toUpperCase()) {
+      showToast('Email pemulihan atau Kode Darurat tidak cocok!', 'error');
+      return;
+    }
+  }
+
+  appState.coach.password = newPass;
+  appState.coach.pin = newPin;
+  appState.isLocked = false;
+  saveAppState();
+
+  document.getElementById('lock-screen').classList.add('hidden');
+  document.getElementById('header-coach-name').textContent = appState.coach.name;
+  showToast('Password & PIN berhasil direset! Jurnal terbuka.', 'success');
+}
+
+function openCoachSettingsModal(tab = 'account') {
+  const c = appState.coach;
+  document.getElementById('cs-lock-startup').checked = Boolean(c.lockOnStartup);
+  document.getElementById('cs-coach-name').value = c.name;
+  document.getElementById('cs-recovery-email').value = c.recoveryEmail;
+  document.getElementById('cs-new-password').value = '';
+  document.getElementById('cs-new-pin').value = c.pin;
+  document.getElementById('cs-sec-question').value = c.securityQuestion;
+  document.getElementById('cs-sec-answer').value = c.securityAnswer;
+  document.getElementById('cs-recovery-code').textContent = c.recoveryCode;
+
+  const p = appState.personal;
+  document.getElementById('ps-gender').value = p.gender;
+  document.getElementById('ps-age').value = p.age;
+  document.getElementById('ps-height').value = p.height;
+  document.getElementById('ps-start-weight').value = p.startWeight;
+  document.getElementById('ps-current-weight').value = p.currentWeight;
+  document.getElementById('ps-target-weight').value = p.targetWeight;
+
+  const goalSelect = document.getElementById('ps-goal');
+  goalSelect.innerHTML = Object.values(PERSONAL_GOALS).map(g =>
+    `<option value="${g.id}" ${p.goalKey === g.id ? 'selected' : ''}>${g.label} (${g.repRange})</option>`
+  ).join('');
+
+  switchCoachSettingsTab(tab);
+  document.getElementById('coach-settings-modal').classList.remove('hidden');
+  if (window.lucide) lucide.createIcons();
+}
+
+function closeCoachSettingsModal() {
+  document.getElementById('coach-settings-modal').classList.add('hidden');
+}
+
+function switchCoachSettingsTab(tab) {
+  ['account', 'personal', 'backup'].forEach(t => {
+    const btn = document.getElementById(`cs-tab-${t}`);
+    const sec = document.getElementById(`cs-sec-${t}`);
+    if (t === tab) {
+      btn.className = 'py-3 text-[#3B5945] dark:text-[#7AA387] border-b-2 border-[#3B5945] dark:border-[#7AA387] bg-[#3B5945]/5';
+      sec.classList.remove('hidden');
+    } else {
+      btn.className = 'py-3 text-slate-500 dark:text-slate-400 hover:text-[#3B5945] dark:hover:text-white';
+      sec.classList.add('hidden');
+    }
+  });
+}
+
+function saveCoachAccountSettings(evt) {
+  evt.preventDefault();
+  const c = appState.coach;
+  c.lockOnStartup = document.getElementById('cs-lock-startup').checked;
+  c.name = document.getElementById('cs-coach-name').value.trim() || 'TJEN';
+  c.recoveryEmail = document.getElementById('cs-recovery-email').value.trim();
+
+  const newPass = document.getElementById('cs-new-password').value.trim();
+  const newPin = document.getElementById('cs-new-pin').value.trim();
+  if (newPass) c.password = newPass;
+  if (newPin) c.pin = newPin;
+
+  c.securityQuestion = document.getElementById('cs-sec-question').value.trim();
+  c.securityAnswer = document.getElementById('cs-sec-answer').value.trim();
+
+  document.getElementById('header-coach-name').textContent = c.name;
+  saveAppState();
+  closeCoachSettingsModal();
+  showToast('Pengaturan Akun Coach & Keamanan disimpan!', 'success');
+}
+
+function savePersonalProfileSettings(evt) {
+  evt.preventDefault();
+  const p = appState.personal;
+  p.gender = document.getElementById('ps-gender').value;
+  p.age = parseInt(document.getElementById('ps-age').value, 10) || 41;
+  p.height = parseInt(document.getElementById('ps-height').value, 10) || 162;
+  p.startWeight = parseFloat(document.getElementById('ps-start-weight').value) || 59.3;
+  p.currentWeight = parseFloat(document.getElementById('ps-current-weight').value) || 59.3;
+  p.targetWeight = parseFloat(document.getElementById('ps-target-weight').value) || 54.0;
+  p.goalKey = document.getElementById('ps-goal').value;
+
+  saveAppState();
+  closeCoachSettingsModal();
+  refreshActiveContextUI();
+  showToast('Profil & Target Mode Pribadi diperbarui!', 'success');
+}
+
+// =========================================================================
+// 10. BACKUP JSON & EXPORT CSV
+// =========================================================================
 function exportFullBackupJSON() {
-  const dataStr = JSON.stringify(appState, null, 2);
-  const blob = new Blob([dataStr], { type: 'application/json' });
+  const payload = {
+    app: 'TJEN Coaching & Gym Journal',
+    exportedAt: new Date().toISOString(),
+    data: appState
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `tjen-full-backup-${APP_TODAY_ISO}.json`;
+  a.download = `TJEN-Backup-${TODAY_ISO}.json`;
   a.click();
   URL.revokeObjectURL(url);
   showToast('Backup JSON berhasil diunduh!', 'success');
@@ -1850,214 +2123,264 @@ function importFullBackupJSON(event) {
   reader.onload = e => {
     try {
       const parsed = JSON.parse(e.target.result);
-      if (!parsed || typeof parsed !== 'object') throw new Error('Format tidak valid');
-      Object.assign(appState, parsed);
-      if (typeof saveAppState === 'function') saveAppState();
-      setTheme(appState.theme || 'dark');
-      switchAppMode(appState.appMode || 'pt');
-      switchTab(appState.activeTab || 'log');
-      showToast('Data berhasil dipulihkan dari backup JSON!', 'success');
+      const restored = parsed.data || parsed;
+      if (restored && restored.clients && restored.personal) {
+        const merged = Object.assign({}, createDefaultState(), restored);
+        merged.personal = normalizeEntityData(merged.personal, 59.3, 'TJEN (Pribadi)');
+        merged.clients = (Array.isArray(merged.clients) && merged.clients.length > 0 ? merged.clients : createDefaultState().clients)
+          .map((c, i) => normalizeEntityData(c, c?.startWeight ?? 48.0, c?.name || `Klien ${i + 1}`));
+        appState = merged;
+        editingSessionId = null;
+        saveAppState();
+        closeCoachSettingsModal();
+        refreshActiveContextUI();
+        setTheme(appState.theme || 'dark');
+        showToast('Seluruh data berhasil dipulihkan dari file Backup!', 'success');
+      } else {
+        showToast('Format file backup tidak dikenali.', 'error');
+      }
     } catch (err) {
-      showToast('Gagal memulihkan file backup JSON.', 'error');
+      showToast('File JSON tidak valid.', 'error');
     }
   };
   reader.readAsText(file);
 }
 
-// =========================================================================
-// 11. LOCK SCREEN, RECOVERY & COACH SETTINGS MODAL
-// =========================================================================
-function toggleInputVisibility(inputId) {
-  const el = document.getElementById(inputId);
-  if (el) el.type = el.type === 'password' ? 'text' : 'password';
-}
-
-function lockApplication() {
-  appState.isLocked = true;
-  if (typeof saveAppState === 'function') saveAppState();
-  const c = appState.coach || {};
-  setTextById('lock-coach-greeting', `Halo, ${c.name || 'TJEN'}`);
-  setTextById('lock-security-question-label', `Pertanyaan: ${c.securityQuestion || '-'}`);
-  const cred = document.getElementById('unlock-credential-input');
-  if (cred) cred.value = '';
-  toggleLockRecoveryMode(false);
-  const ls = document.getElementById('lock-screen');
-  if (ls) ls.classList.remove('hidden');
-  if (window.lucide) lucide.createIcons();
-}
-
-function handleUnlockSubmit(evt) {
-  evt.preventDefault();
-  const val = (document.getElementById('unlock-credential-input')?.value || '').trim();
-  const c = appState.coach || {};
-  if (val === c.password || val === c.pin) {
-    appState.isLocked = false;
-    if (typeof saveAppState === 'function') saveAppState();
-    const ls = document.getElementById('lock-screen');
-    if (ls) ls.classList.add('hidden');
-    showToast(`Selamat datang kembali, ${c.name || 'TJEN'}!`, 'success');
-  } else {
-    showToast('Password atau PIN salah.', 'error');
-  }
-}
-
-function toggleLockRecoveryMode(showRecovery) {
-  const uf = document.getElementById('unlock-form');
-  const rf = document.getElementById('lock-recovery-form');
-  if (uf) uf.classList.toggle('hidden', Boolean(showRecovery));
-  if (rf) rf.classList.toggle('hidden', !showRecovery);
-}
-
-function switchLockRecoveryMethod() {
-  const method = document.getElementById('recovery-method-select')?.value;
-  const qb = document.getElementById('recovery-question-box');
-  const eb = document.getElementById('recovery-email-box');
-  if (qb) qb.classList.toggle('hidden', method !== 'question');
-  if (eb) eb.classList.toggle('hidden', method !== 'email');
-}
-
-function handleLockRecoverySubmit(evt) {
-  evt.preventDefault();
-  const method = document.getElementById('recovery-method-select')?.value;
-  const newPass = (document.getElementById('lock-new-pass-input')?.value || '').trim();
-  const newPin = (document.getElementById('lock-new-pin-input')?.value || '').trim();
-  const c = appState.coach || {};
-
-  if (method === 'question') {
-    const ans = (document.getElementById('lock-security-answer-input')?.value || '').trim().toLowerCase();
-    if (!ans || ans !== String(c.securityAnswer || '').toLowerCase()) {
-      showToast('Jawaban pertanyaan keamanan tidak cocok!', 'error');
-      return;
-    }
-  } else {
-    const em = (document.getElementById('lock-recovery-email-input')?.value || '').trim().toLowerCase();
-    const cd = (document.getElementById('lock-recovery-code-input')?.value || '').trim().toUpperCase();
-    if (em !== String(c.recoveryEmail || '').toLowerCase() || cd !== String(c.recoveryCode || '').toUpperCase()) {
-      showToast('Email pemulihan atau Kode Darurat tidak cocok!', 'error');
-      return;
-    }
-  }
-
-  c.password = newPass;
-  c.pin = newPin;
-  appState.isLocked = false;
-  if (typeof saveAppState === 'function') saveAppState();
-  const ls = document.getElementById('lock-screen');
-  if (ls) ls.classList.add('hidden');
-  setTextById('header-coach-name', c.name || 'TJEN');
-  showToast('Password & PIN berhasil direset!', 'success');
-}
-
-function openCoachSettingsModal(tab = 'account') {
-  const c = appState.coach || {};
-  const p = appState.personal || {};
-  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
-
-  const ls = document.getElementById('cs-lock-startup');
-  if (ls) ls.checked = Boolean(c.lockOnStartup);
-  setVal('cs-coach-name', c.name || 'TJEN');
-  setVal('cs-recovery-email', c.recoveryEmail || '');
-  setVal('cs-new-password', '');
-  setVal('cs-new-pin', c.pin || '');
-  setVal('cs-sec-question', c.securityQuestion || '');
-  setVal('cs-sec-answer', c.securityAnswer || '');
-  setTextById('cs-recovery-code', c.recoveryCode || '-');
-
-  const goalSelect = document.getElementById('ps-goal');
-  if (goalSelect) {
-    const goals = getPersonalGoalsMap();
-    goalSelect.innerHTML = Object.entries(goals)
-      .map(([k, v]) => `<option value="${k}" ${p.goalKey === k ? 'selected' : ''}>${v.label}</option>`)
-      .join('');
-  }
-  setVal('ps-gender', p.gender || 'female');
-  setVal('ps-age', p.age || 30);
-  setVal('ps-height', p.height || 162);
-  setVal('ps-start-weight', p.startWeight || 59.3);
-  setVal('ps-current-weight', p.currentWeight || 59.3);
-  setVal('ps-target-weight', p.targetWeight || 54.0);
-
-  switchCoachSettingsTab(tab);
-  const modal = document.getElementById('coach-settings-modal');
-  if (modal) modal.classList.remove('hidden');
-  if (window.lucide) lucide.createIcons();
-}
-
-function closeCoachSettingsModal() {
-  const modal = document.getElementById('coach-settings-modal');
-  if (modal) modal.classList.add('hidden');
-}
-
-function switchCoachSettingsTab(tab) {
-  ['account', 'personal', 'backup'].forEach(t => {
-    const btn = document.getElementById(`cs-tab-${t}`);
-    const sec = document.getElementById(`cs-sec-${t}`);
-    if (!btn || !sec) return;
-    if (t === tab) {
-      btn.className = 'py-3 text-[#3B5945] dark:text-[#7AA387] border-b-2 border-[#3B5945] dark:border-[#7AA387] bg-[#3B5945]/5';
-      sec.classList.remove('hidden');
-    } else {
-      btn.className = 'py-3 text-slate-500 dark:text-slate-400';
-      sec.classList.add('hidden');
-    }
+function exportActiveSessionsCSV() {
+  const entity = getActiveEntity();
+  const rows = [['Mode', 'Nama', 'Sesi', 'Tanggal', 'BB (kg)', 'Level', 'Fokus', 'Gerakan', 'Set', 'Beban (kg)', 'Reps', 'Catatan']];
+  (entity.sessions || []).forEach(s => {
+    s.exercises.forEach(ex => {
+      ex.sets.forEach((st, idx) => {
+        rows.push([
+          appState.appMode.toUpperCase(),
+          `"${entity.name}"`,
+          `#${s.sessionNumber}`,
+          s.date,
+          s.weight,
+          s.level,
+          `"${s.focus}"`,
+          `"${ex.name}"`,
+          `Set ${idx + 1}`,
+          st.weight,
+          `"${st.reps}"`,
+          `"${(s.notes || '').replace(/"/g, '""')}"`
+        ]);
+      });
+    });
   });
-}
 
-function saveCoachAccountSettings(evt) {
-  evt.preventDefault();
-  const c = appState.coach || (appState.coach = {});
-  const ls = document.getElementById('cs-lock-startup');
-  c.lockOnStartup = ls ? ls.checked : false;
-  c.name = (document.getElementById('cs-coach-name')?.value || '').trim() || 'TJEN';
-  c.recoveryEmail = (document.getElementById('cs-recovery-email')?.value || '').trim();
-
-  const newPass = (document.getElementById('cs-new-password')?.value || '').trim();
-  const newPin = (document.getElementById('cs-new-pin')?.value || '').trim();
-  if (newPass) c.password = newPass;
-  if (newPin) c.pin = newPin;
-
-  c.securityQuestion = (document.getElementById('cs-sec-question')?.value || '').trim();
-  c.securityAnswer = (document.getElementById('cs-sec-answer')?.value || '').trim();
-
-  setTextById('header-coach-name', c.name);
-  if (typeof saveAppState === 'function') saveAppState();
-  closeCoachSettingsModal();
-  showToast('Pengaturan Akun Coach & Keamanan disimpan!', 'success');
-}
-
-function savePersonalProfileSettings(evt) {
-  evt.preventDefault();
-  const p = appState.personal || (appState.personal = {});
-  p.gender = document.getElementById('ps-gender')?.value || 'female';
-  p.age = parseInt(document.getElementById('ps-age')?.value, 10) || 30;
-  p.height = parseInt(document.getElementById('ps-height')?.value, 10) || 162;
-  p.startWeight = parseFloat(document.getElementById('ps-start-weight')?.value) || 59.3;
-  p.currentWeight = parseFloat(document.getElementById('ps-current-weight')?.value) || p.startWeight;
-  p.targetWeight = parseFloat(document.getElementById('ps-target-weight')?.value) || p.currentWeight;
-  p.goalKey = document.getElementById('ps-goal')?.value || 'recomp';
-
-  if (typeof saveAppState === 'function') saveAppState();
-  closeCoachSettingsModal();
-  refreshActiveContextUI();
-  showToast('Profil & target pribadi disimpan!', 'success');
+  const csvContent = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `TJEN-${entity.name.replace(/\s+/g, '-')}-${TODAY_ISO}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Laporan CSV berhasil diekspor!', 'success');
 }
 
 // =========================================================================
-// 12. BOOTSTRAP ON LOAD
+// 11. CONTEXT REFRESH & INITIALIZATION
 // =========================================================================
+function refreshActiveContextUI() {
+  document.getElementById('header-coach-name').textContent = appState.coach.name || 'TJEN';
+
+  if (appState.appMode === 'pt') {
+    updatePTClientHeaderUI();
+  } else {
+    updatePersonalSummaryUI();
+  }
+
+  syncLogFormFromActiveEntity();
+
+  if (appState.activeTab === 'guides') renderExerciseGuides();
+  if (appState.activeTab === 'gallery') renderGalleryFolders();
+  if (appState.activeTab === 'compare') renderBeforeAfterView();
+  if (appState.activeTab === 'history') renderHistoryFolders();
+}
+
+function populateExerciseDatalist() {
+  const dl = document.getElementById('exercise-guide-datalist');
+  if (!dl) return;
+  dl.innerHTML = EXERCISE_GUIDES.map(e => `<option value="${e.name}">${e.focus} • ${e.level}</option>`).join('');
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-  if (typeof appState === 'undefined') return;
   populateExerciseDatalist();
+  generateDynamicAppIcons();
   setTheme(appState.theme || 'dark');
   switchAppMode(appState.appMode || 'pt');
   switchTab(appState.activeTab || 'log');
 
-  if (appState.coach && appState.coach.lockOnStartup && appState.isLocked) {
+  if (appState.coach.lockOnStartup && appState.isLocked) {
     lockApplication();
   } else {
-    const ls = document.getElementById('lock-screen');
-    if (ls) ls.classList.add('hidden');
+    document.getElementById('lock-screen').classList.add('hidden');
   }
 
   if (window.lucide) lucide.createIcons();
 });
+
+// =========================================================================
+// 12. PRINT-FRIENDLY CLIENT PROGRESS REPORT (PDF / PRINT)
+// =========================================================================
+function printClientReport() {
+  const root = document.getElementById('print-report-root');
+  if (!root) {
+    showToast('Wadah cetak (#print-report-root) belum ditemukan di index.html.', 'error');
+    return;
+  }
+
+  const entity = getActiveEntity();
+  const isPT = appState.appMode === 'pt';
+  const totalQuota = isPT ? (parseInt(entity.totalQuota, 10) || 10) : Math.max(1, entity.sessions.length);
+  const usedSessions = entity.sessions.length;
+
+  const startW = parseFloat(entity.startWeight) || 0;
+  const curW = parseFloat(entity.currentWeight) || startW;
+  const diffW = curW - startW;
+  const signW = diffW > 0 ? '+' : '';
+
+  const startBmi = calculateBMI(startW, entity.height).score;
+  const curBmi = calculateBMI(curW, entity.height).score;
+
+  const ordered = [...(entity.sessions || [])].sort((a, b) => a.sessionNumber - b.sessionNumber);
+  const dateRange = ordered.length > 0
+    ? `${ordered[0].date} s.d. ${ordered[ordered.length - 1].date}`
+    : TODAY_ISO;
+
+  // Foto 3 sisi (Before = folder pertama, After = folder terakhir)
+  const folders = entity.photoFolders || [];
+  const beforeFolder = folders[0] || null;
+  const afterFolder = folders.length > 1 ? folders[folders.length - 1] : beforeFolder;
+
+  const renderPhotoSlot = (folder, angleKey, label) => {
+    const src = folder ? folder[angleKey] : null;
+    if (src) {
+      return `<div class="pr-slot"><img src="${src}" alt="${label}" /></div>`;
+    }
+    return `<div class="pr-slot"><strong>${label}</strong><br/>Belum ada foto</div>`;
+  };
+
+  const photoSectionHTML = `
+    <div class="pr-photo-grid">
+      <div class="pr-photo-card">
+        <div class="pr-photo-angle">Sisi Depan (Front)</div>
+        <div class="pr-slots-2">
+          ${renderPhotoSlot(beforeFolder, 'front', 'Before')}
+          ${renderPhotoSlot(afterFolder, 'front', 'After')}
+        </div>
+      </div>
+      <div class="pr-photo-card">
+        <div class="pr-photo-angle">Sisi Samping (Side)</div>
+        <div class="pr-slots-2">
+          ${renderPhotoSlot(beforeFolder, 'side', 'Before')}
+          ${renderPhotoSlot(afterFolder, 'side', 'After')}
+        </div>
+      </div>
+      <div class="pr-photo-card">
+        <div class="pr-photo-angle">Sisi Belakang (Back)</div>
+        <div class="pr-slots-2">
+          ${renderPhotoSlot(beforeFolder, 'back', 'Before')}
+          ${renderPhotoSlot(afterFolder, 'back', 'After')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  const rowsHTML = ordered.length > 0
+    ? ordered.map(s => `
+        <tr>
+          <td style="width:48px;"><strong>#${s.sessionNumber}</strong></td>
+          <td style="width:82px;">${s.date}</td>
+          <td style="width:95px;">${s.focus}</td>
+          <td style="width:58px;">${parseFloat(s.weight).toFixed(1)} kg</td>
+          <td style="width:76px;">${s.totalSets || 0} set / ${Number(s.totalVolume || 0).toLocaleString('id-ID')} kg</td>
+          <td>${s.notes ? s.notes : '-'}</td>
+        </tr>
+      `).join('')
+    : `<tr><td colspan="6" style="text-align:center;color:#6b7280;">Belum ada sesi yang tercatat.</td></tr>`;
+
+  root.innerHTML = `
+    <div class="pr-header">
+      <div>
+        <div class="pr-brand">TJEN</div>
+        <div class="pr-brand-sub">Coaching &amp; Gym Journal</div>
+      </div>
+      <div class="pr-title">
+        <h1>Laporan Perkembangan ${isPT ? 'Klien Personal Training' : 'Latihan Pribadi'}</h1>
+        <p>Periode: ${dateRange} • Dicetak ${TODAY_ISO}</p>
+      </div>
+    </div>
+
+    <div class="pr-meta-grid">
+      <div class="pr-box">
+        <div class="pr-box-label">Nama</div>
+        <div class="pr-box-val">${entity.name}</div>
+      </div>
+      <div class="pr-box">
+        <div class="pr-box-label">Usia &amp; Tinggi</div>
+        <div class="pr-box-val">${entity.age} thn • ${entity.height} cm</div>
+      </div>
+      <div class="pr-box">
+        <div class="pr-box-label">Target Utama</div>
+        <div class="pr-box-val">${entity.goalText || 'Kebugaran & Penguatan'}</div>
+      </div>
+      <div class="pr-box">
+        <div class="pr-box-label">Coach</div>
+        <div class="pr-box-val">${appState.coach.name || 'TJEN'}</div>
+      </div>
+    </div>
+
+    <div class="pr-sec-title">1. Ringkasan Transformasi (Awal vs Akhir)</div>
+    <div class="pr-kpi-row">
+      <div class="pr-box">
+        <div class="pr-box-label">Berat Awal</div>
+        <div class="pr-kpi-num">${startW.toFixed(1)} kg</div>
+        <div class="pr-box-label">Baseline</div>
+      </div>
+      <div class="pr-box">
+        <div class="pr-box-label">Berat Terkini</div>
+        <div class="pr-kpi-num">${curW.toFixed(1)} kg</div>
+        <div class="pr-box-label">Sesi terakhir</div>
+      </div>
+      <div class="pr-box">
+        <div class="pr-box-label">Perubahan BB</div>
+        <div class="pr-kpi-num">${signW}${diffW.toFixed(1)} kg</div>
+        <div class="pr-box-label">Kumulatif</div>
+      </div>
+      <div class="pr-box">
+        <div class="pr-box-label">BMI &amp; Progres</div>
+        <div class="pr-kpi-num">${startBmi} → ${curBmi}</div>
+        <div class="pr-box-label">${isPT ? `${usedSessions} / ${totalQuota} Sesi` : `${usedSessions} Sesi`}</div>
+      </div>
+    </div>
+
+    <div class="pr-sec-title">2. Dokumentasi Visual Postur (Before vs After — 3 Sisi)</div>
+    ${photoSectionHTML}
+
+    <div class="pr-sec-title">3. Rekap Perjalanan Sesi</div>
+    <table class="pr-table">
+      <thead>
+        <tr>
+          <th>Sesi</th>
+          <th>Tanggal</th>
+          <th>Fokus</th>
+          <th>BB</th>
+          <th>Volume</th>
+          <th>Catatan &amp; Evaluasi</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHTML}</tbody>
+    </table>
+
+    <div class="pr-sec-title">4. Penutup &amp; Rekomendasi Lanjutan</div>
+    <div class="pr-closing">
+      <strong>Rekomendasi:</strong> Pertahankan konsistensi latihan sesuai jadwal, tingkatkan beban secara bertahap dengan teknik aman, dan penuhi target asupan protein harian untuk mendukung pemulihan serta hasil jangka panjang.
+    </div>
+  `;
+
+  window.print();
+}
